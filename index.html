@@ -799,6 +799,15 @@
       loadState();
       checkIncomingAndroidShare();
     });
+    async function extractTimecardText(imageBitmap) {
+  if (!('TextDetector' in window)) {
+    throw new Error('Enable Experimental Web Platform features in chrome://flags');
+  }
+  const detector = new TextDetector();
+  const blocks = await detector.detect(imageBitmap);
+  return blocks.map(b => b.rawValue).join('\n');
+}
+
   </script>
 </body>
 </html>
