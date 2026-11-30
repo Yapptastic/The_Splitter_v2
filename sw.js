@@ -1,4 +1,4 @@
-const APP_CACHE = 'splitter-app-v7';
+const APP_CACHE = 'splitter-app-v8';
 const OCR_CACHE = 'splitter-ocr-assets-v1';
 const SHARED_CACHE = 'shared-media';
 

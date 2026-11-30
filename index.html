@@ -762,8 +762,8 @@
       text-align: center;
     }
     .kpi.highlight {
-      background: var(--highlight-soft);
-      border-color: var(--highlight-border);
+      background: var(--emerald-soft);
+      border-color: #9ED8B8;
     }
     .kpi span {
       display: block;
@@ -781,7 +781,7 @@
       color: var(--ink);
       font-variant-numeric: tabular-nums;
     }
-    .kpi.highlight strong { color: var(--primary); }
+    .kpi.highlight strong { color: var(--emerald); }
 
     /* Staff Cards */
     .staff-list { display: flex; flex-direction: column; gap: 9px; }
@@ -815,13 +815,29 @@
       border-color: var(--primary) !important;
       box-shadow: none !important;
     }
-    .payout-pill {
+    .staff-payout-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .payout-pill-cash {
+      background: var(--emerald);
+      color: #FFFFFF;
+      font-size: 0.98rem;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .payout-pill-total {
       background: var(--highlight-soft);
       border: 1px solid var(--highlight-border);
       color: var(--ink);
-      font-size: 1.06rem;
-      font-weight: 900;
-      padding: 4px 10px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      padding: 4px 8px;
       border-radius: 99px;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
@@ -849,50 +865,137 @@
       font-size: 0.75rem;
       color: var(--ink-muted);
       font-variant-numeric: tabular-nums;
+      flex-wrap: wrap;
     }
     .chk-ok { color: var(--emerald); font-weight: 800; }
     .chk-warn { color: var(--warn); font-weight: 800; }
 
     /* =========================================================================
-       BOTTOM PAYOUT BREAKDOWN CARD (RESTORED)
+       HIGH-CONTRAST PAYOUT BREAKDOWN FIELD (CASH MOST PROMINENT)
        ========================================================================= */
     .breakdown-card {
-      background: linear-gradient(180deg, #FFFDF9 0%, var(--highlight-soft) 100%);
-      border: 1.5px solid var(--highlight-border);
+      background: #14101A;
+      color: #FFFDF9;
+      border: 2px solid #3B2E4D;
+      box-shadow: 0 10px 28px rgba(20, 16, 26, 0.28);
     }
+    .breakdown-card .card-title {
+      color: #FFFDF9;
+      font-size: 0.98rem;
+      letter-spacing: 0.06em;
+    }
+    .bd-mode-pill {
+      background: rgba(255, 253, 249, 0.12);
+      color: #FDE68A;
+      border: 1px solid rgba(253, 230, 138, 0.35);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 99px;
+    }
+    .bd-summary-strip {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 420px) {
+      .bd-summary-strip { grid-template-columns: 1fr; }
+    }
+    .bd-sum-box {
+      background: #1F1929;
+      border: 1px solid #342A45;
+      border-radius: 12px;
+      padding: 10px 11px;
+    }
+    .bd-sum-box.cash-box {
+      background: #0B2A1E;
+      border: 2px solid #22C55E;
+      box-shadow: 0 0 18px rgba(34, 197, 94, 0.16);
+    }
+    .bd-sum-label {
+      display: block;
+      font-size: 0.67rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #BFB5CC;
+    }
+    .bd-sum-box.cash-box .bd-sum-label {
+      color: #86EFAC;
+    }
+    .bd-sum-val {
+      display: block;
+      font-size: 1.24rem;
+      font-weight: 900;
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+      color: #FFFDF9;
+    }
+    .bd-sum-box.cash-box .bd-sum-val {
+      font-size: 1.44rem;
+      color: #4ADE80;
+    }
+    .bd-sum-box.total-box .bd-sum-val {
+      color: #FCD34D;
+    }
+    .bd-sum-sub {
+      display: block;
+      font-size: 0.69rem;
+      color: #A79BB8;
+      margin-top: 2px;
+    }
+    .bd-sum-box.cash-box .bd-sum-sub {
+      color: #BBF7D0;
+    }
+
     .breakdown-meta {
-      background: #FFFDF9;
-      border: 1px solid var(--border);
+      background: #1F1929;
+      border: 1px solid #342A45;
       border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 11px;
-      font-size: 0.82rem;
-      color: var(--ink-soft);
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+      color: #D7CEE3;
       line-height: 1.45;
     }
-    .breakdown-meta strong { color: var(--ink); }
+    .breakdown-meta strong { color: #FFFFFF; }
+
+    .bd-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin-bottom: 10px;
+      border-radius: 11px;
+      border: 1px solid #342A45;
+    }
     .bd-table {
       width: 100%;
       border-collapse: collapse;
-      background: #FFFDF9;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
+      background: #1A1523;
       font-size: 0.84rem;
-      margin-bottom: 10px;
     }
     .bd-table th, .bd-table td {
-      padding: 8px 9px;
+      padding: 10px 8px;
       text-align: left;
-      border-bottom: 1px solid var(--ivory-inset);
+      border-bottom: 1px solid #2C243A;
+      vertical-align: middle;
+    }
+    .bd-table tbody tr:nth-child(even) {
+      background: #201A2B;
     }
     .bd-table th {
-      background: var(--ivory-inset);
-      color: var(--ink-soft);
-      font-size: 0.72rem;
+      background: #251E33;
+      color: #CFC6DB;
+      font-size: 0.7rem;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       font-weight: 800;
+    }
+    .bd-table th.cash-col-head {
+      background: #0D3526;
+      color: #4ADE80;
+      border-left: 1px solid #1E5A41;
+      border-right: 1px solid #1E5A41;
     }
     .bd-table td.num, .bd-table th.num {
       text-align: right;
@@ -900,26 +1003,70 @@
       white-space: nowrap;
     }
     .bd-table tr:last-child td { border-bottom: none; }
-    .bd-table tfoot td {
-      background: var(--highlight-soft);
-      font-weight: 900;
-      color: var(--ink);
-      border-top: 1.5px solid var(--highlight-border);
+
+    .bd-emp-name {
+      font-weight: 800;
+      color: #FFFFFF;
+      font-size: 0.9rem;
+      line-height: 1.25;
+    }
+    .bd-emp-sub {
+      display: block;
+      font-size: 0.72rem;
+      color: #B4A8C4;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
     }
     .bd-role-tag {
       display: inline-block;
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: var(--secondary-dark);
-      background: var(--secondary-soft);
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #E9D5FF;
+      background: rgba(147, 51, 234, 0.3);
+      border: 1px solid rgba(192, 132, 252, 0.35);
       border-radius: 99px;
-      padding: 1px 7px;
+      padding: 1px 6px;
       margin-left: 5px;
       vertical-align: middle;
     }
-    .bd-payout-cell {
+
+    /* Prominent Distinct Cash Cell */
+    .bd-cash-cell {
+      background: rgba(22, 163, 74, 0.16);
+      border-left: 1px solid rgba(74, 222, 128, 0.28);
+      border-right: 1px solid rgba(74, 222, 128, 0.28);
+      color: #4ADE80;
       font-weight: 900;
-      color: var(--primary);
+      font-size: 1.04rem;
+      letter-spacing: -0.01em;
+    }
+    .bd-credit-cell {
+      color: #D4CCE0;
+      font-weight: 600;
+      font-size: 0.84rem;
+    }
+    .bd-total-cell {
+      color: #FCD34D;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .bd-table tfoot td {
+      background: #282036;
+      font-weight: 900;
+      color: #FFFFFF;
+      border-top: 2px solid #483A61;
+      padding-top: 11px;
+      padding-bottom: 11px;
+    }
+    .bd-table tfoot td.bd-cash-cell {
+      background: #0D3526;
+      color: #4ADE80;
+      font-size: 1.08rem;
+    }
+    .bd-table tfoot td.bd-total-cell {
+      color: #FCD34D;
+      font-size: 0.96rem;
     }
 
     /* Profile & Theme Modal */
@@ -1204,7 +1351,7 @@
     </div>
   </header>
 
-  <!-- QUICK ACTION BAR: JUMP TO STAFF / NEW EVENT / RESET WHOLE FORM -->
+  <!-- QUICK ACTION BAR: JUMP TO STAFF / BREAKDOWN / NEW EVENT / RESET WHOLE FORM -->
   <div class="quick-nav">
     <div class="quick-nav-group">
       <button type="button" class="btn-secondary-soft btn-sm" id="jumpStaffBtn">↓ Staff Field</button>
@@ -1263,11 +1410,11 @@
 
       <div class="grid-2">
         <div class="field">
-          <label for="cashTips">Cash Tips ($)</label>
+          <label for="cashTips" style="color:var(--emerald);">Cash Tips ($) — Field Split</label>
           <input id="cashTips" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" />
         </div>
         <div class="field">
-          <label for="cardTips">Card / Gratuity ($)</label>
+          <label for="cardTips">Credit / Gratuity ($) — Paycheck</label>
           <input id="cardTips" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" />
         </div>
       </div>
@@ -1294,14 +1441,14 @@
 
       <div class="highlight-banner">
         <div>
-          <div class="label">Total Tip Pool</div>
+          <div class="label">Total Tip Pool (Cash + Credit)</div>
           <div class="big-val" id="totalPoolDisplay">$0.00</div>
         </div>
         <div class="sub-pill" id="hourlyRateBadge">$0.00 / hr</div>
       </div>
 
       <label class="toggle-row" for="wholeDollarToggle">
-        <span>Round payouts to whole dollars ($1 cash-friendly)</span>
+        <span>Round cash payouts to whole dollars ($1 bills; credit stays exact)</span>
         <input id="wholeDollarToggle" type="checkbox" />
       </label>
 
@@ -1405,8 +1552,8 @@
           <strong id="kpiHours">00:00:00</strong>
         </div>
         <div class="kpi highlight">
-          <span>Distributed</span>
-          <strong id="kpiPaid">$0.00</strong>
+          <span>Cash Split</span>
+          <strong id="kpiCashPaid">$0.00</strong>
         </div>
       </div>
 
@@ -1416,26 +1563,45 @@
       <div id="staffList" class="staff-list"></div>
     </section>
 
-    <!-- 5. RESTORED BOTTOM PAYOUT BREAKDOWN CARD -->
+    <!-- 5. HIGH-CONTRAST PAYOUT BREAKDOWN (CASH MOST PROMINENT + CREDIT + TOTAL) -->
     <section class="card breakdown-card" id="breakdownSection">
       <div class="card-head">
-        <h2 class="card-title highlight">Payout Breakdown</h2>
-        <span id="breakdownModeBadge" class="pill pill-highlight">By Hours</span>
+        <h2 class="card-title">💵 Payout Breakdown</h2>
+        <span id="breakdownModeBadge" class="bd-mode-pill">By Hours</span>
+      </div>
+
+      <!-- High-Contrast 3-Tile Totals Strip -->
+      <div class="bd-summary-strip">
+        <div class="bd-sum-box cash-box">
+          <span class="bd-sum-label">Cash To Split Now</span>
+          <strong class="bd-sum-val" id="bdStripCash">$0.00</strong>
+          <span class="bd-sum-sub" id="bdStripCashRate">$0.00/hr in hand</span>
+        </div>
+        <div class="bd-sum-box">
+          <span class="bd-sum-label">Credit / Gratuity</span>
+          <strong class="bd-sum-val" id="bdStripCredit">$0.00</strong>
+          <span class="bd-sum-sub">Added to paycheck</span>
+        </div>
+        <div class="bd-sum-box total-box">
+          <span class="bd-sum-label">Combined Total</span>
+          <strong class="bd-sum-val" id="bdStripTotal">$0.00</strong>
+          <span class="bd-sum-sub" id="bdStripTotalRate">$0.00/hr total</span>
+        </div>
       </div>
 
       <div class="breakdown-meta" id="breakdownMeta">
-        Add tips and staff above to view the full event payout breakdown.
+        Add cash/credit tips and staff above to view the full field payout breakdown.
       </div>
 
       <!-- Role-level breakdown table (shown for By Role % and Role % + Hours) -->
-      <div id="roleBreakdownWrap" style="display:none;">
+      <div id="roleBreakdownWrap" class="bd-table-wrap" style="display:none;">
         <table class="bd-table">
           <thead>
             <tr>
               <th>Role Pool</th>
-              <th class="num">Share</th>
-              <th class="num">Staff</th>
-              <th class="num">Role Pool $</th>
+              <th class="num cash-col-head">CASH</th>
+              <th class="num">Credit</th>
+              <th class="num">Total</th>
             </tr>
           </thead>
           <tbody id="roleBreakdownBody"></tbody>
@@ -1443,23 +1609,26 @@
       </div>
 
       <!-- Individual staff payout breakdown table -->
-      <div id="staffBreakdownWrap" style="display:none;">
+      <div id="staffBreakdownWrap" class="bd-table-wrap" style="display:none;">
         <table class="bd-table">
           <thead>
             <tr>
               <th>Employee</th>
-              <th class="num">Time</th>
-              <th class="num">Share</th>
-              <th class="num">Payout</th>
+              <th class="num cash-col-head">CASH</th>
+              <th class="num">Credit</th>
+              <th class="num">Total</th>
             </tr>
           </thead>
           <tbody id="staffBreakdownBody"></tbody>
           <tfoot>
             <tr>
-              <td id="bdTotalStaff">Total (0)</td>
-              <td class="num" id="bdTotalTime">00:00:00</td>
-              <td class="num">100%</td>
-              <td class="num bd-payout-cell" id="bdTotalPaid">$0.00</td>
+              <td>
+                <span id="bdTotalStaff">Total (0)</span>
+                <span class="bd-emp-sub" id="bdTotalTime">00:00:00</span>
+              </td>
+              <td class="num bd-cash-cell" id="bdTotalCash">$0.00</td>
+              <td class="num bd-credit-cell" id="bdTotalCredit">$0.00</td>
+              <td class="num bd-total-cell" id="bdTotalCombined">$0.00</td>
             </tr>
           </tfoot>
         </table>
@@ -1622,7 +1791,7 @@
     // =========================================================================
     // STATE & PERSISTENCE
     // =========================================================================
-    const STORAGE_KEY = 'the_splitter_state_v7';
+    const STORAGE_KEY = 'the_splitter_state_v8';
 
     const DEFAULT_ROLES = [
       { id: 'bartender', name: 'Bartender', pct: 70 },
@@ -1658,6 +1827,7 @@
       try {
         const raw =
           localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem('the_splitter_state_v7') ||
           localStorage.getItem('the_splitter_state_v6') ||
           localStorage.getItem('the_splitter_state_v5') ||
           localStorage.getItem('the_splitter_state_v4');
@@ -1721,7 +1891,7 @@
     }
 
     // =========================================================================
-    // TIME & CURRENCY UTILITIES
+    // TIME, CURRENCY & SEPARATE CASH / CREDIT PAYOUT ENGINE
     // =========================================================================
     function hmsToSeconds(hms) {
       const parts = String(hms).trim().split(':').map(Number);
@@ -1754,10 +1924,10 @@
       return `$${(cents / 100).toFixed(2)}`;
     }
 
-    function getTotalPoolCents() {
-      const cash = parseFloat(state.cashTips) || 0;
-      const card = parseFloat(state.cardTips) || 0;
-      return Math.max(0, Math.round((cash + card) * 100));
+    function getPoolCents() {
+      const cashCents = Math.max(0, Math.round((parseFloat(state.cashTips) || 0) * 100));
+      const cardCents = Math.max(0, Math.round((parseFloat(state.cardTips) || 0) * 100));
+      return { cashCents, cardCents, totalCents: cashCents + cardCents };
     }
 
     function allocateUnits(totalUnits, weights) {
@@ -1779,17 +1949,28 @@
     }
 
     function computeSplitDetails() {
-      const poolCents = getTotalPoolCents();
+      const { cashCents: cashPoolCents, cardCents: cardPoolCents } = getPoolCents();
       const staff = state.staff;
-      const payouts = new Map();
+      const cashPayouts = new Map();
+      const creditPayouts = new Map();
+      const totalPayouts = new Map();
       const shares = new Map(); // fraction 0..1
       const roleSummaries = [];
-      staff.forEach(s => { payouts.set(s.id, 0); shares.set(s.id, 0); });
 
-      if (!staff.length) return { payouts, shares, roleSummaries };
+      staff.forEach(s => {
+        cashPayouts.set(s.id, 0);
+        creditPayouts.set(s.id, 0);
+        totalPayouts.set(s.id, 0);
+        shares.set(s.id, 0);
+      });
 
-      const unit = state.wholeDollars ? 100 : 1;
-      const totalUnits = state.wholeDollars ? Math.round(poolCents / 100) : poolCents;
+      if (!staff.length) {
+        return { cashPayouts, creditPayouts, totalPayouts, shares, roleSummaries };
+      }
+
+      // 1. Determine normalized share weight for each employee
+      let activeGroups = [];
+      let totalGroupWeight = 0;
 
       if (state.tipStyle === 'hours') {
         const weights = staff.map(s => Math.max(0, s.seconds || 0));
@@ -1797,54 +1978,69 @@
         if (sumW > 0) {
           staff.forEach((s, i) => shares.set(s.id, weights[i] / sumW));
         }
-        if (poolCents > 0) {
-          const alloc = allocateUnits(totalUnits, weights);
-          staff.forEach((s, i) => payouts.set(s.id, alloc[i] * unit));
+      } else {
+        for (const role of state.roles) {
+          const members = staff.filter(s => s.roleId === role.id);
+          if (members.length) {
+            activeGroups.push({ role, members, weight: Math.max(0, Number(role.pct) || 0) });
+          }
         }
-        return { payouts, shares, roleSummaries };
-      }
-
-      const activeGroups = [];
-      for (const role of state.roles) {
-        const members = staff.filter(s => s.roleId === role.id);
-        if (members.length) {
-          activeGroups.push({ role, members, weight: Math.max(0, Number(role.pct) || 0) });
-        }
-      }
-      const totalGroupWeight = activeGroups.reduce((a, g) => a + g.weight, 0);
-      if (totalGroupWeight <= 0) return { payouts, shares, roleSummaries };
-
-      activeGroups.forEach(group => {
-        const groupShare = group.weight / totalGroupWeight;
-        if (state.tipStyle === 'role') {
-          const perMember = groupShare / group.members.length;
-          group.members.forEach(m => shares.set(m.id, perMember));
-        } else {
-          const sumSec = group.members.reduce((a, m) => a + Math.max(0, m.seconds || 0), 0);
-          group.members.forEach(m => {
-            const subShare = sumSec > 0 ? (Math.max(0, m.seconds || 0) / sumSec) : (1 / group.members.length);
-            shares.set(m.id, groupShare * subShare);
+        totalGroupWeight = activeGroups.reduce((a, g) => a + g.weight, 0);
+        if (totalGroupWeight > 0) {
+          activeGroups.forEach(group => {
+            const groupShare = group.weight / totalGroupWeight;
+            if (state.tipStyle === 'role') {
+              const perMember = groupShare / group.members.length;
+              group.members.forEach(m => shares.set(m.id, perMember));
+            } else {
+              const sumSec = group.members.reduce((a, m) => a + Math.max(0, m.seconds || 0), 0);
+              group.members.forEach(m => {
+                const subShare = sumSec > 0 ? (Math.max(0, m.seconds || 0) / sumSec) : (1 / group.members.length);
+                shares.set(m.id, groupShare * subShare);
+              });
+            }
           });
         }
-      });
-
-      const weightsArr = staff.map(s => shares.get(s.id) || 0);
-      if (poolCents > 0) {
-        const alloc = allocateUnits(totalUnits, weightsArr);
-        staff.forEach((s, i) => payouts.set(s.id, alloc[i] * unit));
       }
 
-      activeGroups.forEach(group => {
-        const groupCents = group.members.reduce((sum, m) => sum + (payouts.get(m.id) || 0), 0);
-        roleSummaries.push({
-          name: group.role.name,
-          pct: (group.weight / totalGroupWeight) * 100,
-          count: group.members.length,
-          cents: groupCents
-        });
+      const weightsArr = staff.map(s => shares.get(s.id) || 0);
+
+      // 2. Allocate CASH tips separately (whole-dollar rounding applies to cash bills in the field)
+      if (cashPoolCents > 0) {
+        const cashUnit = state.wholeDollars ? 100 : 1;
+        const cashUnits = state.wholeDollars ? Math.round(cashPoolCents / 100) : cashPoolCents;
+        const allocCash = allocateUnits(cashUnits, weightsArr);
+        staff.forEach((s, i) => cashPayouts.set(s.id, allocCash[i] * cashUnit));
+      }
+
+      // 3. Allocate CREDIT / GRATUITY separately (paycheck — always exact to the penny)
+      if (cardPoolCents > 0) {
+        const allocCard = allocateUnits(cardPoolCents, weightsArr);
+        staff.forEach((s, i) => creditPayouts.set(s.id, allocCard[i]));
+      }
+
+      // 4. Combined Total = Cash + Credit
+      staff.forEach(s => {
+        totalPayouts.set(s.id, (cashPayouts.get(s.id) || 0) + (creditPayouts.get(s.id) || 0));
       });
 
-      return { payouts, shares, roleSummaries };
+      // 5. Role-level rollup for Role % modes
+      if (state.tipStyle !== 'hours' && totalGroupWeight > 0) {
+        activeGroups.forEach(group => {
+          const rCash = group.members.reduce((sum, m) => sum + (cashPayouts.get(m.id) || 0), 0);
+          const rCard = group.members.reduce((sum, m) => sum + (creditPayouts.get(m.id) || 0), 0);
+          roleSummaries.push({
+            name: group.role.name,
+            pct: (group.weight / totalGroupWeight) * 100,
+            count: group.members.length,
+            cashCents: rCash,
+            creditCents: rCard,
+            totalCents: rCash + rCard
+          });
+        });
+      }
+
+      return { cashPayouts, creditPayouts, totalPayouts, shares, roleSummaries };
     }
 
     // =========================================================================
@@ -1861,7 +2057,6 @@
       const prof = getActiveProfile();
       applyTheme(prof ? prof.theme : null);
 
-      // Profile selector chips
       launchProfileChipsEl.innerHTML = '';
       if (!state.profiles.length) {
         launchProfileChipsEl.innerHTML = '<span class="helper-text">No saved profile yet — tap <strong>+ Edit / Theme</strong> to create yours.</span>';
@@ -1892,7 +2087,6 @@
         });
       }
 
-      // Last event summary & Resume button state
       const hasLast = hasSavedEventData();
       launchResumeBtnEl.disabled = !hasLast;
 
@@ -1900,12 +2094,13 @@
         const titleParts = [state.event.number, state.event.name].filter(Boolean).join(' - ');
         launchLastTitleEl.textContent = titleParts || 'Saved Event in Progress';
         const totalSec = state.staff.reduce((a, s) => a + (s.seconds || 0), 0);
-        const poolStr = formatMoney(getTotalPoolCents());
+        const { cashCents, cardCents } = getPoolCents();
         const openIn = getActiveUserOpenPunch();
         const details = [
           state.event.date || null,
           `${state.staff.length} staff`,
-          `${poolStr} pool`,
+          `Cash ${formatMoney(cashCents)}`,
+          cardCents > 0 ? `Credit ${formatMoney(cardCents)}` : null,
           totalSec > 0 ? secondsToHms(totalSec) : null
         ].filter(Boolean).join(' • ');
         launchLastMetaEl.innerHTML = escapeHtml(details) + (openIn ? `<br><strong style="color:var(--emerald);">● ${escapeHtml(openIn.name)} clocked in at ${escapeHtml(openIn.timeDisplay)}</strong>` : '');
@@ -2015,7 +2210,6 @@
     document.getElementById('openLaunchBtn').addEventListener('click', openLaunchScreen);
     document.getElementById('openLaunchFromBrand').addEventListener('click', openLaunchScreen);
 
-    // Quick Nav buttons
     document.getElementById('jumpStaffBtn').addEventListener('click', () => {
       document.getElementById('staffSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
@@ -2425,7 +2619,7 @@
     });
 
     // =========================================================================
-    // MAIN UI & BOTTOM BREAKDOWN RENDERING
+    // MAIN UI & HIGH-CONTRAST BREAKDOWN RENDERING
     // =========================================================================
     const evNameEl = document.getElementById('evName');
     const evNumberEl = document.getElementById('evNumber');
@@ -2443,7 +2637,7 @@
     const staffListEl = document.getElementById('staffList');
     const emptyStateEl = document.getElementById('emptyState');
 
-    // Bottom breakdown refs
+    // High-contrast breakdown refs
     const breakdownModeBadgeEl = document.getElementById('breakdownModeBadge');
     const breakdownMetaEl = document.getElementById('breakdownMeta');
     const roleBreakdownWrapEl = document.getElementById('roleBreakdownWrap');
@@ -2530,7 +2724,7 @@
     }
 
     function renderStaff() {
-      const { payouts } = computeSplitDetails();
+      const { cashPayouts, creditPayouts, totalPayouts } = computeSplitDetails();
       const showRoles = state.tipStyle !== 'hours';
       emptyStateEl.style.display = state.staff.length ? 'none' : 'block';
       staffListEl.innerHTML = '';
@@ -2540,9 +2734,10 @@
         .join('');
 
       state.staff.forEach((emp, idx) => {
-        const cents = payouts.get(emp.id) || 0;
+        const cashC = cashPayouts.get(emp.id) || 0;
+        const creditC = creditPayouts.get(emp.id) || 0;
+        const totC = totalPayouts.get(emp.id) || 0;
         const decHrs = (emp.seconds / 3600).toFixed(2);
-        const effRate = emp.seconds > 0 ? `$${((cents / 100) / (emp.seconds / 3600)).toFixed(2)}/hr` : '—';
 
         let auditHtml = `<span>#${idx + 1}</span>`;
         if (emp.startTime && emp.endTime) {
@@ -2559,7 +2754,10 @@
         card.innerHTML = `
           <div class="staff-top">
             <input class="staff-name-input" type="text" value="${escapeHtml(emp.name)}" data-staff-name="${emp.id}" placeholder="Employee Name" />
-            <div class="payout-pill" data-payout-for="${emp.id}">${formatMoney(cents, state.wholeDollars)}</div>
+            <div class="staff-payout-group">
+              <div class="payout-pill-cash" data-cash-for="${emp.id}" title="Cash payout">${formatMoney(cashC, state.wholeDollars)}</div>
+              <div class="payout-pill-total" data-total-for="${emp.id}" title="Combined total">Tot ${formatMoney(totC, false)}</div>
+            </div>
           </div>
           <div class="staff-controls ${showRoles ? '' : 'hours-only'}">
             ${showRoles ? `<select data-staff-role="${emp.id}">${roleOptionsHtml}</select>` : ''}
@@ -2568,7 +2766,7 @@
           </div>
           <div class="staff-meta">
             ${auditHtml}
-            <span data-rate-for="${emp.id}">${decHrs} hrs • ${effRate}</span>
+            <span data-rate-for="${emp.id}">${decHrs}h • Credit ${formatMoney(creditC)}</span>
           </div>
         `;
 
@@ -2617,17 +2815,28 @@
     }
 
     function renderBottomBreakdown(splitData = null) {
-      const { payouts, shares, roleSummaries } = splitData || computeSplitDetails();
-      const poolCents = getTotalPoolCents();
+      const { cashPayouts, creditPayouts, totalPayouts, shares, roleSummaries } = splitData || computeSplitDetails();
+      const { cashCents: cashPoolCents, cardCents: cardPoolCents, totalCents: poolCents } = getPoolCents();
       const totalSec = state.staff.reduce((a, s) => a + (s.seconds || 0), 0);
-      const totalPaidCents = state.staff.reduce((a, s) => a + (payouts.get(s.id) || 0), 0);
+      const sumCashPaid = state.staff.reduce((a, s) => a + (cashPayouts.get(s.id) || 0), 0);
+      const sumCreditPaid = state.staff.reduce((a, s) => a + (creditPayouts.get(s.id) || 0), 0);
+      const sumCombinedPaid = sumCashPaid + sumCreditPaid;
       const roleMap = new Map(state.roles.map(r => [r.id, r.name]));
 
       const styleLabel = { hours: 'By Hours', role: 'By Role %', role_hours: 'Role % + Hours' }[state.tipStyle];
-      breakdownModeBadgeEl.textContent = `${styleLabel}${state.wholeDollars ? ' • $1' : ''}`;
+      breakdownModeBadgeEl.textContent = `${styleLabel}${state.wholeDollars ? ' • $1 Cash' : ''}`;
+
+      // Update high-contrast 3-tile strip
+      const cashHr = totalSec > 0 ? (cashPoolCents / 100) / (totalSec / 3600) : 0;
+      const totalHr = totalSec > 0 ? (poolCents / 100) / (totalSec / 3600) : 0;
+      document.getElementById('bdStripCash').textContent = formatMoney(state.staff.length ? sumCashPaid : cashPoolCents, state.wholeDollars);
+      document.getElementById('bdStripCashRate').textContent = `$${cashHr.toFixed(2)}/hr in hand`;
+      document.getElementById('bdStripCredit').textContent = formatMoney(state.staff.length ? sumCreditPaid : cardPoolCents);
+      document.getElementById('bdStripTotal').textContent = formatMoney(state.staff.length ? sumCombinedPaid : poolCents);
+      document.getElementById('bdStripTotalRate').textContent = `$${totalHr.toFixed(2)}/hr combined`;
 
       if (!state.staff.length) {
-        breakdownMetaEl.textContent = 'Add tips and staff above to view the full event payout breakdown.';
+        breakdownMetaEl.textContent = 'Add cash/credit tips and staff above to view the full field payout breakdown.';
         roleBreakdownWrapEl.style.display = 'none';
         staffBreakdownWrapEl.style.display = 'none';
         return;
@@ -2635,79 +2844,85 @@
 
       const evHeading = [state.event.number, state.event.name].filter(Boolean).join(' - ') || 'Current Event';
       const evSub = [state.event.date, state.event.location].filter(Boolean).join(' • ');
-      const cashVal = parseFloat(state.cashTips) || 0;
-      const cardVal = parseFloat(state.cardTips) || 0;
-      const avgHr = totalSec > 0 ? (poolCents / 100) / (totalSec / 3600) : 0;
-
-      const splitLine = (cashVal > 0 || cardVal > 0)
-        ? `Cash <strong>$${cashVal.toFixed(2)}</strong> + Card <strong>$${cardVal.toFixed(2)}</strong> = <strong>${formatMoney(poolCents)}</strong>`
-        : `Total Pool: <strong>${formatMoney(poolCents)}</strong>`;
-
       breakdownMetaEl.innerHTML = `
         <div><strong>${escapeHtml(evHeading)}</strong>${evSub ? ` &nbsp;•&nbsp; ${escapeHtml(evSub)}` : ''}</div>
-        <div>${splitLine} &nbsp;•&nbsp; Avg <strong>$${avgHr.toFixed(2)}/hr</strong></div>
+        <div><strong style="color:#4ADE80;">Cash</strong> is split in the field now &nbsp;•&nbsp; <strong>Credit / Gratuity</strong> is added to payroll.</div>
       `;
 
-      // Role breakdown table when applicable
+      // Role-level breakdown table when applicable
       if (state.tipStyle !== 'hours' && roleSummaries.length) {
         roleBreakdownWrapEl.style.display = 'block';
         roleBreakdownBodyEl.innerHTML = roleSummaries.map(r => `
           <tr>
-            <td><strong>${escapeHtml(r.name)}</strong></td>
-            <td class="num">${r.pct.toFixed(1)}%</td>
-            <td class="num">${r.count}</td>
-            <td class="num bd-payout-cell">${formatMoney(r.cents, state.wholeDollars)}</td>
+            <td>
+              <span class="bd-emp-name">${escapeHtml(r.name)}</span>
+              <span class="bd-emp-sub">${r.pct.toFixed(1)}% • ${r.count} staff</span>
+            </td>
+            <td class="num bd-cash-cell">${formatMoney(r.cashCents, state.wholeDollars)}</td>
+            <td class="num bd-credit-cell">${formatMoney(r.creditCents)}</td>
+            <td class="num bd-total-cell">${formatMoney(r.totalCents)}</td>
           </tr>
         `).join('');
       } else {
         roleBreakdownWrapEl.style.display = 'none';
       }
 
-      // Per-employee breakdown table
+      // Per-employee separated Cash | Credit | Total table
       staffBreakdownWrapEl.style.display = 'block';
       staffBreakdownBodyEl.innerHTML = state.staff.map(emp => {
-        const cents = payouts.get(emp.id) || 0;
+        const cashC = cashPayouts.get(emp.id) || 0;
+        const creditC = creditPayouts.get(emp.id) || 0;
+        const totC = totalPayouts.get(emp.id) || 0;
         const pct = ((shares.get(emp.id) || 0) * 100).toFixed(1);
         const roleTag = state.tipStyle === 'hours'
           ? ''
           : `<span class="bd-role-tag">${escapeHtml(roleMap.get(emp.roleId) || 'Staff')}</span>`;
         return `
           <tr>
-            <td><strong>${escapeHtml(emp.name || 'Unnamed')}</strong>${roleTag}</td>
-            <td class="num">${secondsToHms(emp.seconds)}</td>
-            <td class="num">${pct}%</td>
-            <td class="num bd-payout-cell">${formatMoney(cents, state.wholeDollars)}</td>
+            <td>
+              <span class="bd-emp-name">${escapeHtml(emp.name || 'Unnamed')}</span>${roleTag}
+              <span class="bd-emp-sub">${secondsToHms(emp.seconds)} • ${pct}%</span>
+            </td>
+            <td class="num bd-cash-cell">${formatMoney(cashC, state.wholeDollars)}</td>
+            <td class="num bd-credit-cell">${formatMoney(creditC)}</td>
+            <td class="num bd-total-cell">${formatMoney(totC)}</td>
           </tr>
         `;
       }).join('');
 
       document.getElementById('bdTotalStaff').textContent = `Total (${state.staff.length})`;
-      document.getElementById('bdTotalTime').textContent = secondsToHms(totalSec);
-      document.getElementById('bdTotalPaid').textContent = formatMoney(totalPaidCents, state.wholeDollars);
+      document.getElementById('bdTotalTime').textContent = `${secondsToHms(totalSec)} (${(totalSec / 3600).toFixed(2)}h)`;
+      document.getElementById('bdTotalCash').textContent = formatMoney(sumCashPaid, state.wholeDollars);
+      document.getElementById('bdTotalCredit').textContent = formatMoney(sumCreditPaid);
+      document.getElementById('bdTotalCombined').textContent = formatMoney(sumCombinedPaid);
     }
 
     function updateTotalsAndPayouts() {
-      const poolCents = getTotalPoolCents();
+      const { totalCents: poolCents } = getPoolCents();
       totalPoolDisplayEl.textContent = formatMoney(poolCents);
 
       const splitData = computeSplitDetails();
-      const { payouts } = splitData;
+      const { cashPayouts, creditPayouts, totalPayouts } = splitData;
       let totalSec = 0;
-      let totalPaidCents = 0;
+      let totalCashPaid = 0;
 
       state.staff.forEach(emp => {
         totalSec += emp.seconds || 0;
-        const cents = payouts.get(emp.id) || 0;
-        totalPaidCents += cents;
+        const cashC = cashPayouts.get(emp.id) || 0;
+        const creditC = creditPayouts.get(emp.id) || 0;
+        const totC = totalPayouts.get(emp.id) || 0;
+        totalCashPaid += cashC;
 
-        const pill = staffListEl.querySelector(`[data-payout-for="${emp.id}"]`);
-        if (pill) pill.textContent = formatMoney(cents, state.wholeDollars);
+        const cashPill = staffListEl.querySelector(`[data-cash-for="${emp.id}"]`);
+        if (cashPill) cashPill.textContent = formatMoney(cashC, state.wholeDollars);
+
+        const totPill = staffListEl.querySelector(`[data-total-for="${emp.id}"]`);
+        if (totPill) totPill.textContent = `Tot ${formatMoney(totC, false)}`;
 
         const rateEl = staffListEl.querySelector(`[data-rate-for="${emp.id}"]`);
         if (rateEl) {
           const decHrs = (emp.seconds / 3600).toFixed(2);
-          const effRate = emp.seconds > 0 ? `$${((cents / 100) / (emp.seconds / 3600)).toFixed(2)}/hr` : '—';
-          rateEl.textContent = `${decHrs} hrs • ${effRate}`;
+          rateEl.textContent = `${decHrs}h • Credit ${formatMoney(creditC)}`;
         }
       });
 
@@ -2716,7 +2931,7 @@
 
       document.getElementById('kpiStaff').textContent = String(state.staff.length);
       document.getElementById('kpiHours').textContent = secondsToHms(totalSec);
-      document.getElementById('kpiPaid').textContent = formatMoney(totalPaidCents, state.wholeDollars);
+      document.getElementById('kpiCashPaid').textContent = formatMoney(totalCashPaid, state.wholeDollars);
 
       const verifiedCount = state.staff.filter(s => s.mathOk === true).length;
       const mismatchCount = state.staff.filter(s => s.mathOk === false).length;
@@ -3481,11 +3696,11 @@
     });
 
     // =========================================================================
-    // SUMMARY COPY & CSV EXPORT
+    // SUMMARY COPY & CSV EXPORT (SEPARATED CASH, CREDIT, & TOTAL)
     // =========================================================================
     function buildSummaryText() {
-      const { payouts, shares } = computeSplitDetails();
-      const poolCents = getTotalPoolCents();
+      const { cashPayouts, creditPayouts, totalPayouts, shares } = computeSplitDetails();
+      const { cashCents, cardCents, totalCents } = getPoolCents();
       const totalSec = state.staff.reduce((a, s) => a + (s.seconds || 0), 0);
       const roleMap = new Map(state.roles.map(r => [r.id, r.name]));
       const styleLabel = { hours: 'By Hours', role: 'By Role %', role_hours: 'Role % + Hours' }[state.tipStyle];
@@ -3497,19 +3712,18 @@
         lines.push([state.event.date, state.event.location].filter(Boolean).join(' • '));
       }
 
-      const cashVal = parseFloat(state.cashTips) || 0;
-      const cardVal = parseFloat(state.cardTips) || 0;
-      const breakdown = (cashVal > 0 && cardVal > 0) ? ` (Cash $${cashVal.toFixed(2)} + Card $${cardVal.toFixed(2)})` : '';
-      const roundTag = state.wholeDollars ? ' • Whole Dollars' : '';
-      lines.push(`Tip Pool: ${formatMoney(poolCents)}${breakdown} | ${styleLabel}${roundTag}`);
-      lines.push(`Staff: ${state.staff.length} | Total Time: ${secondsToHms(totalSec)} (${(totalSec / 3600).toFixed(2)}h)`);
+      const roundTag = state.wholeDollars ? ' • $1 Cash Rounding' : '';
+      lines.push(`CASH (Field Split): ${formatMoney(cashCents, state.wholeDollars)} | Credit/Grat (Paycheck): ${formatMoney(cardCents)} | Total: ${formatMoney(totalCents)}`);
+      lines.push(`Mode: ${styleLabel}${roundTag} | Staff: ${state.staff.length} | Time: ${secondsToHms(totalSec)} (${(totalSec / 3600).toFixed(2)}h)`);
       lines.push('------------------------------');
 
       state.staff.forEach(emp => {
-        const cents = payouts.get(emp.id) || 0;
+        const cashC = cashPayouts.get(emp.id) || 0;
+        const creditC = creditPayouts.get(emp.id) || 0;
+        const totC = totalPayouts.get(emp.id) || 0;
         const pct = ((shares.get(emp.id) || 0) * 100).toFixed(1);
         const roleTag = state.tipStyle === 'hours' ? '' : ` [${roleMap.get(emp.roleId) || 'Staff'}]`;
-        lines.push(`${emp.name || 'Unnamed'}${roleTag} — ${secondsToHms(emp.seconds)} (${pct}%) — ${formatMoney(cents, state.wholeDollars)}`);
+        lines.push(`${emp.name || 'Unnamed'}${roleTag} (${secondsToHms(emp.seconds)}, ${pct}%) — CASH: ${formatMoney(cashC, state.wholeDollars)} | Credit: ${formatMoney(creditC)} | Total: ${formatMoney(totC)}`);
       });
 
       return lines.join('\n');
@@ -3534,12 +3748,14 @@
 
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
       if (!state.staff.length) { showToast('Nothing to export.'); return; }
-      const { payouts, shares } = computeSplitDetails();
+      const { cashPayouts, creditPayouts, totalPayouts, shares } = computeSplitDetails();
       const roleMap = new Map(state.roles.map(r => [r.id, r.name]));
-      const rows = [['Name', 'Role', 'HH:MM:SS', 'Decimal Hours', 'Share %', 'Payout']];
+      const rows = [['Name', 'Role', 'HH:MM:SS', 'Decimal Hours', 'Share %', 'Cash Tips', 'Credit / Gratuity', 'Total Payout']];
 
       state.staff.forEach(emp => {
-        const cents = payouts.get(emp.id) || 0;
+        const cashC = cashPayouts.get(emp.id) || 0;
+        const creditC = creditPayouts.get(emp.id) || 0;
+        const totC = totalPayouts.get(emp.id) || 0;
         const pct = ((shares.get(emp.id) || 0) * 100).toFixed(2);
         rows.push([
           `"${String(emp.name || '').replace(/"/g, '""')}"`,
@@ -3547,7 +3763,9 @@
           secondsToHms(emp.seconds),
           (emp.seconds / 3600).toFixed(4),
           `${pct}%`,
-          (cents / 100).toFixed(2)
+          (cashC / 100).toFixed(2),
+          (creditC / 100).toFixed(2),
+          (totC / 100).toFixed(2)
         ]);
       });
 
@@ -3576,7 +3794,6 @@
     (async function handleStartup() {
       const params = new URLSearchParams(location.search);
       if (params.get('shared') === '1' && 'caches' in window) {
-        // Bypass opening screen so shared screenshots scan immediately
         try {
           const cache = await caches.open('shared-media');
           const res = await cache.match('/latest-timecard');
@@ -3592,7 +3809,6 @@
           showToast('Could not read shared screenshot.');
         }
       }
-      // Show opening option screen on normal launch
       openLaunchScreen();
     })();
   </script>
