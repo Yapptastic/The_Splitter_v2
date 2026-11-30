@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Splitter — Input Test Lab</title>
+  <style>
+    :root { --bg: #111318; --card: #1b1f27; --accent: #f59e0b; --text: #f3f4f6; --muted: #9ca3af; --ok: #22c55e; --err: #ef4444; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
+    h2 { margin: 0 0 10px; font-size: 1.1rem; color: var(--accent); }
+    .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 16px; }
+    .badge { display: inline-block; font-size: 0.78rem; padding: 3px 8px; border-radius: 99px; margin-bottom: 10px; font-weight: 600; }
+    .ok { background: rgba(34,197,94,.2); color: var(--ok); }
+    .err { background: rgba(239,68,68,.2); color: var(--err); }
+    button, label.btn {
+      display: inline-block; background: var(--accent); color: #111; font-weight: 700;
+      border: none; border-radius: 8px; padding: 10px 14px; font-size: 0.95rem; cursor: pointer;
+    }
+    button.secondary { background: #374151; color: var(--text); font-weight: 600; }
+    button.listening { background: var(--err); color: #fff; }
+    input[type="file"] { display: none; }
+    pre {
+      background: #0b0d11; padding: 10px; border-radius: 8px; overflow-x: auto;
+      font-size: 0.8rem; line-height: 1.4; white-space: pre-wrap; color: #d1d5db; max-height: 260px;
+    }
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+    .log-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 10px; background: #0b0d11; border-radius: 8px; margin-top: 6px; font-size: 0.9rem;
+    }
+    .tag-in { color: var(--ok); font-weight: 700; }
+    .tag-out { color: var(--err); font-weight: 700; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. SCREENSHOT TO OCR TEST -->
+  <div class="card">
+    <h2>1. Screenshot → TextDetector OCR</h2>
+    <div id="ocrStatus" class="badge">Checking API...</div>
+
+    <div class="row-actions">
+      <label class="btn" for="filePicker">Pick Screenshot</label>
+      <input id="filePicker" type="file" accept="image/*" />
+      <button class="secondary" id="copyOcrBtn">Copy Rows</button>
+    </div>
+
+    <div class="muted" id="ocrMeta">No image loaded yet.</div>
+    <pre id="ocrOutput">Reconstructed table rows will appear here...</pre>
+
+    <details>
+      <summary class="muted" style="cursor:pointer;">Raw TextDetector Blocks (JSON)</summary>
+      <pre id="ocrRaw">[]</pre>
+    </details>
+  </div>
+
+  <!-- 2. VERBAL CLOCK IN / CLOCK OUT -->
+  <div class="card">
+    <h2>2. Verbal Clock-In / Clock-Out</h2>
+    <div id="speechStatus" class="badge">Checking API...</div>
+
+    <div class="row-actions">
+      <button id="micBtn">🎤 Tap &amp; Speak</button>
+      <button class="secondary" id="clearLogBtn">Clear Log</button>
+    </div>
+
+    <div class="muted" id="heardText">Try: "Clock in Marcus", "Sarah out", or "Clock in Dave at 4:15 PM"</div>
+    <div id="punchLog"></div>
+  </div>
+
+  <script>
+    // --- OCR MODULE ---
+    const ocrStatus = document.getElementById('ocrStatus');
+    const ocrOutput = document.getElementById('ocrOutput');
+    const ocrRaw = document.getElementById('ocrRaw');
+    const ocrMeta = document.getElementById('ocrMeta');
+    const hasOCR = 'TextDetector' in window;
+
+    ocrStatus.textContent = hasOCR
+      ? 'TextDetector Active'
+      : 'Missing — Enable Experimental Web Platform features in chrome://flags';
+    ocrStatus.classList.add(hasOCR ? 'ok' : 'err');
+
+    async function runOCR(blob, sourceLabel) {
+      if (!hasOCR) {
+        ocrOutput.textContent = 'TextDetector is not enabled in this browser.';
+        return;
+      }
+      const t0 = performance.now();
+      ocrMeta.textContent = `Scanning (${sourceLabel})...`;
+      try {
+        const bitmap = await createImageBitmap(blob);
+        const detector = new TextDetector();
+        const blocks = await detector.detect(bitmap);
+        bitmap.close();
+
+        const rows = reconstructRows(blocks);
+        const ms = Math.round(performance.now() - t0);
+        ocrMeta.textContent = `${blocks.length} blocks → ${rows.length} rows in ${ms}ms (${sourceLabel})`;
+        ocrOutput.textContent = rows.length ? rows.join('\n') : '(No text detected)';
+        ocrRaw.textContent = JSON.stringify(
+          blocks.map(b => ({
+            text: b.rawValue,
+            x: Math.round(b.boundingBox.x),
+            y: Math.round(b.boundingBox.y),
+            h: Math.round(b.boundingBox.height)
+          })),
+          null, 2
+        );
+      } catch (err) {
+        ocrMeta.textContent = 'OCR failed';
+        ocrOutput.textContent = err.message;
+      }
+    }
+
+    // Group OCR blocks into visual rows using adaptive Y-center tolerance
+    function reconstructRows(blocks) {
+      if (!blocks.length) return [];
+      const items = blocks.map(b => ({
+        text: b.rawValue.trim(),
+        x: b.boundingBox.x,
+        cy: b.boundingBox.y + b.boundingBox.height / 2,
+        h: b.boundingBox.height
+      })).filter(i => i.text);
+
+      const heights = items.map(i => i.h).sort((a, b) => a - b);
+      const medianH = heights[Math.floor(heights.length / 2)] || 20;
+      const yTolerance = Math.max(10, medianH * 0.6);
+
+      items.sort((a, b) => a.cy - b.cy);
+
+      const rows = [];
+      for (const item of items) {
+        const lastRow = rows[rows.length - 1];
+        if (lastRow && Math.abs(item.cy - lastRow.avgY) <= yTolerance) {
+          lastRow.cells.push(item);
+          lastRow.avgY = lastRow.cells.reduce((s, c) => s + c.cy, 0) / lastRow.cells.length;
+        } else {
+          rows.push({ avgY: item.cy, cells: [item] });
+        }
+      }
+
+      return rows.map(r =>
+        r.cells.sort((a, b) => a.x - b.x).map(c => c.text).join('  |  ')
+      );
+    }
+
+    document.getElementById('filePicker').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (file) runOCR(file, file.name);
+    });
+
+    document.getElementById('copyOcrBtn').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(ocrOutput.textContent);
+      ocrMeta.textContent = 'Copied reconstructed rows to clipboard.';
+    });
+
+    // Auto-check Share Target cache if opened via ?shared=1
+    (async () => {
+      if (new URLSearchParams(location.search).get('shared') === '1' && 'caches' in window) {
+        const cache = await caches.open('shared-media');
+        const res = await cache.match('/latest-timecard');
+        if (res) {
+          const blob = await res.blob();
+          runOCR(blob, 'Web Share Target');
+        }
+      }
+    })();
+
+    // --- WEB SPEECH API MODULE ---
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const speechStatus = document.getElementById('speechStatus');
+    const micBtn = document.getElementById('micBtn');
+    const heardText = document.getElementById('heardText');
+    const punchLog = document.getElementById('punchLog');
+
+    speechStatus.textContent = SpeechRec ? 'Web Speech API Active' : 'Not Supported';
+    speechStatus.classList.add(SpeechRec ? 'ok' : 'err');
+
+    let recognition = null;
+    if (SpeechRec) {
+      recognition = new SpeechRec();
+      recognition.lang = 'en-US';
+      recognition.continuous = false;     // Most reliable setting on Android Chrome
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        micBtn.textContent = 'Listening...';
+        micBtn.classList.add('listening');
+      };
+
+      recognition.onend = () => {
+        micBtn.textContent = '🎤 Tap & Speak';
+        micBtn.classList.remove('listening');
+      };
+
+      recognition.onerror = (e) => {
+        heardText.textContent = `Speech error: ${e.error}`;
+      };
+
+      recognition.onresult = (e) => {
+        const transcript = e.results[0][0].transcript.trim();
+        heardText.textContent = `Heard: "${transcript}"`;
+        const parsed = parseVoicePunch(transcript);
+        if (parsed) {
+          addPunchRow(parsed);
+        } else {
+          heardText.textContent += ' — Could not parse. Say "Clock in [Name]" or "[Name] out at [Time]".';
+        }
+      };
+    }
+
+    micBtn.addEventListener('click', () => {
+      if (!recognition) return;
+      try { recognition.start(); } catch {}
+    });
+
+    document.getElementById('clearLogBtn').addEventListener('click', () => {
+      punchLog.innerHTML = '';
+    });
+
+    function parseVoicePunch(text) {
+      const clean = text.replace(/[.,!?]+$/g, '').trim();
+
+      // Pattern A: "clock in Marcus" / "clock out Sarah at 11:30 p.m."
+      let m = clean.match(/^(?:clock\s+)?(in|out)\s+(.+?)(?:\s+at\s+(.+))?$/i);
+      let action, name, rawTime;
+
+      if (m) {
+        [, action, name, rawTime] = m;
+      } else {
+        // Pattern B: "Marcus clock in" / "Sarah clocked out at 10:45 pm"
+        m = clean.match(/^(.+?)\s+(?:clocked?\s+)?(in|out)(?:\s+at\s+(.+))?$/i);
+        if (!m) return null;
+        [, name, action, rawTime] = m;
+      }
+
+      const time = rawTime ? normalizeSpokenTime(rawTime) : formatNow();
+      return {
+        action: action.toUpperCase(),
+        name: toTitleCase(name.trim()),
+        time,
+        source: rawTime ? 'spoken' : 'live'
+      };
+    }
+
+    function normalizeSpokenTime(str) {
+      let t = str.toLowerCase().replace(/\./g, '').trim();
+      // Convert "430 pm" -> "4:30 pm"
+      t = t.replace(/\b(\d{1,2})(\d{2})\b/, '$1:$2');
+      return t.toUpperCase();
+    }
+
+    function formatNow() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function toTitleCase(s) {
+      return s.replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    function addPunchRow({ action, name, time, source }) {
+      const div = document.createElement('div');
+      div.className = 'log-item';
+      div.innerHTML = `
+        <span><span class="${action === 'IN' ? 'tag-in' : 'tag-out'}">${action}</span> &nbsp;${name}</span>
+        <span>${time} <span class="muted">(${source})</span></span>
+      `;
+      punchLog.prepend(div);
+    }
+  </script>
+</body>
+</html>
