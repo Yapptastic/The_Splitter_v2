@@ -2,812 +2,1958 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#090d16" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#111318" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>The Splitter</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="icon" href="./icon-192.png" type="image/png" />
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@7/dist/tesseract.min.js"></script>
   <style>
     :root {
-      --bg: #090d16;
-      --card: #111827;
-      --card-alt: #1e293b;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #111318;
+      --card: #1b1f27;
+      --panel: #0d1015;
       --accent: #f59e0b;
-      --blue: #3b82f6;
-      --green: #10b981;
-      --red: #ef4444;
+      --accent-dim: rgba(245, 158, 11, 0.16);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --ok: #22c55e;
+      --warn: #facc15;
+      --err: #ef4444;
+      --border: #2a303c;
+      --radius: 12px;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     body {
       margin: 0;
-      padding: 14px 14px 96px;
+      padding: 12px 12px 84px;
       background: var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 760px;
+      margin-inline: auto;
     }
-    .container { max-width: 560px; margin: 0 auto; }
-    header {
+
+    /* Header */
+    .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      gap: 10px;
+      margin-bottom: 12px;
     }
-    h1 {
-      margin: 0;
-      font-size: 1.35rem;
-      letter-spacing: -0.02em;
+    .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
-    h1 span { color: var(--accent); }
-    .btn {
-      border: none;
+    .brand-icon {
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
-      padding: 11px 14px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-      color: #fff;
-      background: var(--card-alt);
-      border: 1px solid var(--border);
+      background: linear-gradient(135deg, #b91c1c, #f59e0b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #111;
+      font-size: 1.15rem;
+      flex-shrink: 0;
     }
-    .btn:active { transform: scale(0.98); }
-    .btn-primary { background: var(--blue); border-color: var(--blue); }
-    .btn-green { background: var(--green); border-color: var(--green); color: #052e16; }
-    .btn-amber { background: var(--accent); border-color: var(--accent); color: #1c1917; }
-    .btn-danger { background: transparent; color: var(--red); border: none; padding: 6px 8px; font-size: 1.1rem; }
+    .brand h1 { margin: 0; font-size: 1.25rem; letter-spacing: -0.02em; }
+    .brand small { display: block; color: var(--muted); font-size: 0.74rem; }
 
+    /* Cards & Layout */
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: var(--radius);
       padding: 14px;
       margin-bottom: 12px;
     }
-    .card-title {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      font-weight: 700;
-      margin-bottom: 10px;
+    .card-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
     }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .card h2 {
+      margin: 0;
+      font-size: 0.96rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 480px) {
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+
     .field label {
       display: block;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: var(--muted);
       margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
-    input, select, textarea {
+    input[type="text"], input[type="number"], input[type="date"], select, textarea {
       width: 100%;
-      background: var(--card-alt);
+      background: var(--panel);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 10px 11px;
-      font-size: 0.95rem;
-      font-family: inherit;
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 0.92rem;
+      outline: none;
     }
     input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--blue);
+      border-color: var(--accent);
     }
+    textarea { resize: vertical; min-height: 92px; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.8rem; }
 
-    .mode-pills {
+    /* Buttons */
+    button, label.btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--accent);
+      color: #111;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 13px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    button.secondary, label.btn.secondary {
+      background: #2f3644;
+      color: var(--text);
+      font-weight: 600;
+    }
+    button.ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+    }
+    button.danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: var(--err);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      font-weight: 600;
+    }
+    button.btn-in { background: rgba(34, 197, 94, 0.2); color: var(--ok); border: 1px solid rgba(34, 197, 94, 0.45); }
+    button.btn-out { background: rgba(239, 68, 68, 0.2); color: var(--err); border: 1px solid rgba(239, 68, 68, 0.45); }
+    button.listening { background: var(--err) !important; color: #fff !important; border-color: var(--err) !important; }
+    button.small { padding: 6px 9px; font-size: 0.78rem; }
+    input[type="file"] { display: none; }
+
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* Badges & Status */
+    .badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+    .ok { background: rgba(34, 197, 94, 0.18); color: var(--ok); }
+    .warn { background: rgba(250, 204, 21, 0.18); color: var(--warn); }
+    .err { background: rgba(239, 68, 68, 0.18); color: var(--err); }
+    .info { background: var(--accent-dim); color: var(--accent); }
+    .muted { color: var(--muted); font-size: 0.8rem; }
+
+    /* Segmented Tipping Style */
+    .seg {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--panel);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .seg button {
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border-radius: 7px;
+    }
+    .seg button.active {
+      background: var(--accent);
+      color: #111;
+      font-weight: 800;
+    }
+
+    /* Tabs for Input Modes */
+    .tabs {
+      display: flex;
       gap: 6px;
       margin-bottom: 10px;
+      overflow-x: auto;
     }
-    .mode-pill {
-      padding: 10px 6px;
-      text-align: center;
-      border-radius: 9px;
-      background: var(--card-alt);
-      border: 1px solid var(--border);
-      font-size: 0.82rem;
-      font-weight: 700;
+    .tab-btn {
+      background: var(--panel);
       color: var(--muted);
-      cursor: pointer;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border-radius: 8px;
+      flex: 1;
     }
-    .mode-pill.active {
-      background: rgba(59, 130, 246, 0.2);
-      border-color: var(--blue);
-      color: #fff;
+    .tab-btn.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Progress Bar */
+    .progress-wrap {
+      width: 100%;
+      height: 6px;
+      background: var(--panel);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 8px 0;
+      display: none;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.15s ease;
     }
 
-    .role-weights {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-    }
-
-    .hero-stats {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    /* Roles Editor */
+    .roles-box {
       margin-top: 10px;
-    }
-    .stat-box {
-      background: var(--bg);
+      background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px;
     }
-    .stat-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
-    .stat-val { font-size: 1.3rem; font-weight: 800; margin-top: 2px; }
-
-    .staff-row {
-      background: var(--card-alt);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 10px;
-      margin-bottom: 8px;
+    .role-row {
+      display: grid;
+      grid-template-columns: 1fr 86px 32px;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 6px;
     }
-    .staff-row.is-me {
-      border-color: var(--blue);
-      background: rgba(30, 58, 138, 0.35);
+    .role-row:last-child { margin-bottom: 0; }
+    .pct-wrap { position: relative; }
+    .pct-wrap input { padding-right: 24px; text-align: right; }
+    .pct-wrap::after {
+      content: "%";
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 0.82rem;
+      pointer-events: none;
+    }
+
+    /* Big KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .kpi span { display: block; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi strong { display: block; font-size: 1.08rem; margin-top: 2px; font-variant-numeric: tabular-nums; color: var(--text); }
+    .kpi.gold strong { color: var(--accent); }
+
+    /* Staff Roster Cards (Mobile-First) */
+    .staff-list { display: flex; flex-direction: column; gap: 8px; }
+    .staff-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
     }
     .staff-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .staff-name-input {
+      background: transparent !important;
+      border: 1px solid transparent !important;
+      padding: 2px 4px !important;
+      font-weight: 700;
+      font-size: 0.96rem !important;
+      flex: 1;
+    }
+    .staff-name-input:focus {
+      background: var(--card) !important;
+      border-color: var(--accent) !important;
+    }
+    .payout-pill {
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: var(--ok);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      padding-top: 2px;
+    }
+    .staff-controls {
       display: grid;
-      grid-template-columns: 1fr 98px 74px 30px;
+      grid-template-columns: 1fr 112px 34px;
       gap: 6px;
       align-items: center;
     }
-    .staff-payout-bar {
+    .staff-controls select, .staff-controls input {
+      padding: 6px 8px;
+      font-size: 0.82rem;
+    }
+    .staff-meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 8px;
-      padding-top: 6px;
-      border-top: 1px dashed rgba(148, 163, 184, 0.25);
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .chk-ok { color: var(--ok); font-weight: 700; }
+    .chk-warn { color: var(--warn); font-weight: 700; }
+
+    /* Voice Module */
+    .live-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin: 8px 0;
+      font-size: 0.86rem;
+      min-height: 40px;
+    }
+    .live-box.awaiting {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--panel);
+      border-radius: 8px;
+      margin-top: 6px;
       font-size: 0.85rem;
     }
-    .payout-amt { font-weight: 800; color: var(--green); font-size: 1.05rem; }
+    .tag-in { color: var(--ok); font-weight: 700; }
+    .tag-out { color: var(--err); font-weight: 700; }
 
-    .my-cut-banner {
-      background: linear-gradient(135deg, #1e3a8a, #0f172a);
-      border: 1px solid #3b82f6;
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .fab-bar {
+    /* Sticky Bottom Action Bar */
+    .bottom-bar {
       position: fixed;
-      bottom: 0;
       left: 0;
       right: 0;
-      background: rgba(9, 13, 22, 0.94);
-      backdrop-filter: blur(8px);
+      bottom: 0;
+      background: rgba(17, 19, 24, 0.94);
+      backdrop-filter: blur(10px);
       border-top: 1px solid var(--border);
-      padding: 10px 14px;
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      z-index: 90;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      z-index: 50;
     }
-    .fab-bar .btn { flex: 1; max-width: 270px; }
-
-    /* Modal */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(9, 13, 22, 0.94);
-      z-index: 999;
-      overflow-y: auto;
-      padding: 14px;
-    }
-    .modal-box {
-      max-width: 540px;
+    .bottom-inner {
+      max-width: 760px;
       margin: 0 auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-    }
-    .preview-item {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
       gap: 8px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 10px;
-      margin-bottom: 7px;
     }
+    .bottom-inner button { flex: 1; padding: 11px 10px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: #1f2937;
+      color: #fff;
+      border: 1px solid var(--accent);
+      padding: 9px 14px;
+      border-radius: 99px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      z-index: 100;
+      transition: transform 0.22s ease;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    pre.debug-pre {
+      background: var(--panel);
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      max-height: 200px;
+      overflow: auto;
+      white-space: pre-wrap;
+      margin: 6px 0 0;
+    }
+    details { margin-top: 8px; }
+    summary { cursor: pointer; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1><span>🪓</span> The Splitter</h1>
-      <div style="display:flex; gap:6px;">
-        <button type="button" class="btn" onclick="resetShift()">Clear</button>
-        <button type="button" class="btn btn-amber" onclick="openImportModal()">+ Peak Import</button>
-      </div>
-    </header>
 
-    <!-- My Cut Highlight Banner -->
-    <div id="myCutBanner" class="my-cut-banner" style="display:none;">
+  <div id="toast" class="toast"></div>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">$</div>
       <div>
-        <div style="font-size:0.75rem; color:#93c5fd; text-transform:uppercase; font-weight:700;">Your Cut (<span id="myCutName">Chris Hanks</span>)</div>
-        <div id="myCutSub" style="font-size:0.85rem; color:#cbd5e1; margin-top:2px;">0.00 hrs • $0.00/hr</div>
-      </div>
-      <div id="myCutAmount" style="font-size:1.75rem; font-weight:900; color:#4ade80;">$0.00</div>
-    </div>
-
-    <!-- Event Header Fields -->
-    <div class="card">
-      <div class="card-title">
-        <span>Event Details</span>
-        <span id="savedBadge" style="color:var(--green); font-size:0.72rem;">Auto-saved</span>
-      </div>
-      <div class="grid-2" style="margin-bottom:8px;">
-        <div class="field">
-          <label>Event Name</label>
-          <input id="eventName" type="text" placeholder="e.g., Tivoli Gala" oninput="saveAndCalc()" />
-        </div>
-        <div class="field">
-          <label>Event Number</label>
-          <input id="eventNumber" type="text" placeholder="e.g., #4082" oninput="saveAndCalc()" />
-        </div>
-      </div>
-      <div class="grid-2">
-        <div class="field">
-          <label>Location</label>
-          <input id="eventLocation" type="text" placeholder="Venue / Bar" oninput="saveAndCalc()" />
-        </div>
-        <div class="field">
-          <label>Date</label>
-          <input id="eventDate" type="date" oninput="saveAndCalc()" />
-        </div>
+        <h1>The Splitter</h1>
+        <small id="pwaStatus">Field Tip Calculator • Offline Ready</small>
       </div>
     </div>
+    <button class="danger small" id="resetAllBtn" title="Start a fresh event">Reset Event</button>
+  </header>
 
-    <!-- Tipping Style & Pool -->
-    <div class="card">
-      <div class="card-title">Tipping Style & Gratuity Pool</div>
-      <div class="mode-pills">
-        <div class="mode-pill active" data-mode="hours" onclick="setTipMode('hours')">By Hours</div>
-        <div class="mode-pill" data-mode="role" onclick="setTipMode('role')">By Role %</div>
-        <div class="mode-pill" data-mode="hybrid" onclick="setTipMode('hybrid')">Role % + Hours</div>
+  <!-- 1. EVENT DETAILS -->
+  <section class="card">
+    <div class="card-head">
+      <h2>Event Details</h2>
+      <span id="integrityBadge" class="badge info" style="display:none;"></span>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label for="evName">Event Name</label>
+        <input id="evName" type="text" placeholder="e.g. Christkindl - THURS 11/26" />
       </div>
-
-      <div id="roleWeightsBox" class="role-weights" style="display:none;">
-        <div class="field">
-          <label>Captain %</label>
-          <input id="pctCaptain" type="number" inputmode="decimal" value="40" oninput="saveAndCalc()" />
-        </div>
-        <div class="field">
-          <label>Bartender %</label>
-          <input id="pctBartender" type="number" inputmode="decimal" value="40" oninput="saveAndCalc()" />
-        </div>
-        <div class="field">
-          <label>Barback %</label>
-          <input id="pctBarback" type="number" inputmode="decimal" value="20" oninput="saveAndCalc()" />
-        </div>
+      <div class="field">
+        <label for="evNumber">Event Number</label>
+        <input id="evNumber" type="text" placeholder="e.g. #37727" />
       </div>
+      <div class="field">
+        <label for="evLocation">Location</label>
+        <input id="evLocation" type="text" placeholder="e.g. Tivoli Quad - Auraria" />
+      </div>
+      <div class="field">
+        <label for="evDate">Date</label>
+        <input id="evDate" type="text" placeholder="e.g. November 26, 2026" />
+      </div>
+    </div>
+  </section>
 
-      <div class="hero-stats">
-        <div class="stat-box">
-          <label class="stat-label" for="totalGratuity">Total Gratuity ($)</label>
-          <input id="totalGratuity" type="number" step="0.01" inputmode="decimal" placeholder="0.00" oninput="saveAndCalc()" style="margin-top:4px; font-size:1.2rem; font-weight:800; color:var(--green);" />
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Group Total Hours</div>
-          <div id="groupTotalHours" class="stat-val" style="color:#38bdf8; margin-top:8px;">0.00 hrs</div>
-          <div id="avgHourlyTip" style="font-size:0.75rem; color:var(--muted);">$0.00 / hr pool</div>
-        </div>
+  <!-- 2. TIP POOL & SPLIT STYLE -->
+  <section class="card">
+    <div class="card-head">
+      <h2>Tip Pool &amp; Style</h2>
+      <span id="hourlyRateBadge" class="badge ok">$0.00 / hr</span>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:10px;">
+      <div class="field">
+        <label for="cashTips">Cash Tips ($)</label>
+        <input id="cashTips" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" />
+      </div>
+      <div class="field">
+        <label for="cardTips">Card / Gratuity ($)</label>
+        <input id="cardTips" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" />
+      </div>
+      <div class="field">
+        <label for="totalPoolDisplay">Total Tip Pool</label>
+        <input id="totalPoolDisplay" type="text" readonly value="$0.00" style="font-weight:800; color:var(--accent);" />
       </div>
     </div>
 
-    <!-- Staff Roster -->
-    <div class="card">
-      <div class="card-title">
-        <span>Staff & Hours (<span id="staffCount">0</span>)</span>
-        <button type="button" class="btn btn-primary" style="padding:6px 11px; font-size:0.8rem;" onclick="addStaffRow()">+ Add Person</button>
+    <div class="field">
+      <label>Tipping Style</label>
+      <div class="seg" id="styleSeg">
+        <button type="button" data-style="hours" class="active">By Hours</button>
+        <button type="button" data-style="role">By Role %</button>
+        <button type="button" data-style="role_hours">Role % + Hours</button>
       </div>
-      <div id="staffList"></div>
     </div>
-  </div>
 
-  <!-- Bottom Action Bar -->
-  <div class="fab-bar">
-    <button type="button" class="btn btn-amber" onclick="openImportModal()">Import Timecard</button>
-    <button type="button" class="btn btn-green" onclick="copySummary()">Copy Summary</button>
-  </div>
+    <div id="rolesBox" class="roles-box" style="display:none;">
+      <div class="card-head" style="margin-bottom:8px;">
+        <span class="muted" style="font-weight:700; color:var(--text);">Roles &amp; Percentages</span>
+        <span id="roleSumBadge" class="badge ok">100%</span>
+      </div>
+      <div id="rolesList"></div>
+      <div class="row-actions" style="margin-top:8px;">
+        <button type="button" class="secondary small" id="addRoleBtn">+ Add Role</button>
+        <span class="muted" id="roleHint">Active roles auto-normalize if a role has 0 staff.</span>
+      </div>
+    </div>
+  </section>
 
-  <!-- Peak Beverage Timecard Import Modal -->
-  <div id="importModal" class="modal-backdrop">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h2 style="margin:0; font-size:1.1rem; color:var(--accent);">Peak Timecard Import</h2>
-        <button type="button" class="btn" style="padding:6px 12px;" onclick="closeImportModal()">Close</button>
+  <!-- 3. IMPORT / INPUT WORKFLOWS -->
+  <section class="card">
+    <div class="card-head">
+      <h2>Import Timecards</h2>
+      <span id="ocrStatus" class="badge info">OCR Idle</span>
+    </div>
+
+    <div class="tabs" id="inputTabs">
+      <button type="button" class="tab-btn active" data-tab="ocr">📷 Screenshot OCR</button>
+      <button type="button" class="tab-btn" data-tab="paste">📋 Paste Text</button>
+      <button type="button" class="tab-btn" data-tab="voice">🎤 Voice Clock</button>
+    </div>
+
+    <!-- TAB A: TESSERACT OCR -->
+    <div class="tab-pane active" id="pane-ocr">
+      <div class="row-actions" style="margin-bottom:8px;">
+        <label class="btn" for="fileReplace">Scan Screenshot</label>
+        <input id="fileReplace" type="file" accept="image/*" />
+
+        <label class="btn secondary" for="fileAppend">+ Append Shot</label>
+        <input id="fileAppend" type="file" accept="image/*" />
       </div>
 
-      <div class="grid-2" style="margin-bottom:10px;">
-        <button type="button" class="btn btn-primary" onclick="pasteFromClipboard()">Paste Clipboard</button>
-        <label class="btn" style="text-align:center; display:flex; align-items:center; justify-content:center;">
-          Scan Screenshot
-          <input type="file" accept="image/*" style="display:none;" onchange="handleScreenshotFile(event)" />
-        </label>
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <div class="muted" id="ocrMeta">
+        Scan a Peak Beverage Hours screenshot (2-col or 4-col), or share directly from Android to The Splitter.
       </div>
 
-      <details style="margin-bottom:12px;">
-        <summary style="font-size:0.82rem; color:var(--muted); cursor:pointer;">Edit Raw Portal / OCR Text</summary>
-        <textarea id="rawPortalInput" rows="4" oninput="parseTimecardText(this.value)" placeholder="Shared screenshot text or pasted portal rows appear here..." style="margin-top:8px; font-size:0.84rem;"></textarea>
+      <details>
+        <summary class="muted">OCR Debug Rows</summary>
+        <pre id="debugRows" class="debug-pre">No scan yet.</pre>
       </details>
+    </div>
 
-      <div class="hero-stats" style="margin-bottom:12px;">
-        <div class="stat-box">
-          <div class="stat-label">Detected Group Hours</div>
-          <div id="modalGroupHours" class="stat-val" style="color:#38bdf8;">0.00 hrs</div>
-        </div>
-        <div class="stat-box">
-          <label class="stat-label" for="modalCaptainGrat">Captain Grat Total ($)</label>
-          <input id="modalCaptainGrat" type="number" step="0.01" inputmode="decimal" placeholder="0.00" oninput="renderModalPreview()" style="margin-top:4px; font-weight:800; color:var(--green);" />
-        </div>
+    <!-- TAB B: CLIPBOARD / TEXT PASTE -->
+    <div class="tab-pane" id="pane-paste">
+      <textarea id="pasteInput" placeholder="Paste Peak Beverage Hours table or lines like:&#10;Victoria VanBever	06:07:21&#10;Joe Drago	09:02:54&#10;or decimal hours like:&#10;Chris Hanks 5.25h"></textarea>
+      <div class="row-actions" style="margin-top:8px;">
+        <button type="button" id="parseReplaceBtn">Replace Roster</button>
+        <button type="button" class="secondary" id="parseAppendBtn">+ Append</button>
+        <button type="button" class="ghost" id="pasteClipBtn">Paste Clipboard</button>
       </div>
+    </div>
 
-      <div id="modalPreviewList" style="margin-bottom:12px;"></div>
+    <!-- TAB C: VERBAL CLOCK IN / OUT -->
+    <div class="tab-pane" id="pane-voice">
+      <div class="row-actions" style="margin-bottom:6px;">
+        <button type="button" id="micAutoBtn">🎤 Speak Command</button>
+        <button type="button" class="btn-in" id="micInBtn">🟢 Voice IN</button>
+        <button type="button" class="btn-out" id="micOutBtn">🔴 Voice OUT</button>
+      </div>
+      <div class="live-box" id="heardBox">
+        <span class="muted">Say "Clock in Marcus", "Sarah out at 10:30 PM", or tap 🟢/🔴 and say the name.</span>
+      </div>
+      <div id="punchLog"></div>
+      <div class="row-actions" style="margin-top:8px;">
+        <button type="button" class="secondary small" id="pushVoiceBtn">Push Completed Shifts → Roster</button>
+        <button type="button" class="ghost small" id="clearVoiceBtn">Clear Punch Log</button>
+      </div>
+    </div>
+  </section>
 
-      <button type="button" class="btn btn-green" style="width:100%; padding:13px; font-size:1rem;" onclick="commitImportedData()">
-        Load into The Splitter
-      </button>
+  <!-- 4. ROSTER & LIVE PAYOUTS -->
+  <section class="card">
+    <div class="card-head">
+      <h2>Staff &amp; Payouts</h2>
+      <button type="button" class="secondary small" id="addStaffBtn">+ Add Person</button>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi">
+        <span>Staff</span>
+        <strong id="kpiStaff">0</strong>
+      </div>
+      <div class="kpi">
+        <span>Total Time</span>
+        <strong id="kpiHours">00:00:00</strong>
+      </div>
+      <div class="kpi gold">
+        <span>Distributed</span>
+        <strong id="kpiPaid">$0.00</strong>
+      </div>
+    </div>
+
+    <div id="emptyState" class="muted" style="text-align:center; padding:18px 8px;">
+      No staff loaded yet. Scan a timesheet screenshot, paste a table, or tap <strong>+ Add Person</strong>.
+    </div>
+    <div id="staffList" class="staff-list"></div>
+  </section>
+
+  <!-- STICKY BOTTOM ACTIONS -->
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <button type="button" id="copySummaryBtn">📋 Copy Payout Summary</button>
+      <button type="button" class="secondary" id="exportCsvBtn" style="flex:0.45;">CSV</button>
     </div>
   </div>
 
   <script>
-    const MY_NAME_REGEX = /chris\s*hanks/i;
-    let state = {
-      eventName: '',
-      eventNumber: '',
-      eventLocation: '',
-      eventDate: new Date().toISOString().slice(0, 10),
-      tipMode: 'hours',
-      rolePct: { Captain: 40, Bartender: 40, Barback: 20 },
-      totalGratuity: '',
-      staff: [
-        { name: 'Chris Hanks', role: 'Bartender', hours: '' }
-      ]
+    // =========================================================================
+    // STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'the_splitter_state_v4';
+
+    const DEFAULT_STATE = {
+      event: { name: '', number: '', location: '', date: '' },
+      cashTips: '',
+      cardTips: '',
+      tipStyle: 'hours', // 'hours' | 'role' | 'role_hours'
+      roles: [
+        { id: 'bartender', name: 'Bartender', pct: 70 },
+        { id: 'barback', name: 'Bar Back', pct: 20 },
+        { id: 'captain', name: 'Bar Captain', pct: 10 }
+      ],
+      staff: [], // [{ id, name, roleId, seconds, startTime, endTime, mathOk }]
+      expectedTotal: null,
+      punches: [] // [{ id, action, name, timeDisplay, source, rawTime, ts, shiftSec }]
     };
-    let modalParsedStaff = [];
+
+    let state = loadState();
+    let workerPromise = null;
 
     function loadState() {
       try {
-        const saved = localStorage.getItem('the_splitter_state_v1');
-        if (saved) state = { ...state, ...JSON.parse(saved) };
-      } catch (e) {}
-
-      document.getElementById('eventName').value = state.eventName || '';
-      document.getElementById('eventNumber').value = state.eventNumber || '';
-      document.getElementById('eventLocation').value = state.eventLocation || '';
-      document.getElementById('eventDate').value = state.eventDate || new Date().toISOString().slice(0, 10);
-      document.getElementById('totalGratuity').value = state.totalGratuity || '';
-      document.getElementById('pctCaptain').value = state.rolePct?.Captain ?? 40;
-      document.getElementById('pctBartender').value = state.rolePct?.Bartender ?? 40;
-      document.getElementById('pctBarback').value = state.rolePct?.Barback ?? 20;
-
-      setTipMode(state.tipMode || 'hours', false);
-      renderStaff();
-      calculate();
-    }
-
-    function saveAndCalc() {
-      state.eventName = document.getElementById('eventName').value;
-      state.eventNumber = document.getElementById('eventNumber').value;
-      state.eventLocation = document.getElementById('eventLocation').value;
-      state.eventDate = document.getElementById('eventDate').value;
-      state.totalGratuity = document.getElementById('totalGratuity').value;
-      state.rolePct = {
-        Captain: parseFloat(document.getElementById('pctCaptain').value) || 0,
-        Bartender: parseFloat(document.getElementById('pctBartender').value) || 0,
-        Barback: parseFloat(document.getElementById('pctBarback').value) || 0
-      };
-      try {
-        localStorage.setItem('the_splitter_state_v1', JSON.stringify(state));
-      } catch (e) {}
-      calculate();
-    }
-
-    function setTipMode(mode, triggerSave = true) {
-      state.tipMode = mode;
-      document.querySelectorAll('.mode-pill').forEach(el => {
-        el.classList.toggle('active', el.dataset.mode === mode);
-      });
-      document.getElementById('roleWeightsBox').style.display = mode === 'hours' ? 'none' : 'grid';
-      if (triggerSave) saveAndCalc();
-    }
-
-    function addStaffRow(name = '', role = 'Bartender', hours = '') {
-      state.staff.push({ name, role, hours });
-      renderStaff();
-      saveAndCalc();
-    }
-
-    function removeStaffRow(idx) {
-      state.staff.splice(idx, 1);
-      renderStaff();
-      saveAndCalc();
-    }
-
-    function updateStaffField(idx, field, val) {
-      state.staff[idx][field] = val;
-      if (field === 'name') {
-        const rowEl = document.getElementById(`staff-row-${idx}`);
-        if (rowEl) rowEl.classList.toggle('is-me', MY_NAME_REGEX.test(val));
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          event: { ...DEFAULT_STATE.event, ...(parsed.event || {}) },
+          roles: Array.isArray(parsed.roles) && parsed.roles.length ? parsed.roles : structuredClone(DEFAULT_STATE.roles),
+          staff: Array.isArray(parsed.staff) ? parsed.staff : [],
+          punches: Array.isArray(parsed.punches) ? parsed.punches : []
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
       }
-      saveAndCalc();
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function uid() {
+      return `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function normalizeKey(name) {
+      return String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
+    // =========================================================================
+    // TIME & CURRENCY UTILITIES
+    // =========================================================================
+    function hmsToSeconds(hms) {
+      const parts = String(hms).trim().split(':').map(Number);
+      if (parts.some(Number.isNaN)) return 0;
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      if (parts.length === 2) return parts[0] * 3600 + parts[1] * 60;
+      return 0;
+    }
+
+    function secondsToHms(totalSec) {
+      const sec = Math.max(0, Math.round(totalSec || 0));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function parseFlexibleTime(str) {
+      const s = String(str || '').trim();
+      if (!s) return 0;
+      if (/^\d{1,3}:\d{2}:\d{2}$/.test(s)) return hmsToSeconds(s);
+      if (/^\d{1,3}:\d{2}$/.test(s)) return hmsToSeconds(s);
+      const dec = parseFloat(s.replace(/h$/i, ''));
+      if (!Number.isNaN(dec) && dec >= 0) return Math.round(dec * 3600);
+      return 0;
+    }
+
+    function formatMoney(cents) {
+      return `$${(cents / 100).toFixed(2)}`;
+    }
+
+    function getTotalPoolCents() {
+      const cash = parseFloat(state.cashTips) || 0;
+      const card = parseFloat(state.cardTips) || 0;
+      return Math.max(0, Math.round((cash + card) * 100));
+    }
+
+    // Largest-remainder method so distributed cents always match poolCents exactly
+    function allocateExactCents(totalCents, weights) {
+      const sumW = weights.reduce((a, b) => a + b, 0);
+      if (totalCents <= 0 || sumW <= 0) return weights.map(() => 0);
+
+      const raw = weights.map(w => (totalCents * w) / sumW);
+      const floors = raw.map(v => Math.floor(v));
+      let remainder = totalCents - floors.reduce((a, b) => a + b, 0);
+
+      const order = raw
+        .map((v, idx) => ({ idx, frac: v - floors[idx] }))
+        .sort((a, b) => b.frac - a.frac);
+
+      for (let i = 0; i < remainder; i++) {
+        floors[order[i % order.length].idx] += 1;
+      }
+      return floors;
+    }
+
+    // =========================================================================
+    // PAYOUT ENGINE (By Hours | By Role % | Role % + Hours)
+    // =========================================================================
+    function computePayouts() {
+      const poolCents = getTotalPoolCents();
+      const staff = state.staff;
+      const payouts = new Map();
+      staff.forEach(s => payouts.set(s.id, 0));
+
+      if (!staff.length || poolCents <= 0) return payouts;
+
+      if (state.tipStyle === 'hours') {
+        const weights = staff.map(s => Math.max(0, s.seconds || 0));
+        const alloc = allocateExactCents(poolCents, weights);
+        staff.forEach((s, i) => payouts.set(s.id, alloc[i]));
+        return payouts;
+      }
+
+      // Group staff by role for 'role' and 'role_hours'
+      const roleMap = new Map(state.roles.map(r => [r.id, r]));
+      const activeGroups = [];
+
+      for (const role of state.roles) {
+        const members = staff.filter(s => s.roleId === role.id);
+        if (members.length) {
+          activeGroups.push({ role, members, weight: Math.max(0, Number(role.pct) || 0) });
+        }
+      }
+
+      // Catch any staff whose roleId no longer exists
+      const orphanMembers = staff.filter(s => !roleMap.has(s.roleId));
+      if (orphanMembers.length) {
+        activeGroups.push({ role: { id: '_other', name: 'Other', pct: 0 }, members: orphanMembers, weight: 0 });
+      }
+
+      const groupWeights = activeGroups.map(g => g.weight);
+      const totalGroupWeight = groupWeights.reduce((a, b) => a + b, 0);
+      if (totalGroupWeight <= 0) return payouts;
+
+      const roleCents = allocateExactCents(poolCents, groupWeights);
+
+      activeGroups.forEach((group, gIdx) => {
+        const slice = roleCents[gIdx];
+        if (state.tipStyle === 'role') {
+          const equalWeights = group.members.map(() => 1);
+          const alloc = allocateExactCents(slice, equalWeights);
+          group.members.forEach((m, i) => payouts.set(m.id, alloc[i]));
+        } else {
+          // role_hours: split role slice proportionally by exact seconds worked
+          const secWeights = group.members.map(m => Math.max(0, m.seconds || 0));
+          const sumSec = secWeights.reduce((a, b) => a + b, 0);
+          const alloc = allocateExactCents(slice, sumSec > 0 ? secWeights : group.members.map(() => 1));
+          group.members.forEach((m, i) => payouts.set(m.id, alloc[i]));
+        }
+      });
+
+      return payouts;
+    }
+
+    // =========================================================================
+    // UI RENDERING
+    // =========================================================================
+    const evNameEl = document.getElementById('evName');
+    const evNumberEl = document.getElementById('evNumber');
+    const evLocationEl = document.getElementById('evLocation');
+    const evDateEl = document.getElementById('evDate');
+    const cashTipsEl = document.getElementById('cashTips');
+    const cardTipsEl = document.getElementById('cardTips');
+    const totalPoolDisplayEl = document.getElementById('totalPoolDisplay');
+    const hourlyRateBadgeEl = document.getElementById('hourlyRateBadge');
+    const integrityBadgeEl = document.getElementById('integrityBadge');
+    const rolesBoxEl = document.getElementById('rolesBox');
+    const rolesListEl = document.getElementById('rolesList');
+    const roleSumBadgeEl = document.getElementById('roleSumBadge');
+    const staffListEl = document.getElementById('staffList');
+    const emptyStateEl = document.getElementById('emptyState');
+
+    function syncStaticInputs() {
+      evNameEl.value = state.event.name;
+      evNumberEl.value = state.event.number;
+      evLocationEl.value = state.event.location;
+      evDateEl.value = state.event.date;
+      cashTipsEl.value = state.cashTips;
+      cardTipsEl.value = state.cardTips;
+
+      document.querySelectorAll('#styleSeg button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.style === state.tipStyle);
+      });
+      rolesBoxEl.style.display = state.tipStyle === 'hours' ? 'none' : 'block';
+    }
+
+    function renderRoles() {
+      rolesListEl.innerHTML = '';
+      let pctSum = 0;
+
+      state.roles.forEach((role) => {
+        pctSum += Number(role.pct) || 0;
+        const row = document.createElement('div');
+        row.className = 'role-row';
+        row.innerHTML = `
+          <input type="text" value="${escapeHtml(role.name)}" data-role-name="${role.id}" placeholder="Role name" />
+          <div class="pct-wrap">
+            <input type="number" min="0" max="100" step="1" inputmode="decimal" value="${role.pct}" data-role-pct="${role.id}" />
+          </div>
+          <button type="button" class="ghost small" data-del-role="${role.id}" title="Remove role">✕</button>
+        `;
+        rolesListEl.appendChild(row);
+      });
+
+      const roundedSum = Math.round(pctSum * 100) / 100;
+      roleSumBadgeEl.textContent = `${roundedSum}%`;
+      roleSumBadgeEl.className = `badge ${roundedSum === 100 ? 'ok' : 'warn'}`;
+
+      rolesListEl.querySelectorAll('[data-role-name]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const r = state.roles.find(x => x.id === inp.dataset.roleName);
+          if (r) { r.name = inp.value; saveState(); renderStaffOnlyOptions(); }
+        });
+      });
+
+      rolesListEl.querySelectorAll('[data-role-pct]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const r = state.roles.find(x => x.id === inp.dataset.rolePct);
+          if (r) {
+            r.pct = parseFloat(inp.value) || 0;
+            saveState();
+            updateRoleSumBadge();
+            updateTotalsAndPayouts();
+          }
+        });
+      });
+
+      rolesListEl.querySelectorAll('[data-del-role]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.roles.length <= 1) {
+            showToast('Keep at least one role.');
+            return;
+          }
+          const id = btn.dataset.delRole;
+          state.roles = state.roles.filter(r => r.id !== id);
+          const fallbackId = state.roles[0].id;
+          state.staff.forEach(s => { if (s.roleId === id) s.roleId = fallbackId; });
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function updateRoleSumBadge() {
+      const pctSum = Math.round(state.roles.reduce((a, r) => a + (Number(r.pct) || 0), 0) * 100) / 100;
+      roleSumBadgeEl.textContent = `${pctSum}%`;
+      roleSumBadgeEl.className = `badge ${pctSum === 100 ? 'ok' : 'warn'}`;
+    }
+
+    function renderStaffOnlyOptions() {
+      staffListEl.querySelectorAll('select[data-staff-role]').forEach(sel => {
+        const current = sel.value;
+        sel.innerHTML = state.roles.map(r => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join('');
+        sel.value = current;
+      });
     }
 
     function renderStaff() {
-      const list = document.getElementById('staffList');
-      document.getElementById('staffCount').textContent = state.staff.length;
-      list.innerHTML = state.staff.map((person, idx) => {
-        const isMe = MY_NAME_REGEX.test(person.name || '');
-        return `
-          <div id="staff-row-${idx}" class="staff-row ${isMe ? 'is-me' : ''}">
-            <div class="staff-top">
-              <input type="text" placeholder="Name" value="${escapeHtml(person.name)}" oninput="updateStaffField(${idx}, 'name', this.value)" />
-              <select onchange="updateStaffField(${idx}, 'role', this.value)">
-                <option value="Bartender" ${person.role === 'Bartender' ? 'selected' : ''}>Bartender</option>
-                <option value="Captain" ${person.role === 'Captain' ? 'selected' : ''}>Captain</option>
-                <option value="Barback" ${person.role === 'Barback' ? 'selected' : ''}>Barback</option>
-              </select>
-              <input type="number" step="0.01" inputmode="decimal" placeholder="Hrs" value="${person.hours}" oninput="updateStaffField(${idx}, 'hours', this.value)" />
-              <button type="button" class="btn-danger" onclick="removeStaffRow(${idx})">✕</button>
-            </div>
-            <div class="staff-payout-bar">
-              <span id="staff-meta-${idx}" style="color:var(--muted);">0% share • $0.00/hr</span>
-              <span id="staff-pay-${idx}" class="payout-amt">$0.00</span>
-            </div>
+      const payouts = computePayouts();
+      emptyStateEl.style.display = state.staff.length ? 'none' : 'block';
+      staffListEl.innerHTML = '';
+
+      const roleOptionsHtml = state.roles
+        .map(r => `<option value="${r.id}">${escapeHtml(r.name)}</option>`)
+        .join('');
+
+      state.staff.forEach((emp, idx) => {
+        const cents = payouts.get(emp.id) || 0;
+        const decHrs = (emp.seconds / 3600).toFixed(2);
+        const effRate = emp.seconds > 0 ? `$${((cents / 100) / (emp.seconds / 3600)).toFixed(2)}/hr` : '—';
+
+        let auditHtml = '';
+        if (emp.startTime && emp.endTime) {
+          const mark = emp.mathOk === true
+            ? '<span class="chk-ok">✓</span>'
+            : emp.mathOk === false
+              ? '<span class="chk-warn">⚠ check</span>'
+              : '';
+          auditHtml = `<span>${emp.startTime} → ${emp.endTime} ${mark}</span>`;
+        } else {
+          auditHtml = `<span>#${idx + 1} • ${decHrs}h</span>`;
+        }
+
+        const card = document.createElement('div');
+        card.className = 'staff-card';
+        card.dataset.staffId = emp.id;
+        card.innerHTML = `
+          <div class="staff-top">
+            <input class="staff-name-input" type="text" value="${escapeHtml(emp.name)}" data-staff-name="${emp.id}" placeholder="Employee Name" />
+            <div class="payout-pill" data-payout-for="${emp.id}">${formatMoney(cents)}</div>
+          </div>
+          <div class="staff-controls">
+            <select data-staff-role="${emp.id}">${roleOptionsHtml}</select>
+            <input type="text" value="${secondsToHms(emp.seconds)}" data-staff-time="${emp.id}" placeholder="HH:MM:SS" title="Enter HH:MM:SS or decimal hours (e.g. 5.25)" style="text-align:right; font-variant-numeric:tabular-nums;" />
+            <button type="button" class="ghost small" data-del-staff="${emp.id}" title="Remove">✕</button>
+          </div>
+          <div class="staff-meta">
+            ${auditHtml}
+            <span data-rate-for="${emp.id}">${decHrs}h • ${effRate}</span>
           </div>
         `;
-      }).join('');
-    }
-
-    function computePayouts(staffArray, pool, mode, rolePct) {
-      const clean = staffArray.map(s => ({
-        ...s,
-        numHours: Math.max(0, parseFloat(s.hours) || 0)
-      }));
-      const totalHours = clean.reduce((sum, s) => sum + s.numHours, 0);
-
-      if (pool <= 0 || clean.length === 0) {
-        return { totalHours, payouts: clean.map(() => 0) };
-      }
-
-      // Mode 1: Pure By Hours
-      if (mode === 'hours') {
-        const payouts = clean.map(s => totalHours > 0 ? (s.numHours / totalHours) * pool : 0);
-        return { totalHours, payouts };
-      }
-
-      // Group active roles present on shift so unused role % redistributes proportionally
-      const activeRoles = [...new Set(clean.map(s => s.role))];
-      const activeWeightSum = activeRoles.reduce((sum, r) => sum + (rolePct[r] || 0), 0);
-
-      const payouts = clean.map(s => {
-        const roleShareFraction = activeWeightSum > 0
-          ? (rolePct[s.role] || 0) / activeWeightSum
-          : 1 / activeRoles.length;
-        const rolePool = pool * roleShareFraction;
-        const peers = clean.filter(p => p.role === s.role);
-
-        if (mode === 'role') {
-          return peers.length > 0 ? rolePool / peers.length : 0;
-        }
-        // Mode 3: Role % + Hours (weighted by hours inside each role bucket)
-        const roleHours = peers.reduce((sum, p) => sum + p.numHours, 0);
-        return roleHours > 0 ? (s.numHours / roleHours) * rolePool : (rolePool / peers.length);
+        const sel = card.querySelector('select');
+        sel.value = state.roles.some(r => r.id === emp.roleId) ? emp.roleId : state.roles[0].id;
+        staffListEl.appendChild(card);
       });
 
-      return { totalHours, payouts };
+      // Bind inline edits
+      staffListEl.querySelectorAll('[data-staff-name]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const emp = state.staff.find(s => s.id === inp.dataset.staffName);
+          if (emp) { emp.name = inp.value; saveState(); }
+        });
+      });
+
+      staffListEl.querySelectorAll('[data-staff-role]').forEach(sel => {
+        sel.addEventListener('change', () => {
+          const emp = state.staff.find(s => s.id === sel.dataset.staffRole);
+          if (emp) { emp.roleId = sel.value; saveState(); updateTotalsAndPayouts(); }
+        });
+      });
+
+      staffListEl.querySelectorAll('[data-staff-time]').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const emp = state.staff.find(s => s.id === inp.dataset.staffTime);
+          if (!emp) return;
+          emp.seconds = parseFlexibleTime(inp.value);
+          inp.value = secondsToHms(emp.seconds);
+          emp.mathOk = null;
+          saveState();
+          updateTotalsAndPayouts();
+        });
+      });
+
+      staffListEl.querySelectorAll('[data-del-staff]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.staff = state.staff.filter(s => s.id !== btn.dataset.delStaff);
+          saveState();
+          renderAll();
+        });
+      });
+
+      updateTotalsAndPayouts();
     }
 
-    function calculate() {
-      const pool = Math.max(0, parseFloat(state.totalGratuity) || 0);
-      const { totalHours, payouts } = computePayouts(state.staff, pool, state.tipMode, state.rolePct);
+    function updateTotalsAndPayouts() {
+      const poolCents = getTotalPoolCents();
+      totalPoolDisplayEl.value = formatMoney(poolCents);
 
-      document.getElementById('groupTotalHours').textContent = `${totalHours.toFixed(2)} hrs`;
-      const avgRate = totalHours > 0 ? pool / totalHours : 0;
-      document.getElementById('avgHourlyTip').textContent = `$${avgRate.toFixed(2)} / hr pool`;
+      const payouts = computePayouts();
+      let totalSec = 0;
+      let totalPaidCents = 0;
 
-      let myTotal = 0;
-      let myHours = 0;
-      let foundMe = false;
+      state.staff.forEach(emp => {
+        totalSec += emp.seconds || 0;
+        const cents = payouts.get(emp.id) || 0;
+        totalPaidCents += cents;
 
-      state.staff.forEach((person, idx) => {
-        const pay = payouts[idx] || 0;
-        const hrs = parseFloat(person.hours) || 0;
-        const pct = pool > 0 ? (pay / pool) * 100 : 0;
-        const hrRate = hrs > 0 ? pay / hrs : 0;
+        const pill = staffListEl.querySelector(`[data-payout-for="${emp.id}"]`);
+        if (pill) pill.textContent = formatMoney(cents);
 
-        const payEl = document.getElementById(`staff-pay-${idx}`);
-        const metaEl = document.getElementById(`staff-meta-${idx}`);
-        if (payEl) payEl.textContent = `$${pay.toFixed(2)}`;
-        if (metaEl) metaEl.textContent = `${pct.toFixed(1)}% share • $${hrRate.toFixed(2)}/hr`;
-
-        if (MY_NAME_REGEX.test(person.name || '')) {
-          foundMe = true;
-          myTotal += pay;
-          myHours += hrs;
+        const rateEl = staffListEl.querySelector(`[data-rate-for="${emp.id}"]`);
+        if (rateEl) {
+          const decHrs = (emp.seconds / 3600).toFixed(2);
+          const effRate = emp.seconds > 0 ? `$${((cents / 100) / (emp.seconds / 3600)).toFixed(2)}/hr` : '—';
+          rateEl.textContent = `${decHrs}h • ${effRate}`;
         }
       });
 
-      const banner = document.getElementById('myCutBanner');
-      if (foundMe) {
-        banner.style.display = 'flex';
-        const myRate = myHours > 0 ? myTotal / myHours : 0;
-        document.getElementById('myCutAmount').textContent = `$${myTotal.toFixed(2)}`;
-        document.getElementById('myCutSub').textContent = `${myHours.toFixed(2)} hrs • $${myRate.toFixed(2)}/hr`;
+      const avgHr = totalSec > 0 ? (poolCents / 100) / (totalSec / 3600) : 0;
+      hourlyRateBadgeEl.textContent = `$${avgHr.toFixed(2)} / hr`;
+
+      document.getElementById('kpiStaff').textContent = String(state.staff.length);
+      document.getElementById('kpiHours').textContent = secondsToHms(totalSec);
+      document.getElementById('kpiPaid').textContent = formatMoney(totalPaidCents);
+
+      // Integrity badge
+      const verifiedCount = state.staff.filter(s => s.mathOk === true).length;
+      const mismatchCount = state.staff.filter(s => s.mathOk === false).length;
+      if (state.expectedTotal !== null || verifiedCount > 0 || mismatchCount > 0) {
+        integrityBadgeEl.style.display = 'inline-block';
+        const mathPart = verifiedCount || mismatchCount
+          ? (mismatchCount ? ` • ⚠ ${mismatchCount} math` : ` • ${verifiedCount} math ✓`)
+          : '';
+        if (state.expectedTotal !== null) {
+          const ok = state.staff.length === state.expectedTotal && mismatchCount === 0;
+          integrityBadgeEl.className = `badge ${ok ? 'ok' : 'warn'}`;
+          integrityBadgeEl.textContent = `${ok ? '✓' : '⚠'} ${state.staff.length}/${state.expectedTotal}${mathPart}`;
+        } else {
+          integrityBadgeEl.className = `badge ${mismatchCount ? 'warn' : 'ok'}`;
+          integrityBadgeEl.textContent = `${state.staff.length} staff${mathPart}`;
+        }
       } else {
-        banner.style.display = 'none';
+        integrityBadgeEl.style.display = 'none';
       }
     }
 
-    function resetShift() {
-      if (!confirm('Clear current event and staff hours?')) return;
-      state.eventName = '';
-      state.eventNumber = '';
-      state.eventLocation = '';
-      state.eventDate = new Date().toISOString().slice(0, 10);
-      state.totalGratuity = '';
-      state.staff = [{ name: 'Chris Hanks', role: 'Bartender', hours: '' }];
-      loadState();
-      saveAndCalc();
+    function renderAll() {
+      syncStaticInputs();
+      renderRoles();
+      renderStaff();
+      renderPunches();
     }
 
-    function copySummary() {
-      const pool = Math.max(0, parseFloat(state.totalGratuity) || 0);
-      const { totalHours, payouts } = computePayouts(state.staff, pool, state.tipMode, state.rolePct);
-      const title = [state.eventName, state.eventNumber].filter(Boolean).join(' ') || 'Event Tip Split';
-      const lines = [
-        `${title} (${state.eventDate})`,
-        state.eventLocation ? `Location: ${state.eventLocation}` : '',
-        `Total Gratuity: $${pool.toFixed(2)} | Group Hours: ${totalHours.toFixed(2)}`,
-        '---',
-        ...state.staff.map((s, i) => `${s.name || 'Staff'} (${s.role}, ${parseFloat(s.hours || 0).toFixed(2)}h): $${(payouts[i] || 0).toFixed(2)}`)
-      ].filter(Boolean);
-
-      navigator.clipboard.writeText(lines.join('\n')).then(() => {
-        alert('Shift summary copied to clipboard.');
+    // =========================================================================
+    // EVENT & TIP INPUT LISTENERS
+    // =========================================================================
+    [
+      [evNameEl, 'name'],
+      [evNumberEl, 'number'],
+      [evLocationEl, 'location'],
+      [evDateEl, 'date']
+    ].forEach(([el, key]) => {
+      el.addEventListener('input', () => {
+        state.event[key] = el.value;
+        saveState();
       });
+    });
+
+    cashTipsEl.addEventListener('input', () => { state.cashTips = cashTipsEl.value; saveState(); updateTotalsAndPayouts(); });
+    cardTipsEl.addEventListener('input', () => { state.cardTips = cardTipsEl.value; saveState(); updateTotalsAndPayouts(); });
+
+    document.querySelectorAll('#styleSeg button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.tipStyle = btn.dataset.style;
+        saveState();
+        syncStaticInputs();
+        updateTotalsAndPayouts();
+      });
+    });
+
+    document.getElementById('addRoleBtn').addEventListener('click', () => {
+      state.roles.push({ id: uid(), name: 'New Role', pct: 0 });
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('addStaffBtn').addEventListener('click', () => {
+      state.staff.push({
+        id: uid(),
+        name: '',
+        roleId: state.roles[0].id,
+        seconds: 0,
+        startTime: null,
+        endTime: null,
+        mathOk: null
+      });
+      saveState();
+      renderStaff();
+      const inputs = staffListEl.querySelectorAll('.staff-name-input');
+      if (inputs.length) inputs[inputs.length - 1].focus();
+    });
+
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      if (!confirm('Clear event details, tip totals, staff roster, and punch log?')) return;
+      const keepRoles = state.roles;
+      state = structuredClone(DEFAULT_STATE);
+      state.roles = keepRoles;
+      saveState();
+      document.getElementById('debugRows').textContent = 'No scan yet.';
+      renderAll();
+      showToast('Event reset.');
+    });
+
+    // Input Tabs
+    document.querySelectorAll('#inputTabs .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#inputTabs .tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`pane-${btn.dataset.tab}`).classList.add('active');
+      });
+    });
+
+    // =========================================================================
+    // TESSERACT.JS v7 ENGINE (VERIFIED 2-COL & 4-COL Y-BAND ROW LOCK)
+    // =========================================================================
+    const ocrStatusEl = document.getElementById('ocrStatus');
+    const ocrMetaEl = document.getElementById('ocrMeta');
+    const progressWrapEl = document.getElementById('progressWrap');
+    const progressBarEl = document.getElementById('progressBar');
+    const debugRowsEl = document.getElementById('debugRows');
+
+    function setOcrBadge(text, cls) {
+      ocrStatusEl.textContent = text;
+      ocrStatusEl.className = `badge ${cls}`;
     }
 
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    function getWorker() {
+      if (workerPromise) return workerPromise;
+      setOcrBadge('Loading OCR Core...', 'info');
+      progressWrapEl.style.display = 'block';
+      progressBarEl.style.width = '10%';
+
+      workerPromise = Tesseract.createWorker('eng', 1, {
+        logger: (m) => {
+          if (m.status) {
+            const pct = typeof m.progress === 'number' ? Math.round(m.progress * 100) : null;
+            ocrMetaEl.textContent = pct !== null ? `${m.status} (${pct}%)` : m.status;
+            if (pct !== null) progressBarEl.style.width = `${Math.max(8, pct)}%`;
+          }
+        }
+      }).then((w) => {
+        setOcrBadge('OCR Ready', 'ok');
+        return w;
+      }).catch((err) => {
+        workerPromise = null;
+        setOcrBadge('OCR Load Failed', 'err');
+        throw err;
+      });
+      return workerPromise;
     }
 
-    /* ================= PEAK TIMECARD IMPORT & OCR ================= */
-
-    function openImportModal() {
-      document.getElementById('modalCaptainGrat').value = document.getElementById('totalGratuity').value || '';
-      document.getElementById('importModal').style.display = 'block';
-      renderModalPreview();
-    }
-
-    function closeImportModal() {
-      document.getElementById('importModal').style.display = 'none';
-    }
-
-    async function extractOcrText(blob) {
-      if (!('TextDetector' in window)) {
-        alert('Enable chrome://flags/#enable-experimental-web-platform-features for on-device OCR.');
-        return '';
-      }
+    async function preprocessImage(blob) {
       const bitmap = await createImageBitmap(blob);
-      const detector = new TextDetector();
-      const blocks = await detector.detect(bitmap);
-      blocks.sort((a, b) => a.boundingBox.top - b.boundingBox.top);
+      const maxWidth = 1800;
+      const scale = bitmap.width > maxWidth ? maxWidth / bitmap.width : 1;
+      const w = Math.round(bitmap.width * scale);
+      const h = Math.round(bitmap.height * scale);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(bitmap, 0, 0, w, h);
+      bitmap.close();
+
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const d = imgData.data;
+      const contrast = 1.25;
+      for (let i = 0; i < d.length; i += 4) {
+        let gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        gray = (gray - 128) * contrast + 128;
+        gray = gray < 0 ? 0 : gray > 255 ? 255 : gray;
+        d[i] = d[i + 1] = d[i + 2] = gray;
+      }
+      ctx.putImageData(imgData, 0, 0);
+      return { canvas, width: w, height: h };
+    }
+
+    function extractWords(blocks) {
+      const words = [];
+      if (!Array.isArray(blocks)) return words;
+      for (const block of blocks) {
+        for (const para of (block.paragraphs || [])) {
+          for (const line of (para.lines || [])) {
+            for (const word of (line.words || [])) {
+              const text = (word.text || '').trim();
+              if (!text || !word.bbox) continue;
+              const { x0, y0, x1, y1 } = word.bbox;
+              words.push({
+                text, x0, y0, x1, y1,
+                cy: (y0 + y1) / 2,
+                h: Math.max(1, y1 - y0)
+              });
+            }
+          }
+        }
+      }
+      return words;
+    }
+
+    function groupWordsIntoRows(words, imgHeight) {
+      const topCut = imgHeight * 0.04;
+      const filtered = words.filter(w => w.y0 > topCut);
+      if (!filtered.length) return { rows: [], medianH: 22 };
+
+      const heights = filtered.map(w => w.h).sort((a, b) => a - b);
+      const medianH = heights[Math.floor(heights.length / 2)] || 22;
+      const yTol = Math.max(8, medianH * 0.65);
+
+      filtered.sort((a, b) => a.cy - b.cy);
 
       const rows = [];
-      for (const block of blocks) {
-        const y = block.boundingBox.top;
-        const row = rows.find(r => Math.abs(r.y - y) < 15);
-        if (row) row.items.push(block);
-        else rows.push({ y, items: [block] });
+      for (const word of filtered) {
+        let target = null;
+        let bestDiff = Infinity;
+        for (let i = rows.length - 1; i >= Math.max(0, rows.length - 5); i--) {
+          const diff = Math.abs(word.cy - rows[i].avgY);
+          if (diff <= yTol && diff < bestDiff) {
+            bestDiff = diff;
+            target = rows[i];
+          }
+        }
+        if (target) {
+          target.words.push(word);
+          target.avgY = target.words.reduce((s, x) => s + x.cy, 0) / target.words.length;
+        } else {
+          rows.push({ avgY: word.cy, words: [word] });
+        }
       }
-      return rows
-        .map(r => r.items.sort((a, b) => a.boundingBox.left - b.boundingBox.left).map(i => i.rawValue).join('  '))
-        .join('\n');
+
+      rows.sort((a, b) => a.avgY - b.avgY);
+      return {
+        medianH,
+        rows: rows.map(r => {
+          r.words.sort((a, b) => a.x0 - b.x0);
+          return {
+            y: Math.round(r.avgY),
+            words: r.words,
+            text: r.words.map(w => w.text).join(' ')
+          };
+        })
+      };
     }
 
-    async function handleScreenshotFile(e) {
+    function cleanNameText(raw) {
+      return raw
+        .replace(/[|•·_=~`]/g, ' ')
+        .replace(/[“”]/g, '"')
+        .replace(/[‘’]/g, "'")
+        .replace(/\b\d{4}-\d{2}-\d{2}\b/g, '')
+        .replace(/\b\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm)?\b/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function isUiNoise(text) {
+      if (!text || text.length < 2) return true;
+      if (!/[a-zA-Z]{2,}/.test(text)) return true;
+      return /^(name|time|start time|end time|add hours|save|save and notify customer|cancel|results|details|venue|menu|setup|hours|staff|notes|event details)$/i.test(text)
+        || /\bof\s+\d+\s+results\b/i.test(text)
+        || /peakbev\.com/i.test(text);
+    }
+
+    function parsePeakBeverageRows(rows, medianH = 22) {
+      const parsedMeta = { number: '', name: '', date: '', location: '', expectedTotal: null, layout: '' };
+      const entries = [];
+
+      const hmsRegex = /^\d{1,2}:\d{2}:\d{2}$/;
+      const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+      let isoDateFound = '';
+
+      for (let i = 0; i < rows.length; i++) {
+        const t = rows[i].text;
+        const evMatch = t.match(/#(\d{3,7})\s*[-–—]\s*(.+)/);
+        if (evMatch && !parsedMeta.number) {
+          parsedMeta.number = `#${evMatch[1]}`;
+          parsedMeta.name = evMatch[2].trim();
+        }
+        const longDate = t.match(/\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4}\b/i);
+        if (longDate && !parsedMeta.date) {
+          parsedMeta.date = longDate[0];
+          // Peak Beverage puts Location directly beneath the event date line
+          const nextRow = rows[i + 1];
+          if (nextRow && !/guests|bartenders|details|venue|name/i.test(nextRow.text) && nextRow.text.length < 65) {
+            parsedMeta.location = nextRow.text.trim();
+          }
+        }
+        if (!isoDateFound) {
+          const iso = t.match(/\b(\d{4}-\d{2}-\d{2})\b/);
+          if (iso) isoDateFound = iso[1];
+        }
+        const resMatch = t.match(/(\d+)\s*[-–]\s*(\d+)\s+of\s+(\d+)\s+results/i);
+        if (resMatch) {
+          parsedMeta.expectedTotal = Number(resMatch[3]);
+        }
+      }
+      if (!parsedMeta.date && isoDateFound) parsedMeta.date = isoDateFound;
+
+      const dateRowCount = rows.filter(r => r.words.some(w => dateRegex.test(w.text))).length;
+      const isFourCol = dateRowCount >= 1;
+      const maxContGap = Math.max(95, medianH * 3.8);
+
+      if (isFourCol) {
+        parsedMeta.layout = '4-col';
+        let hitFooter = false;
+
+        for (const row of rows) {
+          if (/\bof\s+\d+\s+results\b/i.test(row.text) || /^\s*save\b/i.test(row.text)) {
+            hitFooter = true;
+            continue;
+          }
+          if (hitFooter) continue;
+
+          const dateWords = row.words.filter(w => dateRegex.test(w.text));
+          const timeWords = row.words.filter(w => hmsRegex.test(w.text));
+
+          if (dateWords.length >= 1 && timeWords.length >= 1) {
+            const durationWord = timeWords[timeWords.length - 1];
+            const firstTemporal = row.words.find(w => dateRegex.test(w.text) || hmsRegex.test(w.text));
+            const cutoffX = firstTemporal ? firstTemporal.x0 : durationWord.x0;
+
+            const namePart = cleanNameText(row.words.filter(w => w.x1 <= cutoffX + 4).map(w => w.text).join(' '));
+            if (isUiNoise(namePart)) continue;
+
+            const seconds = hmsToSeconds(durationWord.text);
+            entries.push({
+              name: namePart,
+              seconds,
+              y: row.y,
+              lastY: row.y,
+              startTime: null,
+              endTime: null,
+              mathOk: null
+            });
+            continue;
+          }
+
+          if (dateWords.length === 0 && entries.length > 0) {
+            const prev = entries[entries.length - 1];
+            if ((row.y - prev.lastY) <= maxContGap) {
+              const firstTime = timeWords[0];
+              const nameWords = firstTime
+                ? row.words.filter(w => w.x1 <= firstTime.x0 + 4)
+                : row.words;
+
+              const extraName = cleanNameText(nameWords.map(w => w.text).join(' '));
+              if (extraName && !isUiNoise(extraName)) {
+                prev.name = `${prev.name} ${extraName}`.trim();
+              }
+
+              if (timeWords.length >= 2 && !prev.startTime) {
+                prev.startTime = timeWords[0].text;
+                prev.endTime = timeWords[1].text;
+                const sSec = hmsToSeconds(prev.startTime);
+                const eSec = hmsToSeconds(prev.endTime);
+                const expectedDiff = ((eSec - sSec) % 86400 + 86400) % 86400;
+                prev.mathOk = (expectedDiff === prev.seconds);
+              }
+              prev.lastY = row.y;
+            }
+          }
+        }
+      } else {
+        parsedMeta.layout = '2-col';
+        let hitFooter = false;
+
+        for (const row of rows) {
+          if (/\bof\s+\d+\s+results\b/i.test(row.text) || /^\s*save\b/i.test(row.text)) {
+            hitFooter = true;
+            continue;
+          }
+          if (hitFooter) continue;
+
+          const timeWords = row.words.filter(w => hmsRegex.test(w.text));
+          if (timeWords.length >= 1) {
+            const durationWord = timeWords[timeWords.length - 1];
+            const nameWords = row.words.filter(w => w.x1 <= durationWord.x0 + 4);
+            const name = cleanNameText(nameWords.map(w => w.text).join(' '));
+            if (isUiNoise(name)) continue;
+
+            entries.push({
+              name,
+              seconds: hmsToSeconds(durationWord.text),
+              y: row.y,
+              lastY: row.y,
+              startTime: null,
+              endTime: null,
+              mathOk: null
+            });
+          } else if (entries.length > 0) {
+            const prev = entries[entries.length - 1];
+            if ((row.y - prev.lastY) <= maxContGap * 0.7) {
+              const extraName = cleanNameText(row.text);
+              if (extraName && !isUiNoise(extraName)) {
+                prev.name = `${prev.name} ${extraName}`.trim();
+                prev.lastY = row.y;
+              }
+            }
+          }
+        }
+      }
+
+      // Fallback: Staff tab Pending Hours ("7h", "5.25h")
+      if (!entries.length) {
+        parsedMeta.layout = 'staff-pending';
+        const decHrRegex = /^(\d+(?:\.\d+)?)h$/i;
+        for (const row of rows) {
+          const hrWords = row.words.filter(w => decHrRegex.test(w.text));
+          if (!hrWords.length) continue;
+          const hrWord = hrWords[hrWords.length - 1];
+          const hrs = parseFloat(hrWord.text);
+          const nameWords = row.words.filter(w => w.x1 < hrWord.x0 && !/^(bar|captain|tender|back|\d{1,2}:\d{2}[ap]m)$/i.test(w.text));
+          const name = cleanNameText(nameWords.map(w => w.text).join(' '));
+          if (isUiNoise(name)) continue;
+          entries.push({
+            name,
+            seconds: Math.round(hrs * 3600),
+            y: row.y,
+            startTime: null,
+            endTime: null,
+            mathOk: null
+          });
+        }
+      }
+
+      return { parsedMeta, entries };
+    }
+
+    function applyImportedEntries(entries, parsedMeta, appendMode) {
+      const defaultRoleId = state.roles[0].id;
+      const toStaffObj = (e) => ({
+        id: uid(),
+        name: e.name,
+        roleId: defaultRoleId,
+        seconds: e.seconds,
+        startTime: e.startTime || null,
+        endTime: e.endTime || null,
+        mathOk: e.mathOk ?? null
+      });
+
+      if (!appendMode) {
+        state.staff = entries.map(toStaffObj);
+        state.expectedTotal = parsedMeta?.expectedTotal ?? null;
+        if (parsedMeta) {
+          if (parsedMeta.name) state.event.name = parsedMeta.name;
+          if (parsedMeta.number) state.event.number = parsedMeta.number;
+          if (parsedMeta.date) state.event.date = parsedMeta.date;
+          if (parsedMeta.location) state.event.location = parsedMeta.location;
+        }
+      } else {
+        if (parsedMeta) {
+          if (!state.event.name && parsedMeta.name) state.event.name = parsedMeta.name;
+          if (!state.event.number && parsedMeta.number) state.event.number = parsedMeta.number;
+          if (!state.event.date && parsedMeta.date) state.event.date = parsedMeta.date;
+          if (!state.event.location && parsedMeta.location) state.event.location = parsedMeta.location;
+          if (parsedMeta.expectedTotal !== null) state.expectedTotal = parsedMeta.expectedTotal;
+        }
+        const existing = new Set(state.staff.map(s => normalizeKey(s.name)));
+        let added = 0;
+        for (const e of entries) {
+          const k = normalizeKey(e.name);
+          if (!existing.has(k)) {
+            state.staff.push(toStaffObj(e));
+            existing.add(k);
+            added++;
+          }
+        }
+        saveState();
+        renderAll();
+        return added;
+      }
+
+      saveState();
+      renderAll();
+      return entries.length;
+    }
+
+    async function runTesseractOCR(blob, sourceLabel, appendMode = false) {
+      const t0 = performance.now();
+      progressWrapEl.style.display = 'block';
+      progressBarEl.style.width = '5%';
+      ocrMetaEl.textContent = `Preparing image (${sourceLabel})...`;
+
+      try {
+        const worker = await getWorker();
+        const { canvas, height } = await preprocessImage(blob);
+
+        setOcrBadge('Scanning...', 'info');
+        const ret = await worker.recognize(canvas, {}, { blocks: true });
+
+        const words = extractWords(ret.data.blocks);
+        const { rows, medianH } = groupWordsIntoRows(words, height);
+        const { parsedMeta, entries } = parsePeakBeverageRows(rows, medianH);
+
+        const countChanged = applyImportedEntries(entries, parsedMeta, appendMode);
+        const secs = ((performance.now() - t0) / 1000).toFixed(2);
+
+        progressBarEl.style.width = '100%';
+        setTimeout(() => { progressWrapEl.style.display = 'none'; }, 500);
+
+        setOcrBadge(`OCR Ready (${secs}s • ${parsedMeta.layout})`, 'ok');
+        ocrMetaEl.textContent = appendMode
+          ? `Appended ${countChanged} new staff from ${sourceLabel} in ${secs}s.`
+          : `Imported ${entries.length} staff from ${sourceLabel} in ${secs}s.`;
+        debugRowsEl.textContent = rows.map(r => `[y:${String(r.y).padStart(4, ' ')}] ${r.text}`).join('\n') || '(No text found)';
+        showToast(appendMode ? `Added ${countChanged} staff` : `Scanned ${entries.length} staff`);
+      } catch (err) {
+        progressWrapEl.style.display = 'none';
+        setOcrBadge('OCR Error', 'err');
+        ocrMetaEl.textContent = err.message || String(err);
+      }
+    }
+
+    document.getElementById('fileReplace').addEventListener('change', (e) => {
       const file = e.target.files?.[0];
-      if (!file) return;
-      const text = await extractOcrText(file);
-      if (text) {
-        document.getElementById('rawPortalInput').value = text;
-        parseTimecardText(text);
+      if (file) runTesseractOCR(file, file.name, false);
+      e.target.value = '';
+    });
+
+    document.getElementById('fileAppend').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (file) runTesseractOCR(file, file.name, true);
+      e.target.value = '';
+    });
+
+    // =========================================================================
+    // CLIPBOARD / TEXT PASTE PARSER
+    // =========================================================================
+    function parsePastedText(raw) {
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const entries = [];
+
+      for (const line of lines) {
+        // Match HH:MM:SS (rightmost)
+        const hmsMatches = [...line.matchAll(/\b(\d{1,2}:\d{2}:\d{2})\b/g)];
+        if (hmsMatches.length) {
+          const last = hmsMatches[hmsMatches.length - 1];
+          const firstIdx = line.search(/\b(\d{4}-\d{2}-\d{2}|\d{1,2}:\d{2}:\d{2})\b/);
+          const name = cleanNameText(line.slice(0, firstIdx));
+          if (!isUiNoise(name)) {
+            entries.push({ name, seconds: hmsToSeconds(last[1]) });
+          }
+          continue;
+        }
+        // Match decimal hours like "5.25h" or tab-separated "Chris Hanks\t5.25"
+        const decMatch = line.match(/^(.+?)[\t,\s]+(\d+(?:\.\d+)?)h?$/i);
+        if (decMatch) {
+          const name = cleanNameText(decMatch[1]);
+          const hrs = parseFloat(decMatch[2]);
+          if (!isUiNoise(name) && !Number.isNaN(hrs)) {
+            entries.push({ name, seconds: Math.round(hrs * 3600) });
+          }
+        }
       }
+      return entries;
     }
 
-    async function pasteFromClipboard() {
+    document.getElementById('parseReplaceBtn').addEventListener('click', () => {
+      const entries = parsePastedText(document.getElementById('pasteInput').value);
+      if (!entries.length) { showToast('No valid Name + Time rows found.'); return; }
+      applyImportedEntries(entries, null, false);
+      showToast(`Imported ${entries.length} staff from text.`);
+    });
+
+    document.getElementById('parseAppendBtn').addEventListener('click', () => {
+      const entries = parsePastedText(document.getElementById('pasteInput').value);
+      if (!entries.length) { showToast('No valid Name + Time rows found.'); return; }
+      const added = applyImportedEntries(entries, null, true);
+      showToast(`Appended ${added} new staff.`);
+    });
+
+    document.getElementById('pasteClipBtn').addEventListener('click', async () => {
       try {
         const text = await navigator.clipboard.readText();
-        document.getElementById('rawPortalInput').value = text;
-        parseTimecardText(text);
-      } catch (err) {
-        alert('Clipboard blocked—open "Edit Raw Portal / OCR Text" and paste manually.');
+        document.getElementById('pasteInput').value = text;
+        showToast('Clipboard pasted.');
+      } catch {
+        showToast('Tap inside the box and paste manually.');
       }
+    });
+
+    // =========================================================================
+    // VERBAL CLOCK-IN / CLOCK-OUT (TWO-STEP WEB SPEECH API)
+    // =========================================================================
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const micAutoBtn = document.getElementById('micAutoBtn');
+    const micInBtn = document.getElementById('micInBtn');
+    const micOutBtn = document.getElementById('micOutBtn');
+    const heardBox = document.getElementById('heardBox');
+    const punchLog = document.getElementById('punchLog');
+
+    let recognition = null;
+    let lockedAction = null;
+    let activeBtn = null;
+    let autoRelisten = false;
+
+    if (!SpeechRec) {
+      [micAutoBtn, micInBtn, micOutBtn].forEach(b => b.disabled = true);
+      heardBox.innerHTML = '<span class="muted">Web Speech API not supported in this browser.</span>';
+    } else {
+      recognition = new SpeechRec();
+      recognition.lang = 'en-US';
+      recognition.continuous = false;
+      recognition.interimResults = true;
+
+      recognition.onstart = () => {
+        if (activeBtn) activeBtn.classList.add('listening');
+        if (lockedAction) {
+          heardBox.classList.add('awaiting');
+          heardBox.innerHTML = `<strong>Clocking ${lockedAction}</strong> — say employee name (optional: "at 10:30 PM")...`;
+        } else {
+          heardBox.classList.remove('awaiting');
+          heardBox.innerHTML = '<span class="muted">Listening...</span>';
+        }
+      };
+
+      recognition.onresult = (e) => {
+        let interim = '';
+        let finalTranscript = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const piece = e.results[i][0].transcript;
+          if (e.results[i].isFinal) finalTranscript += piece;
+          else interim += piece;
+        }
+        if (interim && !finalTranscript) {
+          const prefix = lockedAction ? `<strong>[${lockedAction}]</strong> ` : '';
+          heardBox.innerHTML = `${prefix}<span class="muted">${escapeHtml(interim)}...</span>`;
+        }
+        if (finalTranscript) handleSpokenCommand(finalTranscript.trim());
+      };
+
+      recognition.onerror = (e) => {
+        if (e.error === 'aborted') return;
+        heardBox.classList.remove('awaiting');
+        heardBox.innerHTML = `<span class="muted">Speech error: ${escapeHtml(e.error)}</span>`;
+        lockedAction = null;
+        resetMicUi();
+      };
+
+      recognition.onend = () => {
+        if (autoRelisten && lockedAction) {
+          autoRelisten = false;
+          setTimeout(() => { try { recognition.start(); } catch {} }, 260);
+          return;
+        }
+        heardBox.classList.remove('awaiting');
+        resetMicUi();
+      };
     }
 
-    function parseHourValue(token) {
-      const hhmm = token.match(/^(\d{1,2}):(\d{2})$/);
-      if (hhmm) return parseInt(hhmm[1], 10) + parseInt(hhmm[2], 10) / 60;
-      const dec = token.match(/^(\d{1,2}\.\d{1,2})$/);
-      if (dec) return parseFloat(dec[1]);
-      return null;
+    function resetMicUi() {
+      [micAutoBtn, micInBtn, micOutBtn].forEach(b => b.classList.remove('listening'));
+      activeBtn = null;
     }
 
-    function parseTimecardText(raw) {
-      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const skip = /^(employee|name|staff|total|hours|time|in|out|role|position|clock|date)$/i;
-      const found = [];
-
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        if (skip.test(line)) continue;
-
-        let role = 'Bartender';
-        if (/captain/i.test(line)) role = 'Captain';
-        else if (/bar\s*back/i.test(line)) role = 'Barback';
-
-        const tokens = line.split(/[\t,|]+|\s{2,}/).map(t => t.trim()).filter(Boolean);
-        let hours = null;
-        for (let t = tokens.length - 1; t >= 0; t--) {
-          const val = parseHourValue(tokens[t]);
-          if (val !== null && val > 0 && val <= 24) {
-            hours = val;
-            break;
-          }
-        }
-
-        let name = line
-          .replace(/\b\d{1,2}:\d{2}(:\d{2})?\s*(AM|PM)?\b/gi, '')
-          .replace(/\b\d{1,2}\.\d{1,2}\b/g, '')
-          .replace(/\b(captain|bartender|bar\s*back|hrs?|hours?)\b/gi, '')
-          .replace(/[\t,|]+/g, ' ')
-          .replace(/\s+/g, ' ')
-          .trim();
-
-        if (name.length >= 3 && hours === null && i + 1 < lines.length) {
-          const nextHours = parseHourValue(lines[i + 1].trim());
-          if (nextHours !== null && nextHours > 0 && nextHours <= 24) {
-            hours = nextHours;
-            i++;
-          }
-        }
-
-        if (name.length >= 3 && hours !== null) {
-          found.push({ name, role, hours: Number(hours.toFixed(2)) });
-        }
-      }
-
-      modalParsedStaff = found;
-      renderModalPreview();
+    function startListening(presetAction = null, triggerBtn = micAutoBtn) {
+      if (!recognition) return;
+      lockedAction = presetAction;
+      activeBtn = triggerBtn;
+      autoRelisten = false;
+      try { recognition.abort(); } catch {}
+      setTimeout(() => {
+        try { recognition.start(); }
+        catch (err) { heardBox.innerHTML = `<span class="muted">Mic busy — tap again.</span>`; }
+      }, 120);
     }
 
-    function renderModalPreview() {
-      const container = document.getElementById('modalPreviewList');
-      const totalHours = modalParsedStaff.reduce((s, p) => s + p.hours, 0);
-      const grat = parseFloat(document.getElementById('modalCaptainGrat').value) || 0;
+    function toTitleCase(s) {
+      return s.replace(/\b\w/g, c => c.toUpperCase());
+    }
 
-      document.getElementById('modalGroupHours').textContent = `${totalHours.toFixed(2)} hrs`;
+    function normalizeSpokenTime(str) {
+      let t = str.toLowerCase().replace(/\./g, '').trim();
+      t = t.replace(/\b(\d{1,2})(\d{2})\b/, '$1:$2');
+      return t.toUpperCase();
+    }
 
-      if (!modalParsedStaff.length) {
-        container.innerHTML = '<div style="text-align:center; color:var(--muted); font-size:0.88rem; padding:12px;">Share a Smart Select crop from Peak Beverage or tap Paste Clipboard.</div>';
+    function spokenTimeToTodayMs(rawTime) {
+      const m = normalizeSpokenTime(rawTime).match(/^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?$/i);
+      if (!m) return null;
+      let h = Number(m[1]);
+      const min = Number(m[2] || 0);
+      const ap = (m[3] || '').toUpperCase();
+      if (ap === 'PM' && h < 12) h += 12;
+      if (ap === 'AM' && h === 12) h = 0;
+      const d = new Date();
+      d.setHours(h, min, 0, 0);
+      return d.getTime();
+    }
+
+    function handleSpokenCommand(transcript) {
+      const clean = transcript.replace(/[.,!?]+$/g, '').trim();
+
+      if (lockedAction) {
+        const stripped = clean.replace(/^(?:clock(?:ed)?\s+)?(?:in|out)\s+/i, '').trim();
+        if (!stripped || /^(?:clock(?:ed)?\s+)?(?:in|out)$/i.test(stripped)) {
+          heardBox.innerHTML = `Heard: "${escapeHtml(transcript)}" — didn't catch a name. Tap again.`;
+          lockedAction = null;
+          return;
+        }
+        const m = stripped.match(/^(.+?)(?:\s+at\s+(.+))?$/i);
+        const name = toTitleCase(m[1].trim());
+        const rawTime = m[2] || null;
+        recordPunch(lockedAction, name, rawTime);
+        heardBox.innerHTML = `Logged <strong>${lockedAction}</strong> for <strong>${escapeHtml(name)}</strong>`;
+        lockedAction = null;
         return;
       }
 
-      container.innerHTML = modalParsedStaff.map((p, idx) => {
-        const est = totalHours > 0 ? (p.hours / totalHours) * grat : 0;
-        const isMe = MY_NAME_REGEX.test(p.name);
-        return `
-          <div class="preview-item" style="${isMe ? 'border-color:var(--blue);' : ''}">
-            <div style="flex:1; min-width:0;">
-              <div style="font-weight:700; font-size:0.92rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                ${escapeHtml(p.name)} ${isMe ? '<span style="color:#60a5fa; font-size:0.75rem;">(You)</span>' : ''}
-              </div>
-              <div style="font-size:0.78rem; color:var(--muted);">
-                ${p.hours.toFixed(2)} hrs ${grat > 0 ? `• Est: <strong style="color:var(--green);">$${est.toFixed(2)}</strong>` : ''}
-              </div>
-            </div>
-            <select onchange="modalParsedStaff[${idx}].role = this.value" style="width:102px; padding:6px; font-size:0.82rem;">
-              <option value="Bartender" ${p.role === 'Bartender' ? 'selected' : ''}>Bartender</option>
-              <option value="Captain" ${p.role === 'Captain' ? 'selected' : ''}>Captain</option>
-              <option value="Barback" ${p.role === 'Barback' ? 'selected' : ''}>Barback</option>
-            </select>
-            <button type="button" class="btn-danger" onclick="modalParsedStaff.splice(${idx}, 1); renderModalPreview();">✕</button>
-          </div>
-        `;
-      }).join('');
+      const actionOnly = clean.match(/^(?:clock(?:ed)?\s+)?(in|out)$/i);
+      if (actionOnly) {
+        lockedAction = actionOnly[1].toUpperCase();
+        autoRelisten = true;
+        heardBox.classList.add('awaiting');
+        heardBox.innerHTML = `Got <strong>CLOCK ${lockedAction}</strong> — reopening mic for employee name...`;
+        return;
+      }
+
+      let m = clean.match(/^(?:clock(?:ed)?\s+)?(in|out)\s+(.+?)(?:\s+at\s+(.+))?$/i);
+      let action, name, rawTime;
+      if (m) {
+        [, action, name, rawTime] = m;
+      } else {
+        m = clean.match(/^(.+?)\s+(?:clocked?\s+)?(in|out)(?:\s+at\s+(.+))?$/i);
+        if (!m) {
+          heardBox.innerHTML = `Heard: "${escapeHtml(transcript)}" — say "Clock in [Name]" or tap 🟢/🔴.`;
+          return;
+        }
+        [, name, action, rawTime] = m;
+      }
+      recordPunch(action.toUpperCase(), toTitleCase(name.trim()), rawTime || null);
+      heardBox.innerHTML = `Logged <strong>${action.toUpperCase()}</strong> for <strong>${escapeHtml(toTitleCase(name.trim()))}</strong>`;
     }
 
-    function commitImportedData() {
-      const grat = parseFloat(document.getElementById('modalCaptainGrat').value);
-      if (!isNaN(grat) && grat > 0) {
-        document.getElementById('totalGratuity').value = grat.toFixed(2);
-      }
-      if (modalParsedStaff.length > 0) {
-        state.staff = modalParsedStaff.map(p => ({
-          name: p.name,
-          role: p.role,
-          hours: p.hours
-        }));
-      }
-      renderStaff();
-      saveAndCalc();
-      closeImportModal();
-    }
+    function recordPunch(action, name, rawTime) {
+      const now = Date.now();
+      const parsedMs = rawTime ? spokenTimeToTodayMs(rawTime) : null;
+      const effectiveTs = parsedMs ?? now;
+      const timeDisplay = rawTime
+        ? normalizeSpokenTime(rawTime)
+        : new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const source = rawTime ? 'spoken' : 'live';
 
-    async function checkIncomingAndroidShare() {
-      const params = new URLSearchParams(window.location.search);
-      if (!params.has('shared')) return;
-      window.history.replaceState({}, '', window.location.pathname);
-
-      openImportModal();
-      const cache = await caches.open('splitter-share-temp');
-      let extracted = '';
-
-      const imgResp = await cache.match('/shared-image');
-      if (imgResp) {
-        const blob = await imgResp.blob();
-        await cache.delete('/shared-image');
-        extracted = await extractOcrText(blob);
-      }
-
-      if (!extracted) {
-        const textResp = await cache.match('/shared-text');
-        if (textResp) {
-          extracted = await textResp.text();
-          await cache.delete('/shared-text');
+      let shiftSec = null;
+      if (action === 'OUT') {
+        const key = normalizeKey(name);
+        const matchIn = state.punches.find(p => p.action === 'IN' && normalizeKey(p.name) === key);
+        if (matchIn) {
+          let diff = Math.round((effectiveTs - matchIn.ts) / 1000);
+          if (diff < 0) diff += 86400; // Crossed midnight
+          shiftSec = diff;
         }
       }
 
-      if (extracted.trim()) {
-        document.getElementById('rawPortalInput').value = extracted;
-        parseTimecardText(extracted);
-      }
+      state.punches.unshift({ id: uid(), action, name, timeDisplay, source, rawTime, ts: effectiveTs, shiftSec });
+      saveState();
+      renderPunches();
     }
 
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+    function renderPunches() {
+      punchLog.innerHTML = '';
+      for (const p of state.punches) {
+        const shiftText = p.shiftSec !== null ? ` • ${secondsToHms(p.shiftSec)}` : '';
+        const div = document.createElement('div');
+        div.className = 'log-item';
+        div.innerHTML = `
+          <span><span class="${p.action === 'IN' ? 'tag-in' : 'tag-out'}">${p.action}</span> &nbsp;${escapeHtml(p.name)}</span>
+          <span>
+            ${escapeHtml(p.timeDisplay)} <span class="muted">(${p.source}${shiftText})</span>
+            <button type="button" class="ghost small" data-del-punch="${p.id}" style="padding:2px 6px; margin-left:4px;">✕</button>
+          </span>
+        `;
+        punchLog.appendChild(div);
+      }
+
+      punchLog.querySelectorAll('[data-del-punch]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.punches = state.punches.filter(x => x.id !== btn.dataset.delPunch);
+          saveState();
+          renderPunches();
+        });
       });
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      checkIncomingAndroidShare();
-    });
-    async function extractTimecardText(imageBitmap) {
-  if (!('TextDetector' in window)) {
-    throw new Error('Enable Experimental Web Platform features in chrome://flags');
-  }
-  const detector = new TextDetector();
-  const blocks = await detector.detect(imageBitmap);
-  return blocks.map(b => b.rawValue).join('\n');
-}
+    micAutoBtn.addEventListener('click', () => startListening(null, micAutoBtn));
+    micInBtn.addEventListener('click', () => startListening('IN', micInBtn));
+    micOutBtn.addEventListener('click', () => startListening('OUT', micOutBtn));
 
+    document.getElementById('clearVoiceBtn').addEventListener('click', () => {
+      state.punches = [];
+      saveState();
+      renderPunches();
+    });
+
+    document.getElementById('pushVoiceBtn').addEventListener('click', () => {
+      const completed = state.punches.filter(p => p.action === 'OUT' && p.shiftSec !== null);
+      if (!completed.length) {
+        showToast('No completed IN → OUT voice shifts yet.');
+        return;
+      }
+      let added = 0;
+      const defaultRoleId = state.roles[0].id;
+      for (const p of completed) {
+        const k = normalizeKey(p.name);
+        const existing = state.staff.find(s => normalizeKey(s.name) === k);
+        if (existing) {
+          existing.seconds = p.shiftSec;
+        } else {
+          state.staff.push({
+            id: uid(),
+            name: p.name,
+            roleId: defaultRoleId,
+            seconds: p.shiftSec,
+            startTime: null,
+            endTime: null,
+            mathOk: null
+          });
+          added++;
+        }
+      }
+      saveState();
+      renderAll();
+      showToast(`Synced ${completed.length} voice shift(s) to roster (${added} new).`);
+    });
+
+    // =========================================================================
+    // SUMMARY COPY & CSV EXPORT
+    // =========================================================================
+    function buildSummaryText() {
+      const payouts = computePayouts();
+      const poolCents = getTotalPoolCents();
+      const totalSec = state.staff.reduce((a, s) => a + (s.seconds || 0), 0);
+      const roleMap = new Map(state.roles.map(r => [r.id, r.name]));
+      const styleLabel = { hours: 'By Hours', role: 'By Role %', role_hours: 'Role % + Hours' }[state.tipStyle];
+
+      const lines = [];
+      const header = [state.event.number, state.event.name].filter(Boolean).join(' - ') || 'Tip Split Summary';
+      lines.push(header);
+      if (state.event.date || state.event.location) {
+        lines.push([state.event.date, state.event.location].filter(Boolean).join(' • '));
+      }
+
+      const cashVal = parseFloat(state.cashTips) || 0;
+      const cardVal = parseFloat(state.cardTips) || 0;
+      const poolBreakdown = (cashVal > 0 && cardVal > 0)
+        ? ` (Cash $${cashVal.toFixed(2)} + Card $${cardVal.toFixed(2)})`
+        : '';
+      lines.push(`Tip Pool: ${formatMoney(poolCents)}${poolBreakdown} | Mode: ${styleLabel}`);
+      lines.push(`Staff: ${state.staff.length} | Total Time: ${secondsToHms(totalSec)} (${(totalSec / 3600).toFixed(2)}h)`);
+      lines.push('------------------------------');
+
+      state.staff.forEach(emp => {
+        const cents = payouts.get(emp.id) || 0;
+        const roleTag = state.tipStyle === 'hours' ? '' : ` [${roleMap.get(emp.roleId) || 'Staff'}]`;
+        lines.push(`${emp.name || 'Unnamed'}${roleTag} — ${secondsToHms(emp.seconds)} — ${formatMoney(cents)}`);
+      });
+
+      return lines.join('\n');
+    }
+
+    document.getElementById('copySummaryBtn').addEventListener('click', async () => {
+      if (!state.staff.length) { showToast('Add staff before copying summary.'); return; }
+      const text = buildSummaryText();
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Payout summary copied to clipboard.');
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('Payout summary copied.');
+      }
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      if (!state.staff.length) { showToast('Nothing to export.'); return; }
+      const payouts = computePayouts();
+      const roleMap = new Map(state.roles.map(r => [r.id, r.name]));
+      const rows = [['Name', 'Role', 'HH:MM:SS', 'Decimal Hours', 'Payout']];
+
+      state.staff.forEach(emp => {
+        const cents = payouts.get(emp.id) || 0;
+        rows.push([
+          `"${String(emp.name || '').replace(/"/g, '""')}"`,
+          `"${String(roleMap.get(emp.roleId) || '').replace(/"/g, '""')}"`,
+          secondsToHms(emp.seconds),
+          (emp.seconds / 3600).toFixed(4),
+          (cents / 100).toFixed(2)
+        ]);
+      });
+
+      const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const slug = (state.event.number || state.event.name || 'tip-split').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+      a.href = url;
+      a.download = `${slug}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV downloaded.');
+    });
+
+    // =========================================================================
+    // SERVICE WORKER REGISTRATION & WEB SHARE TARGET HANDOFF
+    // =========================================================================
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', async () => {
+        try {
+          await navigator.serviceWorker.register('./sw.js');
+          document.getElementById('pwaStatus').textContent = 'Field Tip Calculator • PWA Active';
+        } catch (err) {
+          document.getElementById('pwaStatus').textContent = 'Field Tip Calculator';
+        }
+      });
+    }
+
+    (async function checkIncomingShare() {
+      const params = new URLSearchParams(location.search);
+      if (params.get('shared') === '1' && 'caches' in window) {
+        try {
+          const cache = await caches.open('shared-media');
+          const res = await cache.match('/latest-timecard');
+          if (res) {
+            const blob = await res.blob();
+            const fname = res.headers.get('X-Shared-Filename') || 'Android Share';
+            await cache.delete('/latest-timecard');
+            history.replaceState({}, '', './');
+            runTesseractOCR(blob, fname, false);
+          }
+        } catch (err) {
+          showToast('Could not read shared screenshot.');
+        }
+      }
+    })();
+
+    // Initial render
+    renderAll();
   </script>
 </body>
 </html>
