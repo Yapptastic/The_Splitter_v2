@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#9B1B30" />
+  <meta name="theme-color" id="metaThemeColor" content="#9B1B30" />
+  <meta name="color-scheme" content="light only" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>The Splitter</title>
@@ -13,7 +14,9 @@
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@7/dist/tesseract.min.js"></script>
   <style>
     :root {
-      /* Warm Jewel-Toned Palette on Ivory */
+      color-scheme: light only;
+
+      /* Warm Ivory Surfaces (constant warm foundation) */
       --ivory-bg: #FAF6F0;
       --ivory-card: #FFFDF9;
       --ivory-inset: #F5EFE6;
@@ -25,33 +28,38 @@
       --ink-soft: #5C495B;
       --ink-muted: #847080;
 
-      /* Ruby Primary */
-      --ruby: #9B1B30;
-      --ruby-dark: #7B1426;
-      --ruby-soft: #FCEEF0;
-      --ruby-border: #EAB8C0;
+      /* Dynamic Jewel Theme Slot 1: Primary (Default: Ruby) */
+      --primary: #9B1B30;
+      --primary-dark: #781324;
+      --primary-soft: #FCEEF0;
+      --primary-border: #EAB8C0;
+      --primary-rgb: 155, 27, 48;
 
-      /* Amethyst Roles & Secondary */
-      --amethyst: #6B3FA0;
-      --amethyst-dark: #542F82;
-      --amethyst-soft: #F3ECFA;
-      --amethyst-border: #D5C0EC;
+      /* Dynamic Jewel Theme Slot 2: Secondary (Default: Amethyst) */
+      --secondary: #6B3FA0;
+      --secondary-dark: #522E7E;
+      --secondary-soft: #F3ECFA;
+      --secondary-border: #D5C0EC;
+      --secondary-rgb: 107, 63, 160;
 
-      /* Citrine / Amber Summary & Highlights */
-      --citrine: #B9730B;
-      --citrine-bright: #E5A024;
-      --citrine-soft: #FEF6E4;
-      --citrine-border: #EED091;
+      /* Dynamic Jewel Theme Slot 3: Highlight (Default: Citrine) */
+      --highlight: #B9730B;
+      --highlight-dark: #8A5408;
+      --highlight-soft: #FEF6E4;
+      --highlight-border: #EED091;
+      --highlight-rgb: 185, 115, 11;
 
-      /* Semantic */
+      /* Semantic Status */
       --emerald: #1D7A4C;
       --emerald-soft: #E9F7F0;
       --warn: #B45309;
       --warn-soft: #FEF3C7;
+      --danger: #B4232C;
+      --danger-soft: #FCECEC;
 
       --radius: 14px;
       --shadow-sm: 0 2px 8px rgba(42, 27, 46, 0.05);
-      --shadow-md: 0 6px 20px rgba(42, 27, 46, 0.08);
+      --shadow-md: 0 8px 24px rgba(42, 27, 46, 0.12);
     }
 
     * {
@@ -67,12 +75,12 @@
       color: var(--ink);
     }
 
-    /* Warm Ruby App Header */
+    /* Jewel-Toned App Header */
     .app-header {
-      background: linear-gradient(135deg, #8B1629 0%, #9B1B30 58%, #6B2848 100%);
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 58%, var(--secondary-dark) 100%);
       color: #FFFDF9;
-      padding: calc(14px + env(safe-area-inset-top)) 16px 16px;
-      box-shadow: 0 4px 16px rgba(107, 25, 48, 0.22);
+      padding: calc(14px + env(safe-area-inset-top)) 14px 15px;
+      box-shadow: 0 4px 16px rgba(var(--primary-rgb), 0.25);
       margin-bottom: 14px;
     }
     .header-inner {
@@ -81,12 +89,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 10px;
+      min-width: 0;
     }
     .brand-logo {
       width: 44px;
@@ -102,28 +111,83 @@
     }
     .brand h1 {
       margin: 0;
-      font-size: 1.32rem;
+      font-size: 1.28rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1.1;
     }
     .brand p {
       margin: 2px 0 0;
-      font-size: 0.76rem;
-      color: #F7DCE0;
+      font-size: 0.74rem;
+      color: rgba(255, 253, 249, 0.84);
       font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .header-reset {
-      background: rgba(255, 253, 249, 0.14);
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .header-btn {
+      background: rgba(255, 253, 249, 0.16);
       color: #FFFDF9;
       border: 1px solid rgba(255, 253, 249, 0.32);
       border-radius: 9px;
-      padding: 7px 11px;
-      font-size: 0.8rem;
-      font-weight: 600;
+      padding: 7px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      max-width: 132px;
     }
-    .header-reset:active { background: rgba(255, 253, 249, 0.25); }
+    .header-btn:active { background: rgba(255, 253, 249, 0.28); }
+    .profile-name-trunc {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .dot-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid #FFFDF9;
+      background: var(--highlight);
+      flex-shrink: 0;
+    }
+
+    /* Active Shift Banner (when auto-clocked in) */
+    .shift-banner {
+      max-width: 720px;
+      margin: 0 auto 12px;
+      padding: 0 12px;
+      display: none;
+    }
+    .shift-banner-inner {
+      background: var(--emerald-soft);
+      border: 1px solid #A7DFC1;
+      border-radius: 12px;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: #145333;
+    }
+    .shift-pulse {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      margin-right: 6px;
+      box-shadow: 0 0 0 3px rgba(29, 122, 76, 0.2);
+    }
 
     /* Main Container */
     .container {
@@ -154,12 +218,12 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: var(--ruby);
+      color: var(--primary);
       display: flex;
       align-items: center;
       gap: 6px;
     }
-    .card-title.amethyst { color: var(--amethyst); }
+    .card-title.secondary { color: var(--secondary); }
 
     /* Form Grids & Inputs */
     .grid-2 {
@@ -187,8 +251,8 @@
     }
     input:focus, select:focus, textarea:focus {
       background: #FFFFFF;
-      border-color: var(--ruby);
-      box-shadow: 0 0 0 3px rgba(155, 27, 48, 0.1);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.12);
     }
     input::placeholder, textarea::placeholder { color: var(--ink-muted); }
     textarea {
@@ -198,10 +262,10 @@
       font-size: 0.82rem;
     }
 
-    /* Citrine Summary Banner */
-    .citrine-banner {
-      background: linear-gradient(135deg, #FEF6E4 0%, #FDF0D1 100%);
-      border: 1px solid var(--citrine-border);
+    /* Highlight Summary Banner */
+    .highlight-banner {
+      background: linear-gradient(135deg, var(--highlight-soft) 0%, #FFFDF9 100%);
+      border: 1px solid var(--highlight-border);
       border-radius: 12px;
       padding: 12px 14px;
       margin: 12px 0;
@@ -210,24 +274,24 @@
       align-items: center;
       gap: 10px;
     }
-    .citrine-banner .label {
+    .highlight-banner .label {
       font-size: 0.74rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: #8A5408;
+      color: var(--highlight-dark);
     }
-    .citrine-banner .big-val {
+    .highlight-banner .big-val {
       font-size: 1.55rem;
       font-weight: 900;
       color: var(--ink);
       font-variant-numeric: tabular-nums;
       line-height: 1.1;
     }
-    .citrine-banner .sub-pill {
+    .highlight-banner .sub-pill {
       background: #FFFDF9;
-      border: 1px solid var(--citrine-border);
-      color: #8A5408;
+      border: 1px solid var(--highlight-border);
+      color: var(--highlight-dark);
       font-weight: 700;
       font-size: 0.82rem;
       padding: 6px 10px;
@@ -254,23 +318,23 @@
     .toggle-row input[type="checkbox"] {
       width: 19px;
       height: 19px;
-      accent-color: var(--ruby);
+      accent-color: var(--primary);
       cursor: pointer;
     }
 
-    /* Amethyst Segmented Style Selector */
+    /* Secondary Segmented Style Selector */
     .seg {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 5px;
-      background: var(--amethyst-soft);
+      background: var(--secondary-soft);
       padding: 4px;
       border-radius: 11px;
-      border: 1px solid var(--amethyst-border);
+      border: 1px solid var(--secondary-border);
     }
     .seg button {
       background: transparent;
-      color: var(--amethyst-dark);
+      color: var(--secondary-dark);
       border: none;
       border-radius: 8px;
       padding: 9px 6px;
@@ -279,16 +343,16 @@
       cursor: pointer;
     }
     .seg button.active {
-      background: var(--amethyst);
+      background: var(--secondary);
       color: #FFFFFF;
-      box-shadow: 0 2px 6px rgba(107, 63, 160, 0.28);
+      box-shadow: 0 2px 6px rgba(var(--secondary-rgb), 0.28);
     }
 
     /* Roles Editor */
     .roles-box {
       margin-top: 12px;
-      background: var(--amethyst-soft);
-      border: 1px solid var(--amethyst-border);
+      background: var(--secondary-soft);
+      border: 1px solid var(--secondary-border);
       border-radius: 12px;
       padding: 11px;
     }
@@ -309,7 +373,7 @@
       right: 9px;
       top: 50%;
       transform: translateY(-50%);
-      color: var(--amethyst);
+      color: var(--secondary);
       font-weight: 700;
       font-size: 0.84rem;
       pointer-events: none;
@@ -335,19 +399,20 @@
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     input[type="file"] { display: none; }
 
-    .btn-ruby { background: var(--ruby); color: #FFFFFF; box-shadow: 0 2px 8px rgba(155, 27, 48, 0.24); }
-    .btn-ruby:hover { background: var(--ruby-dark); }
+    .btn-primary { background: var(--primary); color: #FFFFFF; box-shadow: 0 2px 8px rgba(var(--primary-rgb), 0.24); }
+    .btn-primary:hover { background: var(--primary-dark); }
 
-    .btn-amethyst { background: var(--amethyst); color: #FFFFFF; box-shadow: 0 2px 8px rgba(107, 63, 160, 0.22); }
-    .btn-amethyst:hover { background: var(--amethyst-dark); }
+    .btn-secondary { background: var(--secondary); color: #FFFFFF; box-shadow: 0 2px 8px rgba(var(--secondary-rgb), 0.22); }
+    .btn-secondary:hover { background: var(--secondary-dark); }
 
     .btn-soft { background: var(--ivory-inset); color: var(--ink); border: 1px solid var(--border-strong); }
-    .btn-amethyst-soft { background: var(--amethyst-soft); color: var(--amethyst-dark); border: 1px solid var(--amethyst-border); }
+    .btn-secondary-soft { background: var(--secondary-soft); color: var(--secondary-dark); border: 1px solid var(--secondary-border); }
     .btn-ghost { background: transparent; color: var(--ink-muted); border: 1px solid var(--border); padding: 6px 9px; font-size: 0.8rem; }
+    .btn-danger-soft { background: var(--danger-soft); color: var(--danger); border: 1px solid #F2B8BC; }
 
     .btn-in { background: var(--emerald-soft); color: var(--emerald); border: 1px solid #A7DFC1; }
-    .btn-out { background: var(--ruby-soft); color: var(--ruby); border: 1px solid var(--ruby-border); }
-    .listening { background: var(--ruby) !important; color: #FFFFFF !important; border-color: var(--ruby) !important; }
+    .btn-out { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+    .listening { background: var(--danger) !important; color: #FFFFFF !important; border-color: var(--danger) !important; }
     .btn-sm { padding: 7px 11px; font-size: 0.8rem; }
 
     .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -364,7 +429,6 @@
     }
     .pill-ok { background: var(--emerald-soft); color: var(--emerald); }
     .pill-warn { background: var(--warn-soft); color: var(--warn); }
-    .pill-citrine { background: var(--citrine-soft); color: #8A5408; border: 1px solid var(--citrine-border); }
 
     /* Input Mode Tabs */
     .mode-tabs {
@@ -383,9 +447,9 @@
       border-radius: 10px;
     }
     .mode-tab.active {
-      background: var(--ruby-soft);
-      color: var(--ruby);
-      border-color: var(--ruby-border);
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary-border);
     }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
@@ -403,7 +467,7 @@
     .progress-bar {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--ruby), var(--citrine-bright));
+      background: linear-gradient(90deg, var(--primary), var(--highlight));
       transition: width 0.15s ease;
     }
     .helper-text { color: var(--ink-muted); font-size: 0.8rem; line-height: 1.4; }
@@ -420,8 +484,8 @@
       color: var(--ink);
     }
     .live-box.awaiting {
-      background: var(--citrine-soft);
-      border-color: var(--citrine-border);
+      background: var(--highlight-soft);
+      border-color: var(--highlight-border);
     }
     .log-item {
       display: flex;
@@ -436,7 +500,7 @@
       font-size: 0.86rem;
     }
     .tag-in { color: var(--emerald); font-weight: 800; }
-    .tag-out { color: var(--ruby); font-weight: 800; }
+    .tag-out { color: var(--primary); font-weight: 800; }
 
     /* Payout KPI Strip */
     .kpi-strip {
@@ -453,8 +517,8 @@
       text-align: center;
     }
     .kpi.highlight {
-      background: var(--citrine-soft);
-      border-color: var(--citrine-border);
+      background: var(--highlight-soft);
+      border-color: var(--highlight-border);
     }
     .kpi span {
       display: block;
@@ -472,19 +536,19 @@
       color: var(--ink);
       font-variant-numeric: tabular-nums;
     }
-    .kpi.highlight strong { color: var(--ruby); }
+    .kpi.highlight strong { color: var(--primary); }
 
     /* Staff Cards */
     .staff-list { display: flex; flex-direction: column; gap: 9px; }
     .staff-card {
       background: #FFFFFF;
       border: 1px solid var(--border);
-      border-left: 4px solid var(--ruby);
+      border-left: 4px solid var(--primary);
       border-radius: 12px;
       padding: 11px 12px;
       box-shadow: 0 1px 4px rgba(42, 27, 46, 0.04);
     }
-    .staff-card.role-mode { border-left-color: var(--amethyst); }
+    .staff-card.role-mode { border-left-color: var(--secondary); }
     .staff-top {
       display: flex;
       justify-content: space-between;
@@ -503,12 +567,12 @@
     }
     .staff-name-input:focus {
       background: var(--ivory-inset) !important;
-      border-color: var(--ruby) !important;
+      border-color: var(--primary) !important;
       box-shadow: none !important;
     }
     .payout-pill {
-      background: var(--citrine-soft);
-      border: 1px solid var(--citrine-border);
+      background: var(--highlight-soft);
+      border: 1px solid var(--highlight-border);
       color: var(--ink);
       font-size: 1.06rem;
       font-weight: 900;
@@ -544,6 +608,160 @@
     .chk-ok { color: var(--emerald); font-weight: 800; }
     .chk-warn { color: var(--warn); font-weight: 800; }
 
+    /* Profile & Theme Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(42, 27, 46, 0.56);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 200;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    @media (min-width: 600px) {
+      .modal-backdrop { align-items: center; }
+    }
+    .modal-sheet {
+      background: var(--ivory-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .modal-head h3 {
+      margin: 0;
+      font-size: 1.06rem;
+      color: var(--ink);
+    }
+    .profile-chips {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .profile-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--ivory-inset);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: 99px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .profile-chip.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+    .chip-dots {
+      display: inline-flex;
+      gap: 2px;
+    }
+    .chip-dots i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1px solid rgba(255,255,255,0.65);
+    }
+
+    /* Theme Slot Selector & 16-Color Jewel Swatch Grid */
+    .slot-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 10px 0;
+    }
+    .slot-tab {
+      background: var(--ivory-inset);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .slot-tab.active {
+      border-color: var(--ink);
+      background: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(42, 27, 46, 0.08);
+    }
+    .slot-preview {
+      width: 28px;
+      height: 10px;
+      border-radius: 99px;
+    }
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin: 8px 0 12px;
+    }
+    .swatch-btn {
+      background: var(--ivory-inset);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      color: var(--ink);
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+    .swatch-btn.selected {
+      border-color: var(--ink);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 2px rgba(42, 27, 46, 0.16);
+    }
+    .swatch-gem {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 1px solid rgba(42, 27, 46, 0.16);
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.25);
+    }
+    .preset-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .preset-btn {
+      background: var(--ivory-inset);
+      color: var(--ink-soft);
+      border: 1px solid var(--border-strong);
+      border-radius: 99px;
+      padding: 5px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     /* Sticky Bottom Action Bar */
     .bottom-bar {
       position: fixed;
@@ -563,8 +781,8 @@
       display: flex;
       gap: 8px;
     }
-    .bottom-inner .btn-ruby { flex: 1; padding: 12px; font-size: 0.94rem; }
-    .bottom-inner .btn-amethyst-soft { padding: 12px 16px; }
+    .bottom-inner .btn-primary { flex: 1; padding: 12px; font-size: 0.94rem; }
+    .bottom-inner .btn-secondary-soft { padding: 12px 16px; }
 
     /* Toast */
     .toast {
@@ -574,12 +792,12 @@
       transform: translateX(-50%) translateY(-90px);
       background: var(--ink);
       color: #FFFDF9;
-      border: 1px solid var(--citrine-bright);
+      border: 1px solid var(--highlight);
       padding: 10px 16px;
       border-radius: 99px;
       font-size: 0.84rem;
       font-weight: 600;
-      z-index: 100;
+      z-index: 300;
       transition: transform 0.22s ease;
       box-shadow: 0 8px 24px rgba(42, 27, 46, 0.3);
       max-width: 92vw;
@@ -592,35 +810,52 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- RUBY JEWEL-TONED HEADER WITH EMBEDDED AXE & MONEY ROLL LOGO -->
+  <!-- JEWEL-TONED HEADER WITH EMBEDDED AXE & MONEY ROLL LOGO -->
   <header class="app-header">
     <div class="header-inner">
       <div class="brand">
         <div class="brand-logo" aria-hidden="true">
           <svg viewBox="0 0 64 64" width="38" height="38" xmlns="http://www.w3.org/2000/svg">
-            <rect x="2" y="2" width="60" height="60" rx="14" fill="#9B1B30" stroke="#E5A024" stroke-width="2.5"/>
-            <circle cx="32" cy="32" r="22" fill="#78142A"/>
+            <rect id="logoFrame" x="2" y="2" width="60" height="60" rx="14" fill="#9B1B30" stroke="#E5A024" stroke-width="2.5"/>
+            <circle id="logoInner" cx="32" cy="32" r="22" fill="#781324"/>
             <!-- Rolled bills -->
             <rect x="13" y="36" width="38" height="14" rx="6" fill="#2E7D4F" stroke="#FAF6F0" stroke-width="1.6"/>
             <ellipse cx="17" cy="43" rx="4.2" ry="6.8" fill="#E6F4EA" stroke="#2E7D4F" stroke-width="1.5"/>
-            <rect x="28" y="36.8" width="8" height="12.4" fill="#F0B230"/>
+            <rect id="logoBand" x="28" y="36.8" width="8" height="12.4" fill="#F0B230"/>
             <!-- Split notch -->
-            <polygon points="30,35.5 35,35.5 32,42" fill="#78142A"/>
+            <polygon id="logoNotch" points="30,35.5 35,35.5 32,42" fill="#781324"/>
             <!-- Axe handle -->
             <polygon points="43,13 48,17 22,49 17,45" fill="#F6E0B5" stroke="#2A1B2E" stroke-width="1.3"/>
-            <!-- Citrine axe head -->
-            <polygon points="35,15 43,22 37,37 28,39 25,28" fill="#F5B937" stroke="#2A1B2E" stroke-width="1.3"/>
+            <!-- Axe head -->
+            <polygon id="logoBlade" points="35,15 43,22 37,37 28,39 25,28" fill="#F5B937" stroke="#2A1B2E" stroke-width="1.3"/>
             <polygon points="25,28 28,39 30.8,37 28,27.5" fill="#FFFBF0"/>
           </svg>
         </div>
         <div>
           <h1>The Splitter</h1>
-          <p>Event Tip Pool Calculator</p>
+          <p id="headerSub">Event Tip Pool Calculator</p>
         </div>
       </div>
-      <button type="button" class="header-reset" id="resetAllBtn">New Event</button>
+      <div class="header-actions">
+        <button type="button" class="header-btn" id="openProfileBtn" title="Saved profiles &amp; jewel themes">
+          <span class="dot-swatch"></span>
+          <span class="profile-name-trunc" id="headerProfileLabel">Profiles</span>
+        </button>
+        <button type="button" class="header-btn" id="resetAllBtn">New Event</button>
+      </div>
     </div>
   </header>
+
+  <!-- LIVE SHIFT STATUS BANNER FOR ACTIVE PROFILE -->
+  <div class="shift-banner" id="shiftBanner">
+    <div class="shift-banner-inner">
+      <div>
+        <span class="shift-pulse"></span>
+        <strong id="shiftBannerText">Clocked in</strong>
+      </div>
+      <button type="button" class="btn-out btn-sm" id="quickClockOutBtn" style="padding:5px 10px;">Clock Out</button>
+    </div>
+  </div>
 
   <main class="container">
 
@@ -667,7 +902,7 @@
         </div>
       </div>
 
-      <div class="citrine-banner">
+      <div class="highlight-banner">
         <div>
           <div class="label">Total Tip Pool</div>
           <div class="big-val" id="totalPoolDisplay">$0.00</div>
@@ -681,7 +916,7 @@
       </label>
 
       <div class="field">
-        <label style="color:var(--amethyst-dark);">Tipping Style</label>
+        <label style="color:var(--secondary-dark);">Tipping Style</label>
         <div class="seg" id="styleSeg">
           <button type="button" data-style="hours" class="active">By Hours</button>
           <button type="button" data-style="role">By Role %</button>
@@ -691,12 +926,12 @@
 
       <div id="rolesBox" class="roles-box" style="display:none;">
         <div class="card-head" style="margin-bottom:8px;">
-          <span style="font-size:0.8rem; font-weight:800; color:var(--amethyst-dark); text-transform:uppercase; letter-spacing:0.04em;">Roles &amp; Percentages</span>
+          <span style="font-size:0.8rem; font-weight:800; color:var(--secondary-dark); text-transform:uppercase; letter-spacing:0.04em;">Roles &amp; Percentages</span>
           <span id="roleSumBadge" class="pill pill-ok">100%</span>
         </div>
         <div id="rolesList"></div>
         <div class="row-actions" style="margin-top:9px;">
-          <button type="button" class="btn-amethyst btn-sm" id="addRoleBtn">+ Add Role</button>
+          <button type="button" class="btn-secondary btn-sm" id="addRoleBtn">+ Add Role</button>
           <span class="helper-text">Empty roles auto-adjust across active staff.</span>
         </div>
       </div>
@@ -717,10 +952,10 @@
       <!-- TAB 1: SCREENSHOT OCR -->
       <div class="tab-pane active" id="pane-ocr">
         <div class="row-actions">
-          <label class="btn btn-ruby" for="fileReplace">📷 Scan Timecard</label>
+          <label class="btn btn-primary" for="fileReplace">📷 Scan Timecard</label>
           <input id="fileReplace" type="file" accept="image/*" />
 
-          <label class="btn btn-amethyst-soft" for="fileAppend">+ Add Next Page</label>
+          <label class="btn btn-secondary-soft" for="fileAppend">+ Add Next Page</label>
           <input id="fileAppend" type="file" accept="image/*" />
         </div>
 
@@ -736,8 +971,8 @@
       <div class="tab-pane" id="pane-paste">
         <textarea id="pasteInput" placeholder="Paste Peak Beverage Hours rows or Name + Time lines:&#10;Victoria VanBever	06:07:21&#10;Joe Drago	09:02:54"></textarea>
         <div class="row-actions" style="margin-top:9px;">
-          <button type="button" class="btn-ruby btn-sm" id="parseReplaceBtn">Import Roster</button>
-          <button type="button" class="btn-amethyst-soft btn-sm" id="parseAppendBtn">+ Append</button>
+          <button type="button" class="btn-primary btn-sm" id="parseReplaceBtn">Import Roster</button>
+          <button type="button" class="btn-secondary-soft btn-sm" id="parseAppendBtn">+ Append</button>
           <button type="button" class="btn-soft btn-sm" id="pasteClipBtn">Paste Clipboard</button>
         </div>
       </div>
@@ -745,7 +980,7 @@
       <!-- TAB 3: VOICE CLOCK IN / OUT -->
       <div class="tab-pane" id="pane-voice">
         <div class="row-actions">
-          <button type="button" class="btn-ruby btn-sm" id="micAutoBtn">🎤 Speak</button>
+          <button type="button" class="btn-primary btn-sm" id="micAutoBtn">🎤 Speak</button>
           <button type="button" class="btn-in btn-sm" id="micInBtn">Clock IN</button>
           <button type="button" class="btn-out btn-sm" id="micOutBtn">Clock OUT</button>
         </div>
@@ -754,7 +989,7 @@
         </div>
         <div id="punchLog"></div>
         <div class="row-actions" style="margin-top:9px;">
-          <button type="button" class="btn-amethyst btn-sm" id="pushVoiceBtn">Sync Completed Shifts → Roster</button>
+          <button type="button" class="btn-secondary btn-sm" id="pushVoiceBtn">Sync Completed Shifts → Roster</button>
           <button type="button" class="btn-ghost" id="clearVoiceBtn">Clear Log</button>
         </div>
       </div>
@@ -763,8 +998,8 @@
     <!-- 4. STAFF ROSTER & PAYOUTS -->
     <section class="card">
       <div class="card-head">
-        <h2 class="card-title amethyst">Staff &amp; Payouts</h2>
-        <button type="button" class="btn-amethyst-soft btn-sm" id="addStaffBtn">+ Add Person</button>
+        <h2 class="card-title secondary">Staff &amp; Payouts</h2>
+        <button type="button" class="btn-secondary-soft btn-sm" id="addStaffBtn">+ Add Person</button>
       </div>
 
       <div class="kpi-strip">
@@ -793,48 +1028,213 @@
   <!-- STICKY BOTTOM SUMMARY BAR -->
   <div class="bottom-bar">
     <div class="bottom-inner">
-      <button type="button" class="btn-ruby" id="copySummaryBtn">📋 Copy Payout Summary</button>
-      <button type="button" class="btn-amethyst-soft" id="exportCsvBtn">CSV</button>
+      <button type="button" class="btn-primary" id="copySummaryBtn">📋 Copy Payout Summary</button>
+      <button type="button" class="btn-secondary-soft" id="exportCsvBtn">CSV</button>
+    </div>
+  </div>
+
+  <!-- SAVED USER PROFILES & 16-COLOR JEWEL THEME MODAL -->
+  <div class="modal-backdrop" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="profileModalTitle">User Profiles &amp; Jewel Themes</h3>
+        <button type="button" class="btn-ghost" id="closeProfileBtn">Done</button>
+      </div>
+
+      <!-- Saved Profiles Switcher -->
+      <div class="field" style="margin-bottom:10px;">
+        <label>Saved Profiles</label>
+        <div class="profile-chips" id="profileChips"></div>
+      </div>
+
+      <!-- Active Profile Form -->
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div class="field">
+          <label for="profNameInput">Profile Name</label>
+          <input id="profNameInput" type="text" placeholder="e.g. Chris Hanks" />
+        </div>
+        <div class="field">
+          <label for="profRoleSelect">Default Role</label>
+          <select id="profRoleSelect"></select>
+        </div>
+      </div>
+
+      <p class="helper-text" style="margin:0 0 10px;">
+        Tapping <strong>New Event</strong> automatically clocks in the active profile at the current time.
+      </p>
+
+      <!-- Jewel Theme Customizer (Strict 16-Color Palette) -->
+      <div class="field">
+        <label>Jewel Tone Theme (16-Color Palette)</label>
+        <div class="preset-row" id="themePresets"></div>
+        <div class="slot-tabs" id="themeSlotTabs">
+          <button type="button" class="slot-tab active" data-slot="primary">
+            <span class="slot-preview" id="slotPrevPrimary"></span>
+            <span>Primary</span>
+          </button>
+          <button type="button" class="slot-tab" data-slot="secondary">
+            <span class="slot-preview" id="slotPrevSecondary"></span>
+            <span>Secondary</span>
+          </button>
+          <button type="button" class="slot-tab" data-slot="highlight">
+            <span class="slot-preview" id="slotPrevHighlight"></span>
+            <span>Highlight</span>
+          </button>
+        </div>
+        <div class="swatch-grid" id="jewelSwatchGrid"></div>
+      </div>
+
+      <div class="row-actions" style="justify-content:space-between; margin-top:6px;">
+        <div class="row-actions">
+          <button type="button" class="btn-primary btn-sm" id="saveProfileBtn">Save Profile</button>
+          <button type="button" class="btn-secondary-soft btn-sm" id="newProfileBtn">+ New Profile</button>
+        </div>
+        <button type="button" class="btn-danger-soft btn-sm" id="deleteProfileBtn">Delete</button>
+      </div>
     </div>
   </div>
 
   <script>
     // =========================================================================
+    // CURATED 16-COLOR JEWEL TONE PALETTE (STRICT MAX 16)
+    // =========================================================================
+    const JEWEL_PALETTE = [
+      { id: 'ruby',        name: 'Ruby',        hex: '#9B1B30' },
+      { id: 'garnet',      name: 'Garnet',      hex: '#7A1C24' },
+      { id: 'burgundy',    name: 'Spinel',      hex: '#5E1932' },
+      { id: 'rhodolite',   name: 'Rhodolite',   hex: '#A62664' },
+      { id: 'amethyst',    name: 'Amethyst',    hex: '#6B3FA0' },
+      { id: 'onyx_plum',   name: 'Onyx Plum',   hex: '#3D223C' },
+      { id: 'tanzanite',   name: 'Tanzanite',   hex: '#3B3B98' },
+      { id: 'cobalt',      name: 'Cobalt',      hex: '#1D3C78' },
+      { id: 'sapphire',    name: 'Sapphire',    hex: '#1B4D89' },
+      { id: 'tourmaline',  name: 'Tourmaline',  hex: '#0F6B72' },
+      { id: 'emerald',     name: 'Emerald',     hex: '#146C43' },
+      { id: 'jade',        name: 'Jade',        hex: '#2A7B5F' },
+      { id: 'peridot',     name: 'Peridot',     hex: '#5C7A1F' },
+      { id: 'citrine',     name: 'Citrine',     hex: '#B9730B' },
+      { id: 'topaz',       name: 'Topaz',       hex: '#C26D1F' },
+      { id: 'amber',       name: 'Amber',       hex: '#9E5410' }
+    ];
+
+    const THEME_PRESETS = [
+      { label: 'Classic Ruby',       primary: 'ruby',       secondary: 'amethyst',   highlight: 'citrine' },
+      { label: 'Emerald & Topaz',    primary: 'emerald',    secondary: 'tourmaline', highlight: 'topaz' },
+      { label: 'Sapphire & Citrine', primary: 'sapphire',   secondary: 'tanzanite',  highlight: 'citrine' },
+      { label: 'Amethyst & Spinel',  primary: 'amethyst',   secondary: 'burgundy',   highlight: 'amber' }
+    ];
+
+    const JEWEL_MAP = new Map(JEWEL_PALETTE.map(c => [c.id, c]));
+
+    function hexToRgb(hex) {
+      const clean = hex.replace('#', '');
+      return [
+        parseInt(clean.slice(0, 2), 16),
+        parseInt(clean.slice(2, 4), 16),
+        parseInt(clean.slice(4, 6), 16)
+      ];
+    }
+
+    function mixHex(hexA, hexB, weightB) {
+      const [r1, g1, b1] = hexToRgb(hexA);
+      const [r2, g2, b2] = hexToRgb(hexB);
+      const r = Math.round(r1 * (1 - weightB) + r2 * weightB);
+      const g = Math.round(g1 * (1 - weightB) + g2 * weightB);
+      const b = Math.round(b1 * (1 - weightB) + b2 * weightB);
+      return `#${[r, g, b].map(v => v.toString(16).padStart(2, '0')).join('')}`;
+    }
+
+    function resolveJewel(id, fallbackId) {
+      return JEWEL_MAP.get(id) || JEWEL_MAP.get(fallbackId) || JEWEL_PALETTE[0];
+    }
+
+    function applyTheme(themeObj) {
+      const t = themeObj || { primary: 'ruby', secondary: 'amethyst', highlight: 'citrine' };
+      const p = resolveJewel(t.primary, 'ruby');
+      const s = resolveJewel(t.secondary, 'amethyst');
+      const h = resolveJewel(t.highlight, 'citrine');
+
+      const root = document.documentElement.style;
+      const setSlot = (slot, hex) => {
+        const rgb = hexToRgb(hex);
+        root.setProperty(`--${slot}`, hex);
+        root.setProperty(`--${slot}-dark`, mixHex(hex, '#1A0F1D', 0.24));
+        root.setProperty(`--${slot}-soft`, mixHex(hex, '#FFFDF9', 0.90));
+        root.setProperty(`--${slot}-border`, mixHex(hex, '#FFFDF9', 0.64));
+        root.setProperty(`--${slot}-rgb`, rgb.join(', '));
+      };
+
+      setSlot('primary', p.hex);
+      setSlot('secondary', s.hex);
+      setSlot('highlight', h.hex);
+
+      // Update browser chrome theme-color & embedded SVG logo colors
+      const metaTheme = document.getElementById('metaThemeColor');
+      if (metaTheme) metaTheme.setAttribute('content', p.hex);
+
+      const pDark = mixHex(p.hex, '#1A0F1D', 0.24);
+      const hBright = mixHex(h.hex, '#FFE28A', 0.35);
+      const logoFrame = document.getElementById('logoFrame');
+      const logoInner = document.getElementById('logoInner');
+      const logoNotch = document.getElementById('logoNotch');
+      const logoBand = document.getElementById('logoBand');
+      const logoBlade = document.getElementById('logoBlade');
+      if (logoFrame) { logoFrame.setAttribute('fill', p.hex); logoFrame.setAttribute('stroke', hBright); }
+      if (logoInner) logoInner.setAttribute('fill', pDark);
+      if (logoNotch) logoNotch.setAttribute('fill', pDark);
+      if (logoBand) logoBand.setAttribute('fill', hBright);
+      if (logoBlade) logoBlade.setAttribute('fill', hBright);
+    }
+
+    // =========================================================================
     // STATE & LOCAL STORAGE
     // =========================================================================
-    const STORAGE_KEY = 'the_splitter_state_v5';
+    const STORAGE_KEY = 'the_splitter_state_v6';
+
+    const DEFAULT_ROLES = [
+      { id: 'bartender', name: 'Bartender', pct: 70 },
+      { id: 'barback', name: 'Bar Back', pct: 20 },
+      { id: 'captain', name: 'Bar Captain', pct: 10 }
+    ];
 
     const DEFAULT_STATE = {
       event: { name: '', number: '', location: '', date: '' },
       cashTips: '',
       cardTips: '',
       wholeDollars: false,
-      tipStyle: 'hours', // 'hours' | 'role' | 'role_hours'
-      roles: [
-        { id: 'bartender', name: 'Bartender', pct: 70 },
-        { id: 'barback', name: 'Bar Back', pct: 20 },
-        { id: 'captain', name: 'Bar Captain', pct: 10 }
-      ],
-      staff: [], // [{ id, name, roleId, seconds, startTime, endTime, mathOk }]
+      tipStyle: 'hours',
+      roles: structuredClone(DEFAULT_ROLES),
+      staff: [],
       expectedTotal: null,
-      punches: []
+      punches: [],
+      profiles: [],       // [{ id, name, defaultRoleId, theme: { primary, secondary, highlight } }]
+      activeProfileId: null
     };
 
     let state = loadState();
     let workerPromise = null;
+    let activeThemeSlot = 'primary';
+    let draftProfileId = null;
+    let draftTheme = { primary: 'ruby', secondary: 'amethyst', highlight: 'citrine' };
+    let shiftTicker = null;
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('the_splitter_state_v4');
+        const raw =
+          localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem('the_splitter_state_v5') ||
+          localStorage.getItem('the_splitter_state_v4');
         if (!raw) return structuredClone(DEFAULT_STATE);
         const parsed = JSON.parse(raw);
         return {
           ...structuredClone(DEFAULT_STATE),
           ...parsed,
           event: { ...DEFAULT_STATE.event, ...(parsed.event || {}) },
-          roles: Array.isArray(parsed.roles) && parsed.roles.length ? parsed.roles : structuredClone(DEFAULT_STATE.roles),
+          roles: Array.isArray(parsed.roles) && parsed.roles.length ? parsed.roles : structuredClone(DEFAULT_ROLES),
           staff: Array.isArray(parsed.staff) ? parsed.staff : [],
-          punches: Array.isArray(parsed.punches) ? parsed.punches : []
+          punches: Array.isArray(parsed.punches) ? parsed.punches : [],
+          profiles: Array.isArray(parsed.profiles) ? parsed.profiles : [],
+          activeProfileId: parsed.activeProfileId || null
         };
       } catch {
         return structuredClone(DEFAULT_STATE);
@@ -849,13 +1249,17 @@
       return `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
     }
 
+    function getActiveProfile() {
+      return state.profiles.find(p => p.id === state.activeProfileId) || null;
+    }
+
     let toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
     }
 
     function escapeHtml(s) {
@@ -906,7 +1310,6 @@
       return Math.max(0, Math.round((cash + card) * 100));
     }
 
-    // Largest-remainder allocator (unitCents = 1 for exact cents, 100 for whole dollars)
     function allocateUnits(totalUnits, weights) {
       const sumW = weights.reduce((a, b) => a + b, 0);
       if (totalUnits <= 0 || sumW <= 0) return weights.map(() => 0);
@@ -943,8 +1346,6 @@
         return payouts;
       }
 
-      // Compute exact raw weights across roles first so whole-dollar rounding stays fair globally
-      const roleMap = new Map(state.roles.map(r => [r.id, r]));
       const activeGroups = [];
       for (const role of state.roles) {
         const members = staff.filter(s => s.roleId === role.id);
@@ -979,7 +1380,288 @@
     }
 
     // =========================================================================
-    // RENDERING
+    // ACTIVE PROFILE SHIFT BANNER & AUTO CLOCK-IN
+    // =========================================================================
+    const shiftBannerEl = document.getElementById('shiftBanner');
+    const shiftBannerTextEl = document.getElementById('shiftBannerText');
+    const headerProfileLabelEl = document.getElementById('headerProfileLabel');
+    const headerSubEl = document.getElementById('headerSub');
+
+    function getActiveUserOpenPunch() {
+      const prof = getActiveProfile();
+      if (!prof || !prof.name.trim()) return null;
+      const key = normalizeKey(prof.name);
+      // Punches are stored newest-first; if the latest punch for this user is IN, they're clocked in
+      const latest = state.punches.find(p => normalizeKey(p.name) === key);
+      return latest && latest.action === 'IN' ? latest : null;
+    }
+
+    function updateShiftBanner() {
+      const prof = getActiveProfile();
+      headerProfileLabelEl.textContent = prof ? prof.name : 'Profiles';
+      headerSubEl.textContent = prof ? `Active: ${prof.name}` : 'Event Tip Pool Calculator';
+
+      const openIn = getActiveUserOpenPunch();
+      clearInterval(shiftTicker);
+      if (!openIn) {
+        shiftBannerEl.style.display = 'none';
+        return;
+      }
+
+      const renderTick = () => {
+        const elapsed = Math.max(0, Math.round((Date.now() - openIn.ts) / 1000));
+        shiftBannerTextEl.textContent = `${openIn.name} clocked in at ${openIn.timeDisplay} (${secondsToHms(elapsed)})`;
+      };
+      shiftBannerEl.style.display = 'block';
+      renderTick();
+      shiftTicker = setInterval(renderTick, 1000);
+    }
+
+    document.getElementById('quickClockOutBtn').addEventListener('click', () => {
+      const prof = getActiveProfile();
+      if (!prof) return;
+      recordPunch('OUT', prof.name, null, 'live');
+      const latestOut = state.punches[0];
+      if (latestOut && latestOut.shiftSec !== null) {
+        // Also upsert directly into roster with profile's default role
+        const k = normalizeKey(prof.name);
+        const existing = state.staff.find(s => normalizeKey(s.name) === k);
+        const roleId = state.roles.some(r => r.id === prof.defaultRoleId) ? prof.defaultRoleId : state.roles[0].id;
+        if (existing) {
+          existing.seconds = latestOut.shiftSec;
+        } else {
+          state.staff.push({
+            id: uid(),
+            name: prof.name,
+            roleId,
+            seconds: latestOut.shiftSec,
+            startTime: null,
+            endTime: null,
+            mathOk: null
+          });
+        }
+        saveState();
+        renderAll();
+        showToast(`Clocked out ${prof.name} (${secondsToHms(latestOut.shiftSec)}) & synced to roster.`);
+      } else {
+        updateShiftBanner();
+        showToast(`Clocked out ${prof.name}.`);
+      }
+    });
+
+    // =========================================================================
+    // PROFILE & 16-COLOR JEWEL THEME MODAL
+    // =========================================================================
+    const profileModalEl = document.getElementById('profileModal');
+    const profileChipsEl = document.getElementById('profileChips');
+    const profNameInputEl = document.getElementById('profNameInput');
+    const profRoleSelectEl = document.getElementById('profRoleSelect');
+    const jewelSwatchGridEl = document.getElementById('jewelSwatchGrid');
+    const themePresetsEl = document.getElementById('themePresets');
+    const deleteProfileBtnEl = document.getElementById('deleteProfileBtn');
+
+    function openProfileModal() {
+      const active = getActiveProfile();
+      if (active) {
+        loadProfileIntoEditor(active);
+      } else {
+        startNewProfileDraft();
+      }
+      renderProfileModal();
+      profileModalEl.classList.add('open');
+    }
+
+    function closeProfileModal() {
+      profileModalEl.classList.remove('open');
+      // Restore active profile's saved theme if draft wasn't saved
+      const active = getActiveProfile();
+      applyTheme(active ? active.theme : null);
+    }
+
+    function loadProfileIntoEditor(profile) {
+      draftProfileId = profile.id;
+      profNameInputEl.value = profile.name;
+      draftTheme = {
+        primary: profile.theme?.primary || 'ruby',
+        secondary: profile.theme?.secondary || 'amethyst',
+        highlight: profile.theme?.highlight || 'citrine'
+      };
+      applyTheme(draftTheme);
+    }
+
+    function startNewProfileDraft() {
+      draftProfileId = null;
+      profNameInputEl.value = '';
+      draftTheme = { primary: 'ruby', secondary: 'amethyst', highlight: 'citrine' };
+      applyTheme(draftTheme);
+    }
+
+    function renderProfileModal() {
+      // Role dropdown options
+      profRoleSelectEl.innerHTML = state.roles
+        .map(r => `<option value="${r.id}">${escapeHtml(r.name)}</option>`)
+        .join('');
+      const editing = state.profiles.find(p => p.id === draftProfileId);
+      if (editing && state.roles.some(r => r.id === editing.defaultRoleId)) {
+        profRoleSelectEl.value = editing.defaultRoleId;
+      } else {
+        profRoleSelectEl.value = state.roles[0].id;
+      }
+
+      // Saved Profile Chips
+      profileChipsEl.innerHTML = '';
+      if (!state.profiles.length) {
+        profileChipsEl.innerHTML = '<span class="helper-text">No saved profiles yet. Enter your name and pick a jewel theme below.</span>';
+      } else {
+        state.profiles.forEach(p => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isSelected = p.id === draftProfileId;
+          const isActive = p.id === state.activeProfileId;
+          btn.className = `profile-chip${isSelected ? ' active' : ''}`;
+          const c1 = resolveJewel(p.theme?.primary, 'ruby').hex;
+          const c2 = resolveJewel(p.theme?.secondary, 'amethyst').hex;
+          const c3 = resolveJewel(p.theme?.highlight, 'citrine').hex;
+          btn.innerHTML = `
+            <span class="chip-dots">
+              <i style="background:${c1}"></i>
+              <i style="background:${c2}"></i>
+              <i style="background:${c3}"></i>
+            </span>
+            <span>${escapeHtml(p.name)}${isActive ? ' ★' : ''}</span>
+          `;
+          btn.addEventListener('click', () => {
+            state.activeProfileId = p.id;
+            saveState();
+            loadProfileIntoEditor(p);
+            renderProfileModal();
+            updateShiftBanner();
+            showToast(`Switched to ${p.name}`);
+          });
+          profileChipsEl.appendChild(btn);
+        });
+      }
+
+      deleteProfileBtnEl.style.display = draftProfileId ? 'inline-flex' : 'none';
+
+      // Quick Presets
+      themePresetsEl.innerHTML = '';
+      THEME_PRESETS.forEach(preset => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'preset-btn';
+        b.textContent = preset.label;
+        b.addEventListener('click', () => {
+          draftTheme = { primary: preset.primary, secondary: preset.secondary, highlight: preset.highlight };
+          applyTheme(draftTheme);
+          renderThemePickers();
+        });
+        themePresetsEl.appendChild(b);
+      });
+
+      renderThemePickers();
+    }
+
+    function renderThemePickers() {
+      document.getElementById('slotPrevPrimary').style.background = resolveJewel(draftTheme.primary, 'ruby').hex;
+      document.getElementById('slotPrevSecondary').style.background = resolveJewel(draftTheme.secondary, 'amethyst').hex;
+      document.getElementById('slotPrevHighlight').style.background = resolveJewel(draftTheme.highlight, 'citrine').hex;
+
+      document.querySelectorAll('#themeSlotTabs .slot-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.slot === activeThemeSlot);
+      });
+
+      const currentColorId = draftTheme[activeThemeSlot];
+      jewelSwatchGridEl.innerHTML = '';
+
+      // Render strictly the 16 jewel-tone swatches
+      JEWEL_PALETTE.forEach(swatch => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `swatch-btn${swatch.id === currentColorId ? ' selected' : ''}`;
+        btn.innerHTML = `
+          <span class="swatch-gem" style="background:${swatch.hex}"></span>
+          <span>${swatch.name}</span>
+        `;
+        btn.addEventListener('click', () => {
+          draftTheme[activeThemeSlot] = swatch.id;
+          applyTheme(draftTheme);
+          renderThemePickers();
+        });
+        jewelSwatchGridEl.appendChild(btn);
+      });
+    }
+
+    document.querySelectorAll('#themeSlotTabs .slot-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        activeThemeSlot = tab.dataset.slot;
+        renderThemePickers();
+      });
+    });
+
+    document.getElementById('openProfileBtn').addEventListener('click', openProfileModal);
+    document.getElementById('closeProfileBtn').addEventListener('click', closeProfileModal);
+    profileModalEl.addEventListener('click', (e) => {
+      if (e.target === profileModalEl) closeProfileModal();
+    });
+
+    document.getElementById('newProfileBtn').addEventListener('click', () => {
+      startNewProfileDraft();
+      renderProfileModal();
+      profNameInputEl.focus();
+    });
+
+    document.getElementById('saveProfileBtn').addEventListener('click', () => {
+      const name = profNameInputEl.value.trim();
+      if (!name) {
+        showToast('Enter a profile name first.');
+        profNameInputEl.focus();
+        return;
+      }
+      const defaultRoleId = profRoleSelectEl.value || state.roles[0].id;
+      const themeCopy = { ...draftTheme };
+
+      if (draftProfileId) {
+        const existing = state.profiles.find(p => p.id === draftProfileId);
+        if (existing) {
+          existing.name = name;
+          existing.defaultRoleId = defaultRoleId;
+          existing.theme = themeCopy;
+          state.activeProfileId = existing.id;
+        }
+      } else {
+        const created = { id: uid(), name, defaultRoleId, theme: themeCopy };
+        state.profiles.push(created);
+        state.activeProfileId = created.id;
+        draftProfileId = created.id;
+      }
+
+      saveState();
+      applyTheme(themeCopy);
+      renderProfileModal();
+      updateShiftBanner();
+      showToast(`Saved profile "${name}"`);
+    });
+
+    deleteProfileBtnEl.addEventListener('click', () => {
+      if (!draftProfileId) return;
+      const target = state.profiles.find(p => p.id === draftProfileId);
+      if (!target || !confirm(`Delete profile "${target.name}"?`)) return;
+      state.profiles = state.profiles.filter(p => p.id !== draftProfileId);
+      if (state.activeProfileId === draftProfileId) {
+        state.activeProfileId = state.profiles[0]?.id || null;
+      }
+      saveState();
+      const nextActive = getActiveProfile();
+      if (nextActive) loadProfileIntoEditor(nextActive);
+      else startNewProfileDraft();
+      renderProfileModal();
+      updateShiftBanner();
+      showToast('Profile deleted.');
+    });
+
+    // =========================================================================
+    // MAIN UI RENDERING
     // =========================================================================
     const evNameEl = document.getElementById('evName');
     const evNumberEl = document.getElementById('evNumber');
@@ -1213,14 +1895,17 @@
     }
 
     function renderAll() {
+      const prof = getActiveProfile();
+      applyTheme(prof ? prof.theme : null);
       syncStaticInputs();
       renderRoles();
       renderStaff();
       renderPunches();
+      updateShiftBanner();
     }
 
     // =========================================================================
-    // INPUT LISTENERS
+    // INPUT LISTENERS & NEW EVENT AUTO CLOCK-IN
     // =========================================================================
     [
       [evNameEl, 'name'],
@@ -1266,15 +1951,52 @@
     });
 
     document.getElementById('resetAllBtn').addEventListener('click', () => {
-      if (!confirm('Start a new event? This clears event details, tips, staff, and voice punches.')) return;
+      const activeProfile = getActiveProfile();
+      const promptMsg = activeProfile
+        ? `Start a new event? This clears the current event and automatically clocks in ${activeProfile.name} right now.`
+        : 'Start a new event? This clears event details, tips, staff, and punch log.';
+      if (!confirm(promptMsg)) return;
+
       const keepRoles = state.roles;
       const keepWhole = state.wholeDollars;
+      const keepProfiles = state.profiles;
+      const keepActiveId = state.activeProfileId;
+
       state = structuredClone(DEFAULT_STATE);
       state.roles = keepRoles;
       state.wholeDollars = keepWhole;
-      saveState();
-      renderAll();
-      showToast('Ready for a new event.');
+      state.profiles = keepProfiles;
+      state.activeProfileId = keepActiveId;
+
+      // Auto-fill today's date cleanly
+      state.event.date = new Date().toLocaleDateString('en-US', {
+        month: 'long', day: 'numeric', year: 'numeric'
+      });
+
+      // Automatically clock in the active saved user profile
+      if (activeProfile && activeProfile.name.trim()) {
+        const now = Date.now();
+        const timeDisplay = new Date(now).toLocaleTimeString([], {
+          hour: '2-digit', minute: '2-digit', second: '2-digit'
+        });
+        state.punches.unshift({
+          id: uid(),
+          action: 'IN',
+          name: activeProfile.name.trim(),
+          timeDisplay,
+          source: 'auto',
+          rawTime: null,
+          ts: now,
+          shiftSec: null
+        });
+        saveState();
+        renderAll();
+        showToast(`New event started — clocked in ${activeProfile.name} at ${timeDisplay}`);
+      } else {
+        saveState();
+        renderAll();
+        showToast('New event started. Create a profile to auto clock-in.');
+      }
     });
 
     document.querySelectorAll('#inputTabs .mode-tab').forEach(btn => {
@@ -1544,7 +2266,6 @@
         }
       }
 
-      // Fallback: Staff tab Pending Hours ("7h", "5.25h")
       if (!entries.length) {
         const decHrRegex = /^(\d+(?:\.\d+)?)h$/i;
         for (const row of rows) {
@@ -1850,14 +2571,14 @@
       heardBox.innerHTML = `Logged <strong>${action.toUpperCase()}</strong> for <strong>${escapeHtml(toTitleCase(name.trim()))}</strong>`;
     }
 
-    function recordPunch(action, name, rawTime) {
+    function recordPunch(action, name, rawTime, customSource = null) {
       const now = Date.now();
       const parsedMs = rawTime ? spokenTimeToTodayMs(rawTime) : null;
       const effectiveTs = parsedMs ?? now;
       const timeDisplay = rawTime
         ? normalizeSpokenTime(rawTime)
         : new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      const source = rawTime ? 'spoken' : 'live';
+      const source = customSource || (rawTime ? 'spoken' : 'live');
 
       let shiftSec = null;
       if (action === 'OUT') {
@@ -1873,6 +2594,7 @@
       state.punches.unshift({ id: uid(), action, name, timeDisplay, source, rawTime, ts: effectiveTs, shiftSec });
       saveState();
       renderPunches();
+      updateShiftBanner();
     }
 
     function renderPunches() {
@@ -1896,6 +2618,7 @@
           state.punches = state.punches.filter(x => x.id !== btn.dataset.delPunch);
           saveState();
           renderPunches();
+          updateShiftBanner();
         });
       });
     }
@@ -1908,19 +2631,26 @@
       state.punches = [];
       saveState();
       renderPunches();
+      updateShiftBanner();
     });
 
     document.getElementById('pushVoiceBtn').addEventListener('click', () => {
       const completed = state.punches.filter(p => p.action === 'OUT' && p.shiftSec !== null);
-      if (!completed.length) { showToast('No completed IN → OUT voice shifts yet.'); return; }
+      if (!completed.length) { showToast('No completed IN → OUT shifts yet.'); return; }
       let added = 0;
       const defaultRoleId = state.roles[0].id;
+      const activeProf = getActiveProfile();
+
       for (const p of completed) {
         const k = normalizeKey(p.name);
         const existing = state.staff.find(s => normalizeKey(s.name) === k);
+        const roleId =
+          activeProf && normalizeKey(activeProf.name) === k && state.roles.some(r => r.id === activeProf.defaultRoleId)
+            ? activeProf.defaultRoleId
+            : defaultRoleId;
         if (existing) existing.seconds = p.shiftSec;
         else {
-          state.staff.push({ id: uid(), name: p.name, roleId: defaultRoleId, seconds: p.shiftSec, startTime: null, endTime: null, mathOk: null });
+          state.staff.push({ id: uid(), name: p.name, roleId, seconds: p.shiftSec, startTime: null, endTime: null, mathOk: null });
           added++;
         }
       }
