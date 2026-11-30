@@ -103,20 +103,23 @@
       width: 100%;
       border-collapse: collapse;
       margin-top: 8px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       background: var(--panel);
       border-radius: 8px;
       overflow: hidden;
     }
     th, td {
-      padding: 8px 10px;
+      padding: 8px 9px;
       text-align: left;
       border-bottom: 1px solid #1f2430;
     }
-    th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
-    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    th { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     tr:last-child td { border-bottom: none; }
     tfoot td { font-weight: 700; color: var(--accent); border-top: 1px solid #374151; }
+    .sub-punch { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .chk-ok { color: var(--ok); font-weight: 700; }
+    .chk-warn { color: var(--warn); font-weight: 700; }
 
     pre {
       background: var(--panel);
@@ -172,7 +175,7 @@
 
   <!-- 1. TESSERACT.JS v7 SCREENSHOT TO ROSTER -->
   <div class="card">
-    <h2>1. Screenshot → Tesseract.js v7 (Y-Band Row Lock)</h2>
+    <h2>1. Screenshot → Tesseract.js v7 (2-Col &amp; 4-Col Row Lock)</h2>
     <div id="ocrStatus" class="badge info">Engine Idle (Loads on First Scan)</div>
 
     <div class="row-actions">
@@ -189,7 +192,7 @@
     <div class="progress-wrap" id="progressWrap">
       <div class="progress-bar" id="progressBar"></div>
     </div>
-    <div class="muted" id="ocrMeta">Pick a Peak Beverage Hours screenshot (portrait works best).</div>
+    <div class="muted" id="ocrMeta">Supports both Peak Beverage 2-column and 4-column Hours screenshots.</div>
 
     <div id="eventMetaBox" class="meta-grid" style="display:none;">
       <div><span>Event #</span><strong id="metaNum">—</strong></div>
@@ -205,7 +208,7 @@
             <th>#</th>
             <th>Employee</th>
             <th class="num">Time</th>
-            <th class="num">Dec Hrs</th>
+            <th class="num">Hrs</th>
           </tr>
         </thead>
         <tbody id="rosterBody"></tbody>
@@ -245,7 +248,7 @@
 
   <script>
     // =========================================================================
-    // 1. TESSERACT.JS v7 ENGINE + Y-BAND ROW-LOCKED PEAK BEVERAGE PARSER
+    // 1. TESSERACT.JS v7 ENGINE + 2-COL & 4-COL PEAK BEVERAGE PARSER
     // =========================================================================
     const ocrStatus = document.getElementById('ocrStatus');
     const ocrMeta = document.getElementById('ocrMeta');
@@ -257,8 +260,8 @@
     const debugRows = document.getElementById('debugRows');
 
     let workerPromise = null;
-    let roster = []; // [{ name, seconds, hms, raw }]
-    let eventMeta = { number: '', name: '', date: '', expectedTotal: null };
+    let roster = []; // [{ name, seconds, hms, startTime, endTime, mathOk }]
+    let eventMeta = { number: '', name: '', date: '', expectedTotal: null, layout: '' };
 
     function setOcrBadge(text, cls) {
       ocrStatus.textContent = text;
@@ -349,7 +352,7 @@
       // Drop top ~4% phone status bar (clock, 5G, battery)
       const topCut = imgHeight * 0.04;
       const filtered = words.filter(w => w.y0 > topCut);
-      if (!filtered.length) return [];
+      if (!filtered.length) return { rows: [], medianH: 22 };
 
       const heights = filtered.map(w => w.h).sort((a, b) => a - b);
       const medianH = heights[Math.floor(heights.length / 2)] || 22;
@@ -377,14 +380,17 @@
       }
 
       rows.sort((a, b) => a.avgY - b.avgY);
-      return rows.map(r => {
-        r.words.sort((a, b) => a.x0 - b.x0);
-        return {
-          y: Math.round(r.avgY),
-          words: r.words,
-          text: r.words.map(w => w.text).join(' ')
-        };
-      });
+      return {
+        medianH,
+        rows: rows.map(r => {
+          r.words.sort((a, b) => a.x0 - b.x0);
+          return {
+            y: Math.round(r.avgY),
+            words: r.words,
+            text: r.words.map(w => w.text).join(' ')
+          };
+        })
+      };
     }
 
     function hmsToSeconds(hms) {
@@ -410,20 +416,23 @@
         .trim();
     }
 
-    function isUiNoise(name) {
-      if (!name || name.length < 3) return true;
-      if (!/[a-zA-Z]{2,}/.test(name)) return true;
-      return /^(name|time|start time|end time|add hours|save|cancel|results|details|venue|menu|setup|hours|staff|notes|event details)$/i.test(name);
+    function isUiNoise(text) {
+      if (!text || text.length < 2) return true;
+      if (!/[a-zA-Z]{2,}/.test(text)) return true;
+      return /^(name|time|start time|end time|add hours|save|save and notify customer|cancel|results|details|venue|menu|setup|hours|staff|notes|event details)$/i.test(text)
+        || /\bof\s+\d+\s+results\b/i.test(text)
+        || /peakbev\.com/i.test(text);
     }
 
-    function parsePeakBeverageRows(rows) {
-      const parsedMeta = { number: '', name: '', date: '', expectedTotal: null };
+    function parsePeakBeverageRows(rows, medianH = 22) {
+      const parsedMeta = { number: '', name: '', date: '', expectedTotal: null, layout: '' };
       const entries = [];
 
       const hmsRegex = /^\d{1,2}:\d{2}:\d{2}$/;
       const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
 
-      // 1. Scan for event header & footer metadata
+      // 1. Scan for event header, dates, & footer metadata
+      let isoDateFound = '';
       for (const row of rows) {
         const t = row.text;
         const evMatch = t.match(/#(\d{3,7})\s*[-–—]\s*(.+)/);
@@ -435,39 +444,134 @@
         if (longDate && !parsedMeta.date) {
           parsedMeta.date = longDate[0];
         }
+        if (!isoDateFound) {
+          const iso = t.match(/\b(\d{4}-\d{2}-\d{2})\b/);
+          if (iso) isoDateFound = iso[1];
+        }
         const resMatch = t.match(/(\d+)\s*[-–]\s*(\d+)\s+of\s+(\d+)\s+results/i);
         if (resMatch) {
           parsedMeta.expectedTotal = Number(resMatch[3]);
         }
       }
+      if (!parsedMeta.date && isoDateFound) {
+        parsedMeta.date = isoDateFound;
+      }
 
-      // 2. Primary pass: Peak Beverage Hours tab (rows containing HH:MM:SS)
-      for (const row of rows) {
-        const timeWords = row.words.filter(w => hmsRegex.test(w.text));
-        if (!timeWords.length) continue;
+      // Detect 4-column layout (Start Time / End Time with YYYY-MM-DD dates)
+      const dateRowCount = rows.filter(r => r.words.some(w => dateRegex.test(w.text))).length;
+      const isFourCol = dateRowCount >= 1;
+      const maxContGap = Math.max(95, medianH * 3.8);
 
-        // Rightmost HH:MM:SS on the same horizontal band is always the duration ("Time")
-        const durationWord = timeWords[timeWords.length - 1];
+      if (isFourCol) {
+        parsedMeta.layout = '4-col';
+        let hitFooter = false;
 
-        // Find x-cutoff where timestamps/dates start so only the Name column remains
-        const firstTemporalWord = row.words.find(w => hmsRegex.test(w.text) || dateRegex.test(w.text));
-        const nameCutoffX = firstTemporalWord ? firstTemporalWord.x0 : durationWord.x0;
+        for (const row of rows) {
+          if (/\bof\s+\d+\s+results\b/i.test(row.text) || /^\s*save\b/i.test(row.text)) {
+            hitFooter = true;
+            continue;
+          }
+          if (hitFooter) continue;
 
-        const nameWords = row.words.filter(w => w.x1 <= nameCutoffX + 4);
-        const name = cleanNameText(nameWords.map(w => w.text).join(' '));
-        if (isUiNoise(name)) continue;
+          const dateWords = row.words.filter(w => dateRegex.test(w.text));
+          const timeWords = row.words.filter(w => hmsRegex.test(w.text));
 
-        const seconds = hmsToSeconds(durationWord.text);
-        entries.push({
-          name,
-          seconds,
-          hms: secondsToHms(seconds),
-          y: row.y
-        });
+          // Primary row: contains YYYY-MM-DD + Duration HH:MM:SS on the right
+          if (dateWords.length >= 1 && timeWords.length >= 1) {
+            const durationWord = timeWords[timeWords.length - 1];
+            const firstTemporal = row.words.find(w => dateRegex.test(w.text) || hmsRegex.test(w.text));
+            const cutoffX = firstTemporal ? firstTemporal.x0 : durationWord.x0;
+
+            const namePart = cleanNameText(row.words.filter(w => w.x1 <= cutoffX + 4).map(w => w.text).join(' '));
+            if (isUiNoise(namePart)) continue;
+
+            const seconds = hmsToSeconds(durationWord.text);
+            entries.push({
+              name: namePart,
+              seconds,
+              hms: secondsToHms(seconds),
+              y: row.y,
+              lastY: row.y,
+              startTime: null,
+              endTime: null,
+              mathOk: null
+            });
+            continue;
+          }
+
+          // Continuation row: wrapped last name + Start/End clock times directly below primary row
+          if (dateWords.length === 0 && entries.length > 0) {
+            const prev = entries[entries.length - 1];
+            if ((row.y - prev.lastY) <= maxContGap) {
+              const firstTime = timeWords[0];
+              const nameWords = firstTime
+                ? row.words.filter(w => w.x1 <= firstTime.x0 + 4)
+                : row.words;
+
+              const extraName = cleanNameText(nameWords.map(w => w.text).join(' '));
+              if (extraName && !isUiNoise(extraName)) {
+                prev.name = `${prev.name} ${extraName}`.trim();
+              }
+
+              if (timeWords.length >= 2 && !prev.startTime) {
+                prev.startTime = timeWords[0].text;
+                prev.endTime = timeWords[1].text;
+                const sSec = hmsToSeconds(prev.startTime);
+                const eSec = hmsToSeconds(prev.endTime);
+                const expectedDiff = ((eSec - sSec) % 86400 + 86400) % 86400;
+                prev.mathOk = (expectedDiff === prev.seconds);
+              }
+              prev.lastY = row.y;
+            }
+          }
+        }
+      } else {
+        // 2-column Hours tab (Name | Time HH:MM:SS)
+        parsedMeta.layout = '2-col';
+        let hitFooter = false;
+
+        for (const row of rows) {
+          if (/\bof\s+\d+\s+results\b/i.test(row.text) || /^\s*save\b/i.test(row.text)) {
+            hitFooter = true;
+            continue;
+          }
+          if (hitFooter) continue;
+
+          const timeWords = row.words.filter(w => hmsRegex.test(w.text));
+          if (timeWords.length >= 1) {
+            const durationWord = timeWords[timeWords.length - 1];
+            const nameWords = row.words.filter(w => w.x1 <= durationWord.x0 + 4);
+            const name = cleanNameText(nameWords.map(w => w.text).join(' '));
+            if (isUiNoise(name)) continue;
+
+            const seconds = hmsToSeconds(durationWord.text);
+            entries.push({
+              name,
+              seconds,
+              hms: secondsToHms(seconds),
+              y: row.y,
+              lastY: row.y,
+              startTime: null,
+              endTime: null,
+              mathOk: null
+            });
+          } else if (entries.length > 0) {
+            // Stitch a wrapped name-only line directly beneath an entry
+            const prev = entries[entries.length - 1];
+            if ((row.y - prev.lastY) <= maxContGap * 0.7) {
+              const extraName = cleanNameText(row.text);
+              if (extraName && !isUiNoise(extraName)) {
+                prev.name = `${prev.name} ${extraName}`.trim();
+                prev.lastY = row.y;
+              }
+            }
+          }
+        }
       }
 
       // 3. Fallback pass: Staff tab Pending Hours (e.g. "7h" or "5.25h") if no HH:MM:SS rows found
       if (!entries.length) {
+        parsedMeta.layout = 'staff-pending';
         const decHrRegex = /^(\d+(?:\.\d+)?)h$/i;
         for (const row of rows) {
           const hrWords = row.words.filter(w => decHrRegex.test(w.text));
@@ -478,7 +582,7 @@
           const name = cleanNameText(nameWords.map(w => w.text).join(' '));
           if (isUiNoise(name)) continue;
           const seconds = Math.round(hrs * 3600);
-          entries.push({ name, seconds, hms: secondsToHms(seconds), y: row.y });
+          entries.push({ name, seconds, hms: secondsToHms(seconds), y: row.y, startTime: null, endTime: null, mathOk: null });
         }
       }
 
@@ -490,24 +594,30 @@
     }
 
     function renderRoster() {
-      const hasMeta = eventMeta.number || eventMeta.name || eventMeta.date || eventMeta.expectedTotal !== null;
+      const hasMeta = eventMeta.number || eventMeta.name || eventMeta.date || eventMeta.expectedTotal !== null || roster.length > 0;
       eventMetaBox.style.display = hasMeta ? 'grid' : 'none';
       document.getElementById('metaNum').textContent = eventMeta.number || '—';
       document.getElementById('metaName').textContent = eventMeta.name || '—';
       document.getElementById('metaDate').textContent = eventMeta.date || '—';
 
       const checkEl = document.getElementById('metaCheck');
+      const verifiedRows = roster.filter(r => r.mathOk === true).length;
+      const failedMathRows = roster.filter(r => r.mathOk === false).length;
+      const mathTag = verifiedRows > 0
+        ? (failedMathRows ? ` • ⚠ ${failedMathRows} math mismatch` : ` • ${verifiedRows} math ✓`)
+        : '';
+
       if (eventMeta.expectedTotal !== null) {
-        if (roster.length === eventMeta.expectedTotal) {
-          checkEl.textContent = `✓ ${roster.length} / ${eventMeta.expectedTotal} matched`;
+        if (roster.length === eventMeta.expectedTotal && failedMathRows === 0) {
+          checkEl.textContent = `✓ ${roster.length}/${eventMeta.expectedTotal}${mathTag}`;
           checkEl.style.color = 'var(--ok)';
         } else {
-          checkEl.textContent = `⚠ ${roster.length} / ${eventMeta.expectedTotal} (append or verify)`;
+          checkEl.textContent = `⚠ ${roster.length}/${eventMeta.expectedTotal}${mathTag}`;
           checkEl.style.color = 'var(--warn)';
         }
       } else {
-        checkEl.textContent = `${roster.length} rows parsed`;
-        checkEl.style.color = 'var(--text)';
+        checkEl.textContent = `${roster.length} rows (${eventMeta.layout || 'auto'})${mathTag}`;
+        checkEl.style.color = failedMathRows ? 'var(--warn)' : 'var(--text)';
       }
 
       rosterWrap.style.display = roster.length ? 'block' : 'none';
@@ -516,11 +626,20 @@
       let totalSec = 0;
       roster.forEach((emp, idx) => {
         totalSec += emp.seconds;
+        const punchSub = (emp.startTime && emp.endTime)
+          ? `<span class="sub-punch">${emp.startTime} → ${emp.endTime}</span>`
+          : '';
+        const mathBadge = emp.mathOk === true
+          ? ` <span class="chk-ok" title="End - Start matches duration">✓</span>`
+          : emp.mathOk === false
+            ? ` <span class="chk-warn" title="End - Start does not match duration — verify OCR">⚠</span>`
+            : '';
+
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td class="muted">${idx + 1}</td>
-          <td>${escapeHtml(emp.name)}</td>
-          <td class="num">${emp.hms}</td>
+          <td>${escapeHtml(emp.name)}${punchSub}</td>
+          <td class="num">${emp.hms}${mathBadge}</td>
           <td class="num">${(emp.seconds / 3600).toFixed(2)}h</td>
         `;
         rosterBody.appendChild(tr);
@@ -546,22 +665,21 @@
         const { canvas, height } = await preprocessImage(blob);
 
         setOcrBadge('Scanning Screenshot...', 'info');
-        // v6/v7 requires explicit { blocks: true } to populate word bounding boxes
         const ret = await worker.recognize(canvas, {}, { blocks: true });
 
         const words = extractWords(ret.data.blocks);
-        const rows = groupWordsIntoRows(words, height);
-        const { parsedMeta, entries } = parsePeakBeverageRows(rows);
+        const { rows, medianH } = groupWordsIntoRows(words, height);
+        const { parsedMeta, entries } = parsePeakBeverageRows(rows, medianH);
 
         if (!appendMode) {
           roster = entries;
           eventMeta = parsedMeta;
         } else {
-          // Merge metadata if missing and deduplicate overlapping employees
           if (!eventMeta.number && parsedMeta.number) eventMeta.number = parsedMeta.number;
           if (!eventMeta.name && parsedMeta.name) eventMeta.name = parsedMeta.name;
           if (!eventMeta.date && parsedMeta.date) eventMeta.date = parsedMeta.date;
           if (parsedMeta.expectedTotal !== null) eventMeta.expectedTotal = parsedMeta.expectedTotal;
+          if (parsedMeta.layout) eventMeta.layout = parsedMeta.layout;
 
           const existingKeys = new Set(roster.map(r => normalizeKey(r.name)));
           for (const e of entries) {
@@ -577,7 +695,7 @@
         progressBar.style.width = '100%';
         setTimeout(() => { progressWrap.style.display = 'none'; }, 600);
 
-        setOcrBadge(`Tesseract v7 Ready (${secs}s)`, 'ok');
+        setOcrBadge(`Tesseract v7 Ready (${secs}s • ${parsedMeta.layout})`, 'ok');
         ocrMeta.textContent = `${words.length} words → ${rows.length} visual rows → ${entries.length} staff found in ${secs}s (${sourceLabel})`;
         debugRows.textContent = rows.map(r => `[y:${String(r.y).padStart(4, ' ')}] ${r.text}`).join('\n') || '(No text found)';
         renderRoster();
@@ -602,7 +720,7 @@
 
     document.getElementById('clearRosterBtn').addEventListener('click', () => {
       roster = [];
-      eventMeta = { number: '', name: '', date: '', expectedTotal: null };
+      eventMeta = { number: '', name: '', date: '', expectedTotal: null, layout: '' };
       debugRows.textContent = 'No scan yet.';
       ocrMeta.textContent = 'Roster cleared.';
       renderRoster();
@@ -677,7 +795,7 @@
       recognition = new SpeechRec();
       recognition.lang = 'en-US';
       recognition.continuous = false;
-      recognition.interimResults = true; // Live feedback prevents premature cutoffs
+      recognition.interimResults = true;
 
       recognition.onstart = () => {
         if (activeBtn) activeBtn.classList.add('listening');
@@ -733,7 +851,6 @@
     function handleSpokenCommand(transcript) {
       const clean = transcript.replace(/[.,!?]+$/g, '').trim();
 
-      // Step 2: Action was already locked via button or previous utterance
       if (lockedAction) {
         const stripped = clean.replace(/^(?:clock(?:ed)?\s+)?(?:in|out)\s+/i, '').trim();
         if (!stripped || /^(?:clock(?:ed)?\s+)?(?:in|out)$/i.test(stripped)) {
@@ -750,7 +867,6 @@
         return;
       }
 
-      // Check if Android cut off after just "clock in" / "clock out"
       const actionOnly = clean.match(/^(?:clock(?:ed)?\s+)?(in|out)$/i);
       if (actionOnly) {
         lockedAction = actionOnly[1].toUpperCase();
@@ -770,14 +886,12 @@
     }
 
     function parseVoicePunch(clean) {
-      // Pattern A: "clock in Marcus" / "clock out Sarah at 11:30 p.m."
       let m = clean.match(/^(?:clock(?:ed)?\s+)?(in|out)\s+(.+?)(?:\s+at\s+(.+))?$/i);
       let action, name, rawTime;
 
       if (m) {
         [, action, name, rawTime] = m;
       } else {
-        // Pattern B: "Marcus clock in" / "Sarah clocked out at 10:45 pm"
         m = clean.match(/^(.+?)\s+(?:clocked?\s+)?(in|out)(?:\s+at\s+(.+))?$/i);
         if (!m) return null;
         [, name, action, rawTime] = m;
@@ -809,7 +923,6 @@
       const timeDisplay = rawTime ? normalizeSpokenTime(rawTime) : formatNow();
       const source = rawTime ? 'spoken' : 'live';
 
-      // If live OUT matches a prior live IN for the same name, compute shift duration
       let shiftStr = '';
       if (action === 'OUT' && !rawTime) {
         const key = normalizeKey(name);
