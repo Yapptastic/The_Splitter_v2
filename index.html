@@ -783,8 +783,8 @@
     }
     .kpi.highlight strong { color: var(--emerald); }
 
-    /* Staff Cards */
-    .staff-list { display: flex; flex-direction: column; gap: 9px; }
+    /* Staff Cards (Start Time | End Time | Time Worked Format) */
+    .staff-list { display: flex; flex-direction: column; gap: 10px; }
     .staff-card {
       background: #FFFFFF;
       border: 1px solid var(--border);
@@ -798,7 +798,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 8px;
     }
     .staff-name-input {
@@ -809,6 +809,7 @@
       font-size: 0.98rem !important;
       color: var(--ink);
       flex: 1;
+      min-width: 0;
     }
     .staff-name-input:focus {
       background: var(--ivory-inset) !important;
@@ -818,15 +819,15 @@
     .staff-payout-group {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
     .payout-pill-cash {
       background: var(--emerald);
       color: #FFFFFF;
-      font-size: 0.98rem;
+      font-size: 0.94rem;
       font-weight: 900;
-      padding: 4px 10px;
+      padding: 4px 9px;
       border-radius: 99px;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
@@ -835,26 +836,49 @@
       background: var(--highlight-soft);
       border: 1px solid var(--highlight-border);
       color: var(--ink);
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       font-weight: 800;
       padding: 4px 8px;
       border-radius: 99px;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
-    .staff-controls {
-      display: grid;
-      grid-template-columns: 1fr 112px 34px;
-      gap: 7px;
-      align-items: center;
+    .staff-role-row {
+      margin-bottom: 8px;
     }
-    .staff-controls.hours-only {
-      grid-template-columns: 1fr 34px;
-    }
-    .staff-controls select, .staff-controls input {
+    .staff-role-row select {
       padding: 7px 9px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
+      background: var(--secondary-soft);
+      border-color: var(--secondary-border);
+      color: var(--secondary-dark);
+      font-weight: 700;
+    }
+    .staff-time-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .time-field label {
+      display: block;
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+    .time-field input {
+      padding: 7px 8px;
+      font-size: 0.84rem;
       background: var(--ivory-inset);
+      font-variant-numeric: tabular-nums;
+    }
+    .time-field.worked-field input {
+      font-weight: 800;
+      color: var(--ink);
+      background: var(--highlight-soft);
+      border-color: var(--highlight-border);
     }
     .staff-meta {
       display: flex;
@@ -862,7 +886,7 @@
       align-items: center;
       gap: 8px;
       margin-top: 7px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--ink-muted);
       font-variant-numeric: tabular-nums;
       flex-wrap: wrap;
@@ -895,11 +919,11 @@
     }
     .bd-summary-strip {
       display: grid;
-      grid-template-columns: 1.2fr 1fr 1fr;
+      grid-template-columns: 1.25fr 1fr 1fr;
       gap: 8px;
       margin-bottom: 12px;
     }
-    @media (max-width: 420px) {
+    @media (max-width: 440px) {
       .bd-summary-strip { grid-template-columns: 1fr; }
     }
     .bd-sum-box {
@@ -941,7 +965,7 @@
     }
     .bd-sum-sub {
       display: block;
-      font-size: 0.69rem;
+      font-size: 0.7rem;
       color: #A79BB8;
       margin-top: 2px;
     }
@@ -1049,6 +1073,25 @@
       color: #FCD34D;
       font-weight: 800;
       font-size: 0.9rem;
+    }
+
+    /* Distinct Warehouse Remainder Row */
+    .bd-warehouse-row {
+      background: #2B2114 !important;
+      border-top: 1.5px dashed #F59E0B;
+    }
+    .bd-warehouse-row .bd-emp-name {
+      color: #FDE68A;
+    }
+    .bd-warehouse-row .bd-emp-sub {
+      color: #FCD34D;
+      opacity: 0.85;
+    }
+    .bd-warehouse-row .bd-cash-cell {
+      background: rgba(245, 158, 11, 0.18);
+      border-left: 1px solid rgba(251, 191, 36, 0.45);
+      border-right: 1px solid rgba(251, 191, 36, 0.45);
+      color: #FDE047;
     }
 
     .bd-table tfoot td {
@@ -1351,7 +1394,7 @@
     </div>
   </header>
 
-  <!-- QUICK ACTION BAR: JUMP TO STAFF / BREAKDOWN / NEW EVENT / RESET WHOLE FORM -->
+  <!-- QUICK ACTION BAR -->
   <div class="quick-nav">
     <div class="quick-nav-group">
       <button type="button" class="btn-secondary-soft btn-sm" id="jumpStaffBtn">↓ Staff Field</button>
@@ -1448,7 +1491,7 @@
       </div>
 
       <label class="toggle-row" for="wholeDollarToggle">
-        <span>Round cash payouts to whole dollars ($1 bills; credit stays exact)</span>
+        <span>Round cash payouts down to whole dollars (remainder → The Warehouse)</span>
         <input id="wholeDollarToggle" type="checkbox" />
       </label>
 
@@ -1532,7 +1575,7 @@
       </div>
     </section>
 
-    <!-- 4. STAFF ROSTER & LIVE EDITING -->
+    <!-- 4. STAFF ROSTER (START TIME / END TIME / TIME WORKED) -->
     <section class="card" id="staffSection">
       <div class="card-head">
         <h2 class="card-title secondary">Staff &amp; Hours</h2>
@@ -1552,7 +1595,7 @@
           <strong id="kpiHours">00:00:00</strong>
         </div>
         <div class="kpi highlight">
-          <span>Cash Split</span>
+          <span>Staff Cash</span>
           <strong id="kpiCashPaid">$0.00</strong>
         </div>
       </div>
@@ -1563,7 +1606,7 @@
       <div id="staffList" class="staff-list"></div>
     </section>
 
-    <!-- 5. HIGH-CONTRAST PAYOUT BREAKDOWN (CASH MOST PROMINENT + CREDIT + TOTAL) -->
+    <!-- 5. HIGH-CONTRAST PAYOUT BREAKDOWN (CASH MOST PROMINENT + WAREHOUSE REMAINDER + CREDIT + TOTAL) -->
     <section class="card breakdown-card" id="breakdownSection">
       <div class="card-head">
         <h2 class="card-title">💵 Payout Breakdown</h2>
@@ -1575,7 +1618,7 @@
         <div class="bd-sum-box cash-box">
           <span class="bd-sum-label">Cash To Split Now</span>
           <strong class="bd-sum-val" id="bdStripCash">$0.00</strong>
-          <span class="bd-sum-sub" id="bdStripCashRate">$0.00/hr in hand</span>
+          <span class="bd-sum-sub" id="bdStripCashSub">$0.00/hr in hand</span>
         </div>
         <div class="bd-sum-box">
           <span class="bd-sum-label">Credit / Gratuity</span>
@@ -1608,7 +1651,7 @@
         </table>
       </div>
 
-      <!-- Individual staff payout breakdown table -->
+      <!-- Individual staff + The Warehouse payout breakdown table -->
       <div id="staffBreakdownWrap" class="bd-table-wrap" style="display:none;">
         <table class="bd-table">
           <thead>
@@ -1791,7 +1834,7 @@
     // =========================================================================
     // STATE & PERSISTENCE
     // =========================================================================
-    const STORAGE_KEY = 'the_splitter_state_v8';
+    const STORAGE_KEY = 'the_splitter_state_v9';
 
     const DEFAULT_ROLES = [
       { id: 'bartender', name: 'Bartender', pct: 70 },
@@ -1806,7 +1849,7 @@
       cashTips: '',
       cardTips: '',
       cashBills: structuredClone(DEFAULT_BILLS),
-      wholeDollars: false,
+      wholeDollars: true,
       tipStyle: 'hours',
       roles: structuredClone(DEFAULT_ROLES),
       staff: [],
@@ -1827,6 +1870,7 @@
       try {
         const raw =
           localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem('the_splitter_state_v8') ||
           localStorage.getItem('the_splitter_state_v7') ||
           localStorage.getItem('the_splitter_state_v6') ||
           localStorage.getItem('the_splitter_state_v5') ||
@@ -1891,7 +1935,7 @@
     }
 
     // =========================================================================
-    // TIME, CURRENCY & SEPARATE CASH / CREDIT PAYOUT ENGINE
+    // TIME PARSING (START / END / TIME WORKED) & PAYOUT ENGINE
     // =========================================================================
     function hmsToSeconds(hms) {
       const parts = String(hms).trim().split(':').map(Number);
@@ -1919,6 +1963,58 @@
       return 0;
     }
 
+    // Parse clock times like "4:15 PM", "430pm", "10:00:43", "16:08", "9pm"
+    function parseClockTime(str) {
+      const raw = String(str || '').trim().toLowerCase().replace(/\./g, '');
+      if (!raw) return null;
+
+      // Normalize compact forms like "430pm" -> "4:30pm"
+      const normalized = raw.replace(/^(\d{1,2})(\d{2})\s*(am|pm)?$/, '$1:$2 $3').trim();
+
+      const m = normalized.match(/^(\d{1,2})(?::(\d{2}))?(?::(\d{2}))?\s*(am|pm)?$/i);
+      if (!m) return null;
+
+      let h = parseInt(m[1], 10);
+      const min = m[2] !== undefined ? parseInt(m[2], 10) : 0;
+      const sec = m[3] !== undefined ? parseInt(m[3], 10) : 0;
+      const mer = m[4] ? m[4].toLowerCase() : null;
+
+      if (min > 59 || sec > 59) return null;
+
+      if (mer) {
+        if (h < 1 || h > 12) return null;
+        if (mer === 'pm' && h < 12) h += 12;
+        if (mer === 'am' && h === 12) h = 0;
+      } else {
+        if (h > 23) return null;
+      }
+
+      return {
+        secondsOfDay: h * 3600 + min * 60 + sec,
+        hasMeridiem: Boolean(mer),
+        is24h: !mer && h >= 13
+      };
+    }
+
+    // Compute duration between Start Time and End Time
+    function computeShiftDurationSec(startStr, endStr) {
+      const s = parseClockTime(startStr);
+      const e = parseClockTime(endStr);
+      if (!s || !e) return null;
+
+      let diff = e.secondsOfDay - s.secondsOfDay;
+      if (diff < 0) {
+        // If neither time specified AM/PM or 24-hour (>12), e.g., "10:00" to "4:00", wrap 12h
+        if (!s.hasMeridiem && !e.hasMeridiem && !s.is24h && !e.is24h && (diff + 43200) > 0) {
+          diff += 43200;
+        } else {
+          // Overnight shift wrap (e.g., 9:00 PM to 1:30 AM, or 22:00 to 02:00)
+          diff += 86400;
+        }
+      }
+      return diff;
+    }
+
     function formatMoney(cents, wholeOnly = false) {
       if (wholeOnly && cents % 100 === 0) return `$${(cents / 100).toFixed(0)}`;
       return `$${(cents / 100).toFixed(2)}`;
@@ -1930,12 +2026,13 @@
       return { cashCents, cardCents, totalCents: cashCents + cardCents };
     }
 
+    // Largest-remainder allocator (used for Credit / Gratuity payroll splits)
     function allocateUnits(totalUnits, weights) {
       const sumW = weights.reduce((a, b) => a + b, 0);
       if (totalUnits <= 0 || sumW <= 0) return weights.map(() => 0);
 
       const raw = weights.map(w => (totalUnits * w) / sumW);
-      const floors = raw.map(v => Math.floor(v));
+      const floors = raw.map(v => Math.floor(v + 1e-9));
       let remainder = totalUnits - floors.reduce((a, b) => a + b, 0);
 
       const order = raw
@@ -1956,6 +2053,7 @@
       const totalPayouts = new Map();
       const shares = new Map(); // fraction 0..1
       const roleSummaries = [];
+      let warehouseCashCents = 0;
 
       staff.forEach(s => {
         cashPayouts.set(s.id, 0);
@@ -1965,7 +2063,7 @@
       });
 
       if (!staff.length) {
-        return { cashPayouts, creditPayouts, totalPayouts, shares, roleSummaries };
+        return { cashPayouts, creditPayouts, totalPayouts, shares, roleSummaries, warehouseCashCents };
       }
 
       // 1. Determine normalized share weight for each employee
@@ -2004,17 +2102,23 @@
       }
 
       const weightsArr = staff.map(s => shares.get(s.id) || 0);
+      const totalShareWeight = weightsArr.reduce((a, b) => a + b, 0);
 
-      // 2. Allocate CASH tips separately (whole-dollar rounding applies to cash bills in the field)
-      if (cashPoolCents > 0) {
-        const cashUnit = state.wholeDollars ? 100 : 1;
-        const cashUnits = state.wholeDollars ? Math.round(cashPoolCents / 100) : cashPoolCents;
-        const allocCash = allocateUnits(cashUnits, weightsArr);
-        staff.forEach((s, i) => cashPayouts.set(s.id, allocCash[i] * cashUnit));
+      // 2. Allocate CASH tips separately — FLOOR each person's share, remainder goes to "The Warehouse"
+      if (cashPoolCents > 0 && totalShareWeight > 0) {
+        const cashUnit = state.wholeDollars ? 100 : 1; // $1 whole bills or $0.01 exact cents
+        let distributedCash = 0;
+        staff.forEach((s, i) => {
+          const rawCents = cashPoolCents * (weightsArr[i] / totalShareWeight);
+          const floored = Math.floor((rawCents / cashUnit) + 1e-9) * cashUnit;
+          cashPayouts.set(s.id, floored);
+          distributedCash += floored;
+        });
+        warehouseCashCents = Math.max(0, cashPoolCents - distributedCash);
       }
 
-      // 3. Allocate CREDIT / GRATUITY separately (paycheck — always exact to the penny)
-      if (cardPoolCents > 0) {
+      // 3. Allocate CREDIT / GRATUITY separately (paycheck — penny exact across staff)
+      if (cardPoolCents > 0 && totalShareWeight > 0) {
         const allocCard = allocateUnits(cardPoolCents, weightsArr);
         staff.forEach((s, i) => creditPayouts.set(s.id, allocCard[i]));
       }
@@ -2040,7 +2144,7 @@
         });
       }
 
-      return { cashPayouts, creditPayouts, totalPayouts, shares, roleSummaries };
+      return { cashPayouts, creditPayouts, totalPayouts, shares, roleSummaries, warehouseCashCents };
     }
 
     // =========================================================================
@@ -2160,7 +2264,8 @@
           source: 'auto',
           rawTime: null,
           ts: now,
-          shiftSec: null
+          shiftSec: null,
+          startDisplay: null
         });
         saveState();
         renderAll();
@@ -2390,16 +2495,19 @@
         const existing = state.staff.find(s => normalizeKey(s.name) === k);
         const roleId = state.roles.some(r => r.id === prof.defaultRoleId) ? prof.defaultRoleId : state.roles[0].id;
         if (existing) {
+          existing.startTime = latestOut.startDisplay || existing.startTime;
+          existing.endTime = latestOut.timeDisplay;
           existing.seconds = latestOut.shiftSec;
+          existing.mathOk = true;
         } else {
           state.staff.push({
             id: uid(),
             name: prof.name,
             roleId,
             seconds: latestOut.shiftSec,
-            startTime: null,
-            endTime: null,
-            mathOk: null
+            startTime: latestOut.startDisplay || '',
+            endTime: latestOut.timeDisplay,
+            mathOk: true
           });
         }
         saveState();
@@ -2637,7 +2745,6 @@
     const staffListEl = document.getElementById('staffList');
     const emptyStateEl = document.getElementById('emptyState');
 
-    // High-contrast breakdown refs
     const breakdownModeBadgeEl = document.getElementById('breakdownModeBadge');
     const breakdownMetaEl = document.getElementById('breakdownMeta');
     const roleBreakdownWrapEl = document.getElementById('roleBreakdownWrap');
@@ -2739,15 +2846,9 @@
         const totC = totalPayouts.get(emp.id) || 0;
         const decHrs = (emp.seconds / 3600).toFixed(2);
 
-        let auditHtml = `<span>#${idx + 1}</span>`;
-        if (emp.startTime && emp.endTime) {
-          const mark = emp.mathOk === true
-            ? '<span class="chk-ok">✓</span>'
-            : emp.mathOk === false
-              ? '<span class="chk-warn">⚠ verify</span>'
-              : '';
-          auditHtml = `<span>${emp.startTime} → ${emp.endTime} ${mark}</span>`;
-        }
+        let auditMark = '';
+        if (emp.mathOk === true) auditMark = ' <span class="chk-ok">✓</span>';
+        else if (emp.mathOk === false) auditMark = ' <span class="chk-warn">⚠ check</span>';
 
         const card = document.createElement('div');
         card.className = `staff-card${showRoles ? ' role-mode' : ''}`;
@@ -2757,15 +2858,26 @@
             <div class="staff-payout-group">
               <div class="payout-pill-cash" data-cash-for="${emp.id}" title="Cash payout">${formatMoney(cashC, state.wholeDollars)}</div>
               <div class="payout-pill-total" data-total-for="${emp.id}" title="Combined total">Tot ${formatMoney(totC, false)}</div>
+              <button type="button" class="btn-ghost" data-del-staff="${emp.id}" title="Remove" style="padding:4px 8px;">✕</button>
             </div>
           </div>
-          <div class="staff-controls ${showRoles ? '' : 'hours-only'}">
-            ${showRoles ? `<select data-staff-role="${emp.id}">${roleOptionsHtml}</select>` : ''}
-            <input type="text" value="${secondsToHms(emp.seconds)}" data-staff-time="${emp.id}" placeholder="HH:MM:SS or 5.25" style="text-align:right; font-variant-numeric:tabular-nums;" />
-            <button type="button" class="btn-ghost" data-del-staff="${emp.id}" title="Remove">✕</button>
+          ${showRoles ? `<div class="staff-role-row"><select data-staff-role="${emp.id}">${roleOptionsHtml}</select></div>` : ''}
+          <div class="staff-time-grid">
+            <div class="time-field">
+              <label>Start Time</label>
+              <input type="text" value="${escapeHtml(emp.startTime || '')}" data-staff-start="${emp.id}" placeholder="4:00 PM" />
+            </div>
+            <div class="time-field">
+              <label>End Time</label>
+              <input type="text" value="${escapeHtml(emp.endTime || '')}" data-staff-end="${emp.id}" placeholder="10:30 PM" />
+            </div>
+            <div class="time-field worked-field">
+              <label>Time Worked</label>
+              <input type="text" value="${emp.seconds > 0 ? secondsToHms(emp.seconds) : ''}" data-staff-worked="${emp.id}" placeholder="00:00:00" />
+            </div>
           </div>
           <div class="staff-meta">
-            ${auditHtml}
+            <span data-audit-for="${emp.id}">#${idx + 1}${auditMark}</span>
             <span data-rate-for="${emp.id}">${decHrs}h • Credit ${formatMoney(creditC)}</span>
           </div>
         `;
@@ -2791,13 +2903,44 @@
         });
       });
 
-      staffListEl.querySelectorAll('[data-staff-time]').forEach(inp => {
+      const recalcFromStartEnd = (emp) => {
+        const diff = computeShiftDurationSec(emp.startTime, emp.endTime);
+        if (diff !== null) {
+          emp.seconds = diff;
+          emp.mathOk = true;
+          const workedEl = staffListEl.querySelector(`[data-staff-worked="${emp.id}"]`);
+          if (workedEl) workedEl.value = secondsToHms(diff);
+        }
+        saveState();
+        updateTotalsAndPayouts();
+      };
+
+      staffListEl.querySelectorAll('[data-staff-start]').forEach(inp => {
         inp.addEventListener('change', () => {
-          const emp = state.staff.find(s => s.id === inp.dataset.staffTime);
+          const emp = state.staff.find(s => s.id === inp.dataset.staffStart);
+          if (!emp) return;
+          emp.startTime = inp.value.trim();
+          recalcFromStartEnd(emp);
+        });
+      });
+
+      staffListEl.querySelectorAll('[data-staff-end]').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const emp = state.staff.find(s => s.id === inp.dataset.staffEnd);
+          if (!emp) return;
+          emp.endTime = inp.value.trim();
+          recalcFromStartEnd(emp);
+        });
+      });
+
+      staffListEl.querySelectorAll('[data-staff-worked]').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const emp = state.staff.find(s => s.id === inp.dataset.staffWorked);
           if (!emp) return;
           emp.seconds = parseFlexibleTime(inp.value);
-          inp.value = secondsToHms(emp.seconds);
-          emp.mathOk = null;
+          inp.value = emp.seconds > 0 ? secondsToHms(emp.seconds) : '';
+          const diff = computeShiftDurationSec(emp.startTime, emp.endTime);
+          emp.mathOk = diff !== null ? (diff === emp.seconds) : null;
           saveState();
           updateTotalsAndPayouts();
         });
@@ -2815,24 +2958,27 @@
     }
 
     function renderBottomBreakdown(splitData = null) {
-      const { cashPayouts, creditPayouts, totalPayouts, shares, roleSummaries } = splitData || computeSplitDetails();
+      const { cashPayouts, creditPayouts, totalPayouts, shares, roleSummaries, warehouseCashCents } = splitData || computeSplitDetails();
       const { cashCents: cashPoolCents, cardCents: cardPoolCents, totalCents: poolCents } = getPoolCents();
       const totalSec = state.staff.reduce((a, s) => a + (s.seconds || 0), 0);
-      const sumCashPaid = state.staff.reduce((a, s) => a + (cashPayouts.get(s.id) || 0), 0);
+      const sumStaffCash = state.staff.reduce((a, s) => a + (cashPayouts.get(s.id) || 0), 0);
+      const sumAllCash = sumStaffCash + warehouseCashCents;
       const sumCreditPaid = state.staff.reduce((a, s) => a + (creditPayouts.get(s.id) || 0), 0);
-      const sumCombinedPaid = sumCashPaid + sumCreditPaid;
+      const sumCombinedAll = sumAllCash + sumCreditPaid;
       const roleMap = new Map(state.roles.map(r => [r.id, r.name]));
 
       const styleLabel = { hours: 'By Hours', role: 'By Role %', role_hours: 'Role % + Hours' }[state.tipStyle];
       breakdownModeBadgeEl.textContent = `${styleLabel}${state.wholeDollars ? ' • $1 Cash' : ''}`;
 
-      // Update high-contrast 3-tile strip
-      const cashHr = totalSec > 0 ? (cashPoolCents / 100) / (totalSec / 3600) : 0;
+      // High-contrast 3-tile strip
+      const cashHr = totalSec > 0 ? (sumStaffCash / 100) / (totalSec / 3600) : 0;
       const totalHr = totalSec > 0 ? (poolCents / 100) / (totalSec / 3600) : 0;
-      document.getElementById('bdStripCash').textContent = formatMoney(state.staff.length ? sumCashPaid : cashPoolCents, state.wholeDollars);
-      document.getElementById('bdStripCashRate').textContent = `$${cashHr.toFixed(2)}/hr in hand`;
+      document.getElementById('bdStripCash').textContent = formatMoney(state.staff.length ? sumStaffCash : cashPoolCents, state.wholeDollars);
+      document.getElementById('bdStripCashSub').textContent = warehouseCashCents > 0
+        ? `$${cashHr.toFixed(2)}/hr • +${formatMoney(warehouseCashCents)} → The Warehouse`
+        : `$${cashHr.toFixed(2)}/hr in hand`;
       document.getElementById('bdStripCredit').textContent = formatMoney(state.staff.length ? sumCreditPaid : cardPoolCents);
-      document.getElementById('bdStripTotal').textContent = formatMoney(state.staff.length ? sumCombinedPaid : poolCents);
+      document.getElementById('bdStripTotal').textContent = formatMoney(state.staff.length ? sumCombinedAll : poolCents);
       document.getElementById('bdStripTotalRate').textContent = `$${totalHr.toFixed(2)}/hr combined`;
 
       if (!state.staff.length) {
@@ -2844,9 +2990,13 @@
 
       const evHeading = [state.event.number, state.event.name].filter(Boolean).join(' - ') || 'Current Event';
       const evSub = [state.event.date, state.event.location].filter(Boolean).join(' • ');
+      const warehouseNote = warehouseCashCents > 0
+        ? ` &nbsp;•&nbsp; <strong style="color:#FDE047;">${formatMoney(warehouseCashCents)}</strong> uneven cash remainder → <strong>The Warehouse</strong>`
+        : '';
+
       breakdownMetaEl.innerHTML = `
         <div><strong>${escapeHtml(evHeading)}</strong>${evSub ? ` &nbsp;•&nbsp; ${escapeHtml(evSub)}` : ''}</div>
-        <div><strong style="color:#4ADE80;">Cash</strong> is split in the field now &nbsp;•&nbsp; <strong>Credit / Gratuity</strong> is added to payroll.</div>
+        <div><strong style="color:#4ADE80;">Cash</strong> is split in the field now &nbsp;•&nbsp; <strong>Credit / Gratuity</strong> is added to payroll${warehouseNote}</div>
       `;
 
       // Role-level breakdown table when applicable
@@ -2869,7 +3019,7 @@
 
       // Per-employee separated Cash | Credit | Total table
       staffBreakdownWrapEl.style.display = 'block';
-      staffBreakdownBodyEl.innerHTML = state.staff.map(emp => {
+      const empRowsHtml = state.staff.map(emp => {
         const cashC = cashPayouts.get(emp.id) || 0;
         const creditC = creditPayouts.get(emp.id) || 0;
         const totC = totalPayouts.get(emp.id) || 0;
@@ -2877,11 +3027,12 @@
         const roleTag = state.tipStyle === 'hours'
           ? ''
           : `<span class="bd-role-tag">${escapeHtml(roleMap.get(emp.roleId) || 'Staff')}</span>`;
+        const shiftRange = (emp.startTime && emp.endTime) ? ` (${emp.startTime}–${emp.endTime})` : '';
         return `
           <tr>
             <td>
               <span class="bd-emp-name">${escapeHtml(emp.name || 'Unnamed')}</span>${roleTag}
-              <span class="bd-emp-sub">${secondsToHms(emp.seconds)} • ${pct}%</span>
+              <span class="bd-emp-sub">${secondsToHms(emp.seconds)}${escapeHtml(shiftRange)} • ${pct}%</span>
             </td>
             <td class="num bd-cash-cell">${formatMoney(cashC, state.wholeDollars)}</td>
             <td class="num bd-credit-cell">${formatMoney(creditC)}</td>
@@ -2890,11 +3041,29 @@
         `;
       }).join('');
 
-      document.getElementById('bdTotalStaff').textContent = `Total (${state.staff.length})`;
+      const warehouseRowHtml = warehouseCashCents > 0
+        ? `
+          <tr class="bd-warehouse-row">
+            <td>
+              <span class="bd-emp-name">📦 The Warehouse</span>
+              <span class="bd-emp-sub">Uneven cash split remainder</span>
+            </td>
+            <td class="num bd-cash-cell">${formatMoney(warehouseCashCents, false)}</td>
+            <td class="num bd-credit-cell">$0.00</td>
+            <td class="num bd-total-cell">${formatMoney(warehouseCashCents, false)}</td>
+          </tr>
+        `
+        : '';
+
+      staffBreakdownBodyEl.innerHTML = empRowsHtml + warehouseRowHtml;
+
+      document.getElementById('bdTotalStaff').textContent = warehouseCashCents > 0
+        ? `Total (${state.staff.length} + Warehouse)`
+        : `Total (${state.staff.length})`;
       document.getElementById('bdTotalTime').textContent = `${secondsToHms(totalSec)} (${(totalSec / 3600).toFixed(2)}h)`;
-      document.getElementById('bdTotalCash').textContent = formatMoney(sumCashPaid, state.wholeDollars);
+      document.getElementById('bdTotalCash').textContent = formatMoney(sumAllCash, false);
       document.getElementById('bdTotalCredit').textContent = formatMoney(sumCreditPaid);
-      document.getElementById('bdTotalCombined').textContent = formatMoney(sumCombinedPaid);
+      document.getElementById('bdTotalCombined').textContent = formatMoney(sumCombinedAll);
     }
 
     function updateTotalsAndPayouts() {
@@ -2904,14 +3073,14 @@
       const splitData = computeSplitDetails();
       const { cashPayouts, creditPayouts, totalPayouts } = splitData;
       let totalSec = 0;
-      let totalCashPaid = 0;
+      let totalStaffCash = 0;
 
-      state.staff.forEach(emp => {
+      state.staff.forEach((emp, idx) => {
         totalSec += emp.seconds || 0;
         const cashC = cashPayouts.get(emp.id) || 0;
         const creditC = creditPayouts.get(emp.id) || 0;
         const totC = totalPayouts.get(emp.id) || 0;
-        totalCashPaid += cashC;
+        totalStaffCash += cashC;
 
         const cashPill = staffListEl.querySelector(`[data-cash-for="${emp.id}"]`);
         if (cashPill) cashPill.textContent = formatMoney(cashC, state.wholeDollars);
@@ -2924,6 +3093,14 @@
           const decHrs = (emp.seconds / 3600).toFixed(2);
           rateEl.textContent = `${decHrs}h • Credit ${formatMoney(creditC)}`;
         }
+
+        const auditEl = staffListEl.querySelector(`[data-audit-for="${emp.id}"]`);
+        if (auditEl) {
+          let mark = '';
+          if (emp.mathOk === true) mark = ' <span class="chk-ok">✓</span>';
+          else if (emp.mathOk === false) mark = ' <span class="chk-warn">⚠ check</span>';
+          auditEl.innerHTML = `#${idx + 1}${mark}`;
+        }
       });
 
       const avgHr = totalSec > 0 ? (poolCents / 100) / (totalSec / 3600) : 0;
@@ -2931,7 +3108,7 @@
 
       document.getElementById('kpiStaff').textContent = String(state.staff.length);
       document.getElementById('kpiHours').textContent = secondsToHms(totalSec);
-      document.getElementById('kpiCashPaid').textContent = formatMoney(totalCashPaid, state.wholeDollars);
+      document.getElementById('kpiCashPaid').textContent = formatMoney(totalStaffCash, state.wholeDollars);
 
       const verifiedCount = state.staff.filter(s => s.mathOk === true).length;
       const mismatchCount = state.staff.filter(s => s.mathOk === false).length;
@@ -3015,8 +3192,8 @@
         name: '',
         roleId: state.roles[0].id,
         seconds: 0,
-        startTime: null,
-        endTime: null,
+        startTime: '',
+        endTime: '',
         mathOk: null
       });
       saveState();
@@ -3235,8 +3412,8 @@
               seconds: hmsToSeconds(durationWord.text),
               y: row.y,
               lastY: row.y,
-              startTime: null,
-              endTime: null,
+              startTime: '',
+              endTime: '',
               mathOk: null
             });
             continue;
@@ -3285,8 +3462,8 @@
               seconds: hmsToSeconds(durationWord.text),
               y: row.y,
               lastY: row.y,
-              startTime: null,
-              endTime: null,
+              startTime: '',
+              endTime: '',
               mathOk: null
             });
           } else if (entries.length > 0) {
@@ -3312,7 +3489,7 @@
           const nameWords = row.words.filter(w => w.x1 < hrWord.x0 && !/^(bar|captain|tender|back|\d{1,2}:\d{2}[ap]m)$/i.test(w.text));
           const name = cleanNameText(nameWords.map(w => w.text).join(' '));
           if (isUiNoise(name)) continue;
-          entries.push({ name, seconds: Math.round(hrs * 3600), y: row.y, startTime: null, endTime: null, mathOk: null });
+          entries.push({ name, seconds: Math.round(hrs * 3600), y: row.y, startTime: '', endTime: '', mathOk: null });
         }
       }
 
@@ -3326,8 +3503,8 @@
         name: e.name,
         roleId: defaultRoleId,
         seconds: e.seconds,
-        startTime: e.startTime || null,
-        endTime: e.endTime || null,
+        startTime: e.startTime || '',
+        endTime: e.endTime || '',
         mathOk: e.mathOk ?? null
       });
 
@@ -3422,14 +3599,20 @@
           const last = hmsMatches[hmsMatches.length - 1];
           const firstIdx = line.search(/\b(\d{4}-\d{2}-\d{2}|\d{1,2}:\d{2}:\d{2})\b/);
           const name = cleanNameText(line.slice(0, firstIdx));
-          if (!isUiNoise(name)) entries.push({ name, seconds: hmsToSeconds(last[1]) });
+          const startTime = hmsMatches.length >= 3 ? hmsMatches[0][1] : '';
+          const endTime = hmsMatches.length >= 3 ? hmsMatches[1][1] : '';
+          if (!isUiNoise(name)) {
+            entries.push({ name, seconds: hmsToSeconds(last[1]), startTime, endTime });
+          }
           continue;
         }
         const decMatch = line.match(/^(.+?)[\t,\s]+(\d+(?:\.\d+)?)h?$/i);
         if (decMatch) {
           const name = cleanNameText(decMatch[1]);
           const hrs = parseFloat(decMatch[2]);
-          if (!isUiNoise(name) && !Number.isNaN(hrs)) entries.push({ name, seconds: Math.round(hrs * 3600) });
+          if (!isUiNoise(name) && !Number.isNaN(hrs)) {
+            entries.push({ name, seconds: Math.round(hrs * 3600), startTime: '', endTime: '' });
+          }
         }
       }
       return entries;
@@ -3617,6 +3800,7 @@
       const source = customSource || (rawTime ? 'spoken' : 'live');
 
       let shiftSec = null;
+      let startDisplay = null;
       if (action === 'OUT') {
         const key = normalizeKey(name);
         const matchIn = state.punches.find(p => p.action === 'IN' && normalizeKey(p.name) === key);
@@ -3624,10 +3808,11 @@
           let diff = Math.round((effectiveTs - matchIn.ts) / 1000);
           if (diff < 0) diff += 86400;
           shiftSec = diff;
+          startDisplay = matchIn.timeDisplay;
         }
       }
 
-      state.punches.unshift({ id: uid(), action, name, timeDisplay, source, rawTime, ts: effectiveTs, shiftSec });
+      state.punches.unshift({ id: uid(), action, name, timeDisplay, source, rawTime, ts: effectiveTs, shiftSec, startDisplay });
       saveState();
       renderPunches();
       updateShiftBanner();
@@ -3684,9 +3869,21 @@
           activeProf && normalizeKey(activeProf.name) === k && state.roles.some(r => r.id === activeProf.defaultRoleId)
             ? activeProf.defaultRoleId
             : defaultRoleId;
-        if (existing) existing.seconds = p.shiftSec;
-        else {
-          state.staff.push({ id: uid(), name: p.name, roleId, seconds: p.shiftSec, startTime: null, endTime: null, mathOk: null });
+        if (existing) {
+          existing.startTime = p.startDisplay || existing.startTime;
+          existing.endTime = p.timeDisplay;
+          existing.seconds = p.shiftSec;
+          existing.mathOk = true;
+        } else {
+          state.staff.push({
+            id: uid(),
+            name: p.name,
+            roleId,
+            seconds: p.shiftSec,
+            startTime: p.startDisplay || '',
+            endTime: p.timeDisplay,
+            mathOk: true
+          });
           added++;
         }
       }
@@ -3696,10 +3893,10 @@
     });
 
     // =========================================================================
-    // SUMMARY COPY & CSV EXPORT (SEPARATED CASH, CREDIT, & TOTAL)
+    // SUMMARY COPY & CSV EXPORT (SEPARATED CASH, WAREHOUSE REMAINDER, CREDIT, TOTAL)
     // =========================================================================
     function buildSummaryText() {
-      const { cashPayouts, creditPayouts, totalPayouts, shares } = computeSplitDetails();
+      const { cashPayouts, creditPayouts, totalPayouts, shares, warehouseCashCents } = computeSplitDetails();
       const { cashCents, cardCents, totalCents } = getPoolCents();
       const totalSec = state.staff.reduce((a, s) => a + (s.seconds || 0), 0);
       const roleMap = new Map(state.roles.map(r => [r.id, r.name]));
@@ -3712,8 +3909,8 @@
         lines.push([state.event.date, state.event.location].filter(Boolean).join(' • '));
       }
 
-      const roundTag = state.wholeDollars ? ' • $1 Cash Rounding' : '';
-      lines.push(`CASH (Field Split): ${formatMoney(cashCents, state.wholeDollars)} | Credit/Grat (Paycheck): ${formatMoney(cardCents)} | Total: ${formatMoney(totalCents)}`);
+      const roundTag = state.wholeDollars ? ' • $1 Cash Floor (Remainder → The Warehouse)' : '';
+      lines.push(`CASH Pool: ${formatMoney(cashCents)} | Credit/Grat (Paycheck): ${formatMoney(cardCents)} | Total: ${formatMoney(totalCents)}`);
       lines.push(`Mode: ${styleLabel}${roundTag} | Staff: ${state.staff.length} | Time: ${secondsToHms(totalSec)} (${(totalSec / 3600).toFixed(2)}h)`);
       lines.push('------------------------------');
 
@@ -3723,8 +3920,13 @@
         const totC = totalPayouts.get(emp.id) || 0;
         const pct = ((shares.get(emp.id) || 0) * 100).toFixed(1);
         const roleTag = state.tipStyle === 'hours' ? '' : ` [${roleMap.get(emp.roleId) || 'Staff'}]`;
-        lines.push(`${emp.name || 'Unnamed'}${roleTag} (${secondsToHms(emp.seconds)}, ${pct}%) — CASH: ${formatMoney(cashC, state.wholeDollars)} | Credit: ${formatMoney(creditC)} | Total: ${formatMoney(totC)}`);
+        const rangeTag = (emp.startTime && emp.endTime) ? `, ${emp.startTime}-${emp.endTime}` : '';
+        lines.push(`${emp.name || 'Unnamed'}${roleTag} (${secondsToHms(emp.seconds)}${rangeTag}, ${pct}%) — CASH: ${formatMoney(cashC, state.wholeDollars)} | Credit: ${formatMoney(creditC)} | Total: ${formatMoney(totC)}`);
       });
+
+      if (warehouseCashCents > 0) {
+        lines.push(`The Warehouse (Cash Remainder) — CASH: ${formatMoney(warehouseCashCents, false)} | Credit: $0.00 | Total: ${formatMoney(warehouseCashCents, false)}`);
+      }
 
       return lines.join('\n');
     }
@@ -3748,9 +3950,9 @@
 
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
       if (!state.staff.length) { showToast('Nothing to export.'); return; }
-      const { cashPayouts, creditPayouts, totalPayouts, shares } = computeSplitDetails();
+      const { cashPayouts, creditPayouts, totalPayouts, shares, warehouseCashCents } = computeSplitDetails();
       const roleMap = new Map(state.roles.map(r => [r.id, r.name]));
-      const rows = [['Name', 'Role', 'HH:MM:SS', 'Decimal Hours', 'Share %', 'Cash Tips', 'Credit / Gratuity', 'Total Payout']];
+      const rows = [['Name', 'Role', 'Start Time', 'End Time', 'Time Worked', 'Decimal Hours', 'Share %', 'Cash Tips', 'Credit / Gratuity', 'Total Payout']];
 
       state.staff.forEach(emp => {
         const cashC = cashPayouts.get(emp.id) || 0;
@@ -3760,6 +3962,8 @@
         rows.push([
           `"${String(emp.name || '').replace(/"/g, '""')}"`,
           `"${String(roleMap.get(emp.roleId) || '').replace(/"/g, '""')}"`,
+          `"${String(emp.startTime || '').replace(/"/g, '""')}"`,
+          `"${String(emp.endTime || '').replace(/"/g, '""')}"`,
           secondsToHms(emp.seconds),
           (emp.seconds / 3600).toFixed(4),
           `${pct}%`,
@@ -3768,6 +3972,21 @@
           (totC / 100).toFixed(2)
         ]);
       });
+
+      if (warehouseCashCents > 0) {
+        rows.push([
+          '"The Warehouse"',
+          '"Cash Remainder"',
+          '""',
+          '""',
+          '00:00:00',
+          '0.0000',
+          '0.00%',
+          (warehouseCashCents / 100).toFixed(2),
+          '0.00',
+          (warehouseCashCents / 100).toFixed(2)
+        ]);
+      }
 
       const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
