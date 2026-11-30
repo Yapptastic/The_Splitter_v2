@@ -3,229 +3,775 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Splitter — Input Test Lab</title>
+  <title>The Splitter — Input Test Lab (Tesseract v7)</title>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@7/dist/tesseract.min.js"></script>
   <style>
-    :root { --bg: #111318; --card: #1b1f27; --accent: #f59e0b; --text: #f3f4f6; --muted: #9ca3af; --ok: #22c55e; --err: #ef4444; }
+    :root {
+      --bg: #111318;
+      --card: #1b1f27;
+      --panel: #0b0d11;
+      --accent: #f59e0b;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --ok: #22c55e;
+      --warn: #facc15;
+      --err: #ef4444;
+      --border: #2b313d;
+    }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); }
-    h2 { margin: 0 0 10px; font-size: 1.1rem; color: var(--accent); }
-    .card { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 16px; }
-    .badge { display: inline-block; font-size: 0.78rem; padding: 3px 8px; border-radius: 99px; margin-bottom: 10px; font-weight: 600; }
-    .ok { background: rgba(34,197,94,.2); color: var(--ok); }
-    .err { background: rgba(239,68,68,.2); color: var(--err); }
+    body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); }
+    h2 { margin: 0 0 8px; font-size: 1.08rem; color: var(--accent); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      padding: 3px 9px;
+      border-radius: 99px;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .ok { background: rgba(34,197,94,.18); color: var(--ok); }
+    .warn { background: rgba(250,204,21,.18); color: var(--warn); }
+    .err { background: rgba(239,68,68,.18); color: var(--err); }
+    .info { background: rgba(245,158,11,.18); color: var(--accent); }
+
     button, label.btn {
-      display: inline-block; background: var(--accent); color: #111; font-weight: 700;
-      border: none; border-radius: 8px; padding: 10px 14px; font-size: 0.95rem; cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--accent);
+      color: #111;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 13px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      user-select: none;
     }
-    button.secondary { background: #374151; color: var(--text); font-weight: 600; }
-    button.listening { background: var(--err); color: #fff; }
+    button.secondary, label.btn.secondary {
+      background: #374151;
+      color: var(--text);
+      font-weight: 600;
+    }
+    button.btn-in { background: rgba(34,197,94,.22); color: var(--ok); border: 1px solid rgba(34,197,94,.45); }
+    button.btn-out { background: rgba(239,68,68,.22); color: var(--err); border: 1px solid rgba(239,68,68,.45); }
+    button.listening { background: var(--err) !important; color: #fff !important; border-color: var(--err) !important; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
     input[type="file"] { display: none; }
-    pre {
-      background: #0b0d11; padding: 10px; border-radius: 8px; overflow-x: auto;
-      font-size: 0.8rem; line-height: 1.4; white-space: pre-wrap; color: #d1d5db; max-height: 260px;
-    }
+
     .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+
+    .progress-wrap {
+      width: 100%;
+      height: 6px;
+      background: var(--panel);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 8px 0;
+      display: none;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.15s ease;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      background: var(--panel);
+      padding: 10px;
+      border-radius: 8px;
+      margin: 8px 0;
+      font-size: 0.82rem;
+    }
+    .meta-grid div span { color: var(--muted); display: block; font-size: 0.72rem; }
+    .meta-grid div strong { color: var(--text); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 0.86rem;
+      background: var(--panel);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid #1f2430;
+    }
+    th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: none; }
+    tfoot td { font-weight: 700; color: var(--accent); border-top: 1px solid #374151; }
+
+    pre {
+      background: var(--panel);
+      padding: 10px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.76rem;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      color: #d1d5db;
+      max-height: 240px;
+      margin: 6px 0 0;
+    }
+    details { margin-top: 10px; }
+    summary { cursor: pointer; }
+
+    .live-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+      min-height: 42px;
+    }
+    .live-box.awaiting {
+      border-color: var(--accent);
+      background: rgba(245,158,11,.1);
+    }
     .log-item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 10px; background: #0b0d11; border-radius: 8px; margin-top: 6px; font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--panel);
+      border-radius: 8px;
+      margin-top: 6px;
+      font-size: 0.88rem;
     }
     .tag-in { color: var(--ok); font-weight: 700; }
     .tag-out { color: var(--err); font-weight: 700; }
-    .muted { color: var(--muted); font-size: 0.82rem; }
+    .del-btn {
+      background: transparent;
+      color: var(--muted);
+      padding: 2px 6px;
+      font-size: 0.85rem;
+      border-radius: 4px;
+    }
   </style>
 </head>
 <body>
 
-  <!-- 1. SCREENSHOT TO OCR TEST -->
+  <!-- 1. TESSERACT.JS v7 SCREENSHOT TO ROSTER -->
   <div class="card">
-    <h2>1. Screenshot → TextDetector OCR</h2>
-    <div id="ocrStatus" class="badge">Checking API...</div>
+    <h2>1. Screenshot → Tesseract.js v7 (Y-Band Row Lock)</h2>
+    <div id="ocrStatus" class="badge info">Engine Idle (Loads on First Scan)</div>
 
     <div class="row-actions">
-      <label class="btn" for="filePicker">Pick Screenshot</label>
-      <input id="filePicker" type="file" accept="image/*" />
-      <button class="secondary" id="copyOcrBtn">Copy Rows</button>
+      <label class="btn" for="fileReplace">Scan Screenshot</label>
+      <input id="fileReplace" type="file" accept="image/*" />
+
+      <label class="btn secondary" for="fileAppend">+ Append Shot</label>
+      <input id="fileAppend" type="file" accept="image/*" />
+
+      <button class="secondary" id="copyRosterBtn">Copy Roster</button>
+      <button class="secondary" id="clearRosterBtn">Clear</button>
     </div>
 
-    <div class="muted" id="ocrMeta">No image loaded yet.</div>
-    <pre id="ocrOutput">Reconstructed table rows will appear here...</pre>
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="muted" id="ocrMeta">Pick a Peak Beverage Hours screenshot (portrait works best).</div>
+
+    <div id="eventMetaBox" class="meta-grid" style="display:none;">
+      <div><span>Event #</span><strong id="metaNum">—</strong></div>
+      <div><span>Event Name</span><strong id="metaName">—</strong></div>
+      <div><span>Date</span><strong id="metaDate">—</strong></div>
+      <div><span>Integrity Check</span><strong id="metaCheck">—</strong></div>
+    </div>
+
+    <div id="rosterWrap" style="display:none;">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Employee</th>
+            <th class="num">Time</th>
+            <th class="num">Dec Hrs</th>
+          </tr>
+        </thead>
+        <tbody id="rosterBody"></tbody>
+        <tfoot>
+          <tr>
+            <td colspan="2" id="totalCountCell">Total (0)</td>
+            <td class="num" id="totalHmsCell">00:00:00</td>
+            <td class="num" id="totalDecCell">0.00h</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
 
     <details>
-      <summary class="muted" style="cursor:pointer;">Raw TextDetector Blocks (JSON)</summary>
-      <pre id="ocrRaw">[]</pre>
+      <summary class="muted">Debug: Y-Grouped OCR Rows</summary>
+      <pre id="debugRows">No scan yet.</pre>
     </details>
   </div>
 
-  <!-- 2. VERBAL CLOCK IN / CLOCK OUT -->
+  <!-- 2. TWO-STEP VERBAL CLOCK IN / CLOCK OUT -->
   <div class="card">
     <h2>2. Verbal Clock-In / Clock-Out</h2>
     <div id="speechStatus" class="badge">Checking API...</div>
 
     <div class="row-actions">
-      <button id="micBtn">🎤 Tap &amp; Speak</button>
-      <button class="secondary" id="clearLogBtn">Clear Log</button>
+      <button id="micAutoBtn">🎤 Speak Command</button>
+      <button class="btn-in" id="micInBtn">🟢 Voice IN</button>
+      <button class="btn-out" id="micOutBtn">🔴 Voice OUT</button>
+      <button class="secondary" id="clearLogBtn">Clear</button>
     </div>
 
-    <div class="muted" id="heardText">Try: "Clock in Marcus", "Sarah out", or "Clock in Dave at 4:15 PM"</div>
+    <div class="live-box" id="heardBox">
+      <span class="muted">Say "Clock in Marcus", "Sarah out at 10:30 PM", or tap 🟢/🔴 and just say the name.</span>
+    </div>
     <div id="punchLog"></div>
   </div>
 
   <script>
-    // --- OCR MODULE ---
+    // =========================================================================
+    // 1. TESSERACT.JS v7 ENGINE + Y-BAND ROW-LOCKED PEAK BEVERAGE PARSER
+    // =========================================================================
     const ocrStatus = document.getElementById('ocrStatus');
-    const ocrOutput = document.getElementById('ocrOutput');
-    const ocrRaw = document.getElementById('ocrRaw');
     const ocrMeta = document.getElementById('ocrMeta');
-    const hasOCR = 'TextDetector' in window;
+    const progressWrap = document.getElementById('progressWrap');
+    const progressBar = document.getElementById('progressBar');
+    const eventMetaBox = document.getElementById('eventMetaBox');
+    const rosterWrap = document.getElementById('rosterWrap');
+    const rosterBody = document.getElementById('rosterBody');
+    const debugRows = document.getElementById('debugRows');
 
-    ocrStatus.textContent = hasOCR
-      ? 'TextDetector Active'
-      : 'Missing — Enable Experimental Web Platform features in chrome://flags';
-    ocrStatus.classList.add(hasOCR ? 'ok' : 'err');
+    let workerPromise = null;
+    let roster = []; // [{ name, seconds, hms, raw }]
+    let eventMeta = { number: '', name: '', date: '', expectedTotal: null };
 
-    async function runOCR(blob, sourceLabel) {
-      if (!hasOCR) {
-        ocrOutput.textContent = 'TextDetector is not enabled in this browser.';
-        return;
-      }
-      const t0 = performance.now();
-      ocrMeta.textContent = `Scanning (${sourceLabel})...`;
-      try {
-        const bitmap = await createImageBitmap(blob);
-        const detector = new TextDetector();
-        const blocks = await detector.detect(bitmap);
-        bitmap.close();
-
-        const rows = reconstructRows(blocks);
-        const ms = Math.round(performance.now() - t0);
-        ocrMeta.textContent = `${blocks.length} blocks → ${rows.length} rows in ${ms}ms (${sourceLabel})`;
-        ocrOutput.textContent = rows.length ? rows.join('\n') : '(No text detected)';
-        ocrRaw.textContent = JSON.stringify(
-          blocks.map(b => ({
-            text: b.rawValue,
-            x: Math.round(b.boundingBox.x),
-            y: Math.round(b.boundingBox.y),
-            h: Math.round(b.boundingBox.height)
-          })),
-          null, 2
-        );
-      } catch (err) {
-        ocrMeta.textContent = 'OCR failed';
-        ocrOutput.textContent = err.message;
-      }
+    function setOcrBadge(text, cls) {
+      ocrStatus.textContent = text;
+      ocrStatus.className = `badge ${cls}`;
     }
 
-    // Group OCR blocks into visual rows using adaptive Y-center tolerance
-    function reconstructRows(blocks) {
-      if (!blocks.length) return [];
-      const items = blocks.map(b => ({
-        text: b.rawValue.trim(),
-        x: b.boundingBox.x,
-        cy: b.boundingBox.y + b.boundingBox.height / 2,
-        h: b.boundingBox.height
-      })).filter(i => i.text);
+    function getWorker() {
+      if (workerPromise) return workerPromise;
+      setOcrBadge('Downloading Tesseract Core & English Model...', 'info');
+      progressWrap.style.display = 'block';
+      progressBar.style.width = '10%';
 
-      const heights = items.map(i => i.h).sort((a, b) => a - b);
-      const medianH = heights[Math.floor(heights.length / 2)] || 20;
-      const yTolerance = Math.max(10, medianH * 0.6);
+      workerPromise = Tesseract.createWorker('eng', 1, {
+        logger: (m) => {
+          if (m.status) {
+            const pct = typeof m.progress === 'number' ? Math.round(m.progress * 100) : null;
+            ocrMeta.textContent = pct !== null ? `${m.status} (${pct}%)` : m.status;
+            if (pct !== null) progressBar.style.width = `${Math.max(8, pct)}%`;
+          }
+        }
+      }).then((w) => {
+        setOcrBadge('Tesseract v7 Ready (Cached in Memory)', 'ok');
+        return w;
+      }).catch((err) => {
+        workerPromise = null;
+        setOcrBadge('Failed to Load Tesseract.js', 'err');
+        throw err;
+      });
 
-      items.sort((a, b) => a.cy - b.cy);
+      return workerPromise;
+    }
+
+    // Light grayscale + contrast boost on offscreen canvas for crisp UI text & digits
+    async function preprocessImage(blob) {
+      const bitmap = await createImageBitmap(blob);
+      const maxWidth = 1800;
+      const scale = bitmap.width > maxWidth ? maxWidth / bitmap.width : 1;
+      const w = Math.round(bitmap.width * scale);
+      const h = Math.round(bitmap.height * scale);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(bitmap, 0, 0, w, h);
+      bitmap.close();
+
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const d = imgData.data;
+      const contrast = 1.25;
+      for (let i = 0; i < d.length; i += 4) {
+        let gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        gray = (gray - 128) * contrast + 128;
+        gray = gray < 0 ? 0 : gray > 255 ? 255 : gray;
+        d[i] = d[i + 1] = d[i + 2] = gray;
+      }
+      ctx.putImageData(imgData, 0, 0);
+      return { canvas, width: w, height: h };
+    }
+
+    // Flatten v7 blocks -> paragraphs -> lines -> words with exact bbox
+    function extractWords(blocks) {
+      const words = [];
+      if (!Array.isArray(blocks)) return words;
+      for (const block of blocks) {
+        for (const para of (block.paragraphs || [])) {
+          for (const line of (para.lines || [])) {
+            for (const word of (line.words || [])) {
+              const text = (word.text || '').trim();
+              if (!text || !word.bbox) continue;
+              const { x0, y0, x1, y1 } = word.bbox;
+              words.push({
+                text,
+                x0, y0, x1, y1,
+                cy: (y0 + y1) / 2,
+                h: Math.max(1, y1 - y0),
+                conf: word.confidence || 0
+              });
+            }
+          }
+        }
+      }
+      return words;
+    }
+
+    // Group individual words into strict horizontal rows using median word height
+    function groupWordsIntoRows(words, imgHeight) {
+      // Drop top ~4% phone status bar (clock, 5G, battery)
+      const topCut = imgHeight * 0.04;
+      const filtered = words.filter(w => w.y0 > topCut);
+      if (!filtered.length) return [];
+
+      const heights = filtered.map(w => w.h).sort((a, b) => a - b);
+      const medianH = heights[Math.floor(heights.length / 2)] || 22;
+      const yTol = Math.max(8, medianH * 0.65);
+
+      filtered.sort((a, b) => a.cy - b.cy);
 
       const rows = [];
-      for (const item of items) {
-        const lastRow = rows[rows.length - 1];
-        if (lastRow && Math.abs(item.cy - lastRow.avgY) <= yTolerance) {
-          lastRow.cells.push(item);
-          lastRow.avgY = lastRow.cells.reduce((s, c) => s + c.cy, 0) / lastRow.cells.length;
+      for (const word of filtered) {
+        let target = null;
+        let bestDiff = Infinity;
+        for (let i = rows.length - 1; i >= Math.max(0, rows.length - 5); i--) {
+          const diff = Math.abs(word.cy - rows[i].avgY);
+          if (diff <= yTol && diff < bestDiff) {
+            bestDiff = diff;
+            target = rows[i];
+          }
+        }
+        if (target) {
+          target.words.push(word);
+          target.avgY = target.words.reduce((s, x) => s + x.cy, 0) / target.words.length;
         } else {
-          rows.push({ avgY: item.cy, cells: [item] });
+          rows.push({ avgY: word.cy, words: [word] });
         }
       }
 
-      return rows.map(r =>
-        r.cells.sort((a, b) => a.x - b.x).map(c => c.text).join('  |  ')
-      );
+      rows.sort((a, b) => a.avgY - b.avgY);
+      return rows.map(r => {
+        r.words.sort((a, b) => a.x0 - b.x0);
+        return {
+          y: Math.round(r.avgY),
+          words: r.words,
+          text: r.words.map(w => w.text).join(' ')
+        };
+      });
     }
 
-    document.getElementById('filePicker').addEventListener('change', (e) => {
+    function hmsToSeconds(hms) {
+      const [h, m, s] = hms.split(':').map(Number);
+      return h * 3600 + m * 60 + s;
+    }
+
+    function secondsToHms(totalSec) {
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function cleanNameText(raw) {
+      return raw
+        .replace(/[|•·_=~`]/g, ' ')
+        .replace(/[“”]/g, '"')
+        .replace(/[‘’]/g, "'")
+        .replace(/\b\d{4}-\d{2}-\d{2}\b/g, '')
+        .replace(/\b\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm)?\b/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function isUiNoise(name) {
+      if (!name || name.length < 3) return true;
+      if (!/[a-zA-Z]{2,}/.test(name)) return true;
+      return /^(name|time|start time|end time|add hours|save|cancel|results|details|venue|menu|setup|hours|staff|notes|event details)$/i.test(name);
+    }
+
+    function parsePeakBeverageRows(rows) {
+      const parsedMeta = { number: '', name: '', date: '', expectedTotal: null };
+      const entries = [];
+
+      const hmsRegex = /^\d{1,2}:\d{2}:\d{2}$/;
+      const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+
+      // 1. Scan for event header & footer metadata
+      for (const row of rows) {
+        const t = row.text;
+        const evMatch = t.match(/#(\d{3,7})\s*[-–—]\s*(.+)/);
+        if (evMatch && !parsedMeta.number) {
+          parsedMeta.number = `#${evMatch[1]}`;
+          parsedMeta.name = evMatch[2].trim();
+        }
+        const longDate = t.match(/\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4}\b/i);
+        if (longDate && !parsedMeta.date) {
+          parsedMeta.date = longDate[0];
+        }
+        const resMatch = t.match(/(\d+)\s*[-–]\s*(\d+)\s+of\s+(\d+)\s+results/i);
+        if (resMatch) {
+          parsedMeta.expectedTotal = Number(resMatch[3]);
+        }
+      }
+
+      // 2. Primary pass: Peak Beverage Hours tab (rows containing HH:MM:SS)
+      for (const row of rows) {
+        const timeWords = row.words.filter(w => hmsRegex.test(w.text));
+        if (!timeWords.length) continue;
+
+        // Rightmost HH:MM:SS on the same horizontal band is always the duration ("Time")
+        const durationWord = timeWords[timeWords.length - 1];
+
+        // Find x-cutoff where timestamps/dates start so only the Name column remains
+        const firstTemporalWord = row.words.find(w => hmsRegex.test(w.text) || dateRegex.test(w.text));
+        const nameCutoffX = firstTemporalWord ? firstTemporalWord.x0 : durationWord.x0;
+
+        const nameWords = row.words.filter(w => w.x1 <= nameCutoffX + 4);
+        const name = cleanNameText(nameWords.map(w => w.text).join(' '));
+        if (isUiNoise(name)) continue;
+
+        const seconds = hmsToSeconds(durationWord.text);
+        entries.push({
+          name,
+          seconds,
+          hms: secondsToHms(seconds),
+          y: row.y
+        });
+      }
+
+      // 3. Fallback pass: Staff tab Pending Hours (e.g. "7h" or "5.25h") if no HH:MM:SS rows found
+      if (!entries.length) {
+        const decHrRegex = /^(\d+(?:\.\d+)?)h$/i;
+        for (const row of rows) {
+          const hrWords = row.words.filter(w => decHrRegex.test(w.text));
+          if (!hrWords.length) continue;
+          const hrWord = hrWords[hrWords.length - 1];
+          const hrs = parseFloat(hrWord.text);
+          const nameWords = row.words.filter(w => w.x1 < hrWord.x0 && !/^(bar|captain|tender|back|\d{1,2}:\d{2}[ap]m)$/i.test(w.text));
+          const name = cleanNameText(nameWords.map(w => w.text).join(' '));
+          if (isUiNoise(name)) continue;
+          const seconds = Math.round(hrs * 3600);
+          entries.push({ name, seconds, hms: secondsToHms(seconds), y: row.y });
+        }
+      }
+
+      return { parsedMeta, entries };
+    }
+
+    function normalizeKey(name) {
+      return name.toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
+    function renderRoster() {
+      const hasMeta = eventMeta.number || eventMeta.name || eventMeta.date || eventMeta.expectedTotal !== null;
+      eventMetaBox.style.display = hasMeta ? 'grid' : 'none';
+      document.getElementById('metaNum').textContent = eventMeta.number || '—';
+      document.getElementById('metaName').textContent = eventMeta.name || '—';
+      document.getElementById('metaDate').textContent = eventMeta.date || '—';
+
+      const checkEl = document.getElementById('metaCheck');
+      if (eventMeta.expectedTotal !== null) {
+        if (roster.length === eventMeta.expectedTotal) {
+          checkEl.textContent = `✓ ${roster.length} / ${eventMeta.expectedTotal} matched`;
+          checkEl.style.color = 'var(--ok)';
+        } else {
+          checkEl.textContent = `⚠ ${roster.length} / ${eventMeta.expectedTotal} (append or verify)`;
+          checkEl.style.color = 'var(--warn)';
+        }
+      } else {
+        checkEl.textContent = `${roster.length} rows parsed`;
+        checkEl.style.color = 'var(--text)';
+      }
+
+      rosterWrap.style.display = roster.length ? 'block' : 'none';
+      rosterBody.innerHTML = '';
+
+      let totalSec = 0;
+      roster.forEach((emp, idx) => {
+        totalSec += emp.seconds;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="muted">${idx + 1}</td>
+          <td>${escapeHtml(emp.name)}</td>
+          <td class="num">${emp.hms}</td>
+          <td class="num">${(emp.seconds / 3600).toFixed(2)}h</td>
+        `;
+        rosterBody.appendChild(tr);
+      });
+
+      document.getElementById('totalCountCell').textContent = `Total (${roster.length})`;
+      document.getElementById('totalHmsCell').textContent = secondsToHms(totalSec);
+      document.getElementById('totalDecCell').textContent = `${(totalSec / 3600).toFixed(2)}h`;
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    async function runTesseractOCR(blob, sourceLabel, appendMode = false) {
+      const t0 = performance.now();
+      progressWrap.style.display = 'block';
+      progressBar.style.width = '5%';
+      ocrMeta.textContent = `Preparing image (${sourceLabel})...`;
+
+      try {
+        const worker = await getWorker();
+        const { canvas, height } = await preprocessImage(blob);
+
+        setOcrBadge('Scanning Screenshot...', 'info');
+        // v6/v7 requires explicit { blocks: true } to populate word bounding boxes
+        const ret = await worker.recognize(canvas, {}, { blocks: true });
+
+        const words = extractWords(ret.data.blocks);
+        const rows = groupWordsIntoRows(words, height);
+        const { parsedMeta, entries } = parsePeakBeverageRows(rows);
+
+        if (!appendMode) {
+          roster = entries;
+          eventMeta = parsedMeta;
+        } else {
+          // Merge metadata if missing and deduplicate overlapping employees
+          if (!eventMeta.number && parsedMeta.number) eventMeta.number = parsedMeta.number;
+          if (!eventMeta.name && parsedMeta.name) eventMeta.name = parsedMeta.name;
+          if (!eventMeta.date && parsedMeta.date) eventMeta.date = parsedMeta.date;
+          if (parsedMeta.expectedTotal !== null) eventMeta.expectedTotal = parsedMeta.expectedTotal;
+
+          const existingKeys = new Set(roster.map(r => normalizeKey(r.name)));
+          for (const e of entries) {
+            const k = normalizeKey(e.name);
+            if (!existingKeys.has(k)) {
+              roster.push(e);
+              existingKeys.add(k);
+            }
+          }
+        }
+
+        const secs = ((performance.now() - t0) / 1000).toFixed(2);
+        progressBar.style.width = '100%';
+        setTimeout(() => { progressWrap.style.display = 'none'; }, 600);
+
+        setOcrBadge(`Tesseract v7 Ready (${secs}s)`, 'ok');
+        ocrMeta.textContent = `${words.length} words → ${rows.length} visual rows → ${entries.length} staff found in ${secs}s (${sourceLabel})`;
+        debugRows.textContent = rows.map(r => `[y:${String(r.y).padStart(4, ' ')}] ${r.text}`).join('\n') || '(No text found)';
+        renderRoster();
+      } catch (err) {
+        progressWrap.style.display = 'none';
+        setOcrBadge('OCR Error', 'err');
+        ocrMeta.textContent = err.message || String(err);
+      }
+    }
+
+    document.getElementById('fileReplace').addEventListener('change', (e) => {
       const file = e.target.files?.[0];
-      if (file) runOCR(file, file.name);
+      if (file) runTesseractOCR(file, file.name, false);
+      e.target.value = '';
     });
 
-    document.getElementById('copyOcrBtn').addEventListener('click', async () => {
-      await navigator.clipboard.writeText(ocrOutput.textContent);
-      ocrMeta.textContent = 'Copied reconstructed rows to clipboard.';
+    document.getElementById('fileAppend').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (file) runTesseractOCR(file, file.name, true);
+      e.target.value = '';
     });
 
-    // Auto-check Share Target cache if opened via ?shared=1
+    document.getElementById('clearRosterBtn').addEventListener('click', () => {
+      roster = [];
+      eventMeta = { number: '', name: '', date: '', expectedTotal: null };
+      debugRows.textContent = 'No scan yet.';
+      ocrMeta.textContent = 'Roster cleared.';
+      renderRoster();
+    });
+
+    document.getElementById('copyRosterBtn').addEventListener('click', async () => {
+      if (!roster.length) {
+        ocrMeta.textContent = 'Nothing to copy yet.';
+        return;
+      }
+      const lines = roster.map(r => `${r.name}\t${r.hms}`);
+      await navigator.clipboard.writeText(lines.join('\n'));
+      ocrMeta.textContent = `Copied ${roster.length} rows (Name + HH:MM:SS) to clipboard.`;
+    });
+
+    // Auto-check Web Share Target cache if opened via ?shared=1
     (async () => {
       if (new URLSearchParams(location.search).get('shared') === '1' && 'caches' in window) {
         const cache = await caches.open('shared-media');
         const res = await cache.match('/latest-timecard');
         if (res) {
           const blob = await res.blob();
-          runOCR(blob, 'Web Share Target');
+          runTesseractOCR(blob, 'Web Share Target', false);
         }
       }
     })();
 
-    // --- WEB SPEECH API MODULE ---
+    // =========================================================================
+    // 2. WEB SPEECH API — LIVE INTERIM + TWO-STEP CLOCK IN / CLOCK OUT
+    // =========================================================================
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     const speechStatus = document.getElementById('speechStatus');
-    const micBtn = document.getElementById('micBtn');
-    const heardText = document.getElementById('heardText');
+    const micAutoBtn = document.getElementById('micAutoBtn');
+    const micInBtn = document.getElementById('micInBtn');
+    const micOutBtn = document.getElementById('micOutBtn');
+    const heardBox = document.getElementById('heardBox');
     const punchLog = document.getElementById('punchLog');
 
     speechStatus.textContent = SpeechRec ? 'Web Speech API Active' : 'Not Supported';
     speechStatus.classList.add(SpeechRec ? 'ok' : 'err');
 
     let recognition = null;
+    let lockedAction = null;   // 'IN' | 'OUT' | null
+    let activeBtn = null;
+    let autoRelisten = false;
+    const punches = [];
+
+    function resetMicUi() {
+      micAutoBtn.textContent = '🎤 Speak Command';
+      micInBtn.textContent = '🟢 Voice IN';
+      micOutBtn.textContent = '🔴 Voice OUT';
+      [micAutoBtn, micInBtn, micOutBtn].forEach(b => b.classList.remove('listening'));
+      activeBtn = null;
+    }
+
+    function startListening(presetAction = null, triggerBtn = micAutoBtn) {
+      if (!recognition) return;
+      lockedAction = presetAction;
+      activeBtn = triggerBtn;
+      autoRelisten = false;
+      try { recognition.abort(); } catch {}
+      setTimeout(() => {
+        try {
+          recognition.start();
+        } catch (err) {
+          heardBox.innerHTML = `<span class="muted">Mic busy — tap again (${err.message}).</span>`;
+        }
+      }, 120);
+    }
+
     if (SpeechRec) {
       recognition = new SpeechRec();
       recognition.lang = 'en-US';
-      recognition.continuous = false;     // Most reliable setting on Android Chrome
-      recognition.interimResults = false;
+      recognition.continuous = false;
+      recognition.interimResults = true; // Live feedback prevents premature cutoffs
 
       recognition.onstart = () => {
-        micBtn.textContent = 'Listening...';
-        micBtn.classList.add('listening');
-      };
-
-      recognition.onend = () => {
-        micBtn.textContent = '🎤 Tap & Speak';
-        micBtn.classList.remove('listening');
-      };
-
-      recognition.onerror = (e) => {
-        heardText.textContent = `Speech error: ${e.error}`;
+        if (activeBtn) activeBtn.classList.add('listening');
+        if (lockedAction) {
+          heardBox.classList.add('awaiting');
+          heardBox.innerHTML = `<strong>Clocking ${lockedAction}</strong> — say employee name (optional: "at 10:30 PM")...`;
+        } else {
+          heardBox.classList.remove('awaiting');
+          heardBox.innerHTML = `<span class="muted">Listening...</span>`;
+        }
       };
 
       recognition.onresult = (e) => {
-        const transcript = e.results[0][0].transcript.trim();
-        heardText.textContent = `Heard: "${transcript}"`;
-        const parsed = parseVoicePunch(transcript);
-        if (parsed) {
-          addPunchRow(parsed);
-        } else {
-          heardText.textContent += ' — Could not parse. Say "Clock in [Name]" or "[Name] out at [Time]".';
+        let interim = '';
+        let finalTranscript = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const piece = e.results[i][0].transcript;
+          if (e.results[i].isFinal) finalTranscript += piece;
+          else interim += piece;
         }
+
+        if (interim && !finalTranscript) {
+          const prefix = lockedAction ? `<strong>[${lockedAction}]</strong> ` : '';
+          heardBox.innerHTML = `${prefix}<span class="muted">${escapeHtml(interim)}...</span>`;
+        }
+
+        if (finalTranscript) {
+          handleSpokenCommand(finalTranscript.trim());
+        }
+      };
+
+      recognition.onerror = (e) => {
+        if (e.error === 'aborted') return;
+        heardBox.classList.remove('awaiting');
+        heardBox.innerHTML = `<span class="muted">Speech error: ${escapeHtml(e.error)}</span>`;
+        lockedAction = null;
+        resetMicUi();
+      };
+
+      recognition.onend = () => {
+        if (autoRelisten && lockedAction) {
+          autoRelisten = false;
+          setTimeout(() => {
+            try { recognition.start(); } catch {}
+          }, 260);
+          return;
+        }
+        heardBox.classList.remove('awaiting');
+        resetMicUi();
       };
     }
 
-    micBtn.addEventListener('click', () => {
-      if (!recognition) return;
-      try { recognition.start(); } catch {}
-    });
+    function handleSpokenCommand(transcript) {
+      const clean = transcript.replace(/[.,!?]+$/g, '').trim();
 
-    document.getElementById('clearLogBtn').addEventListener('click', () => {
-      punchLog.innerHTML = '';
-    });
+      // Step 2: Action was already locked via button or previous utterance
+      if (lockedAction) {
+        const stripped = clean.replace(/^(?:clock(?:ed)?\s+)?(?:in|out)\s+/i, '').trim();
+        if (!stripped || /^(?:clock(?:ed)?\s+)?(?:in|out)$/i.test(stripped)) {
+          heardBox.innerHTML = `Heard: "${escapeHtml(transcript)}" — didn't catch a name. Tap again.`;
+          lockedAction = null;
+          return;
+        }
+        const m = stripped.match(/^(.+?)(?:\s+at\s+(.+))?$/i);
+        const name = toTitleCase(m[1].trim());
+        const rawTime = m[2] || null;
+        recordPunch(lockedAction, name, rawTime);
+        heardBox.innerHTML = `Logged <strong>${lockedAction}</strong> for <strong>${escapeHtml(name)}</strong> (heard: "${escapeHtml(transcript)}")`;
+        lockedAction = null;
+        return;
+      }
 
-    function parseVoicePunch(text) {
-      const clean = text.replace(/[.,!?]+$/g, '').trim();
+      // Check if Android cut off after just "clock in" / "clock out"
+      const actionOnly = clean.match(/^(?:clock(?:ed)?\s+)?(in|out)$/i);
+      if (actionOnly) {
+        lockedAction = actionOnly[1].toUpperCase();
+        autoRelisten = true;
+        heardBox.classList.add('awaiting');
+        heardBox.innerHTML = `Got <strong>CLOCK ${lockedAction}</strong> — reopening mic for employee name...`;
+        return;
+      }
 
+      const parsed = parseVoicePunch(clean);
+      if (parsed) {
+        recordPunch(parsed.action, parsed.name, parsed.rawTime);
+        heardBox.innerHTML = `Logged <strong>${parsed.action}</strong> for <strong>${escapeHtml(parsed.name)}</strong> (heard: "${escapeHtml(transcript)}")`;
+      } else {
+        heardBox.innerHTML = `Heard: "${escapeHtml(transcript)}" — say "Clock in [Name]" or tap 🟢/🔴 and say the name.`;
+      }
+    }
+
+    function parseVoicePunch(clean) {
       // Pattern A: "clock in Marcus" / "clock out Sarah at 11:30 p.m."
-      let m = clean.match(/^(?:clock\s+)?(in|out)\s+(.+?)(?:\s+at\s+(.+))?$/i);
+      let m = clean.match(/^(?:clock(?:ed)?\s+)?(in|out)\s+(.+?)(?:\s+at\s+(.+))?$/i);
       let action, name, rawTime;
 
       if (m) {
@@ -237,18 +783,15 @@
         [, name, action, rawTime] = m;
       }
 
-      const time = rawTime ? normalizeSpokenTime(rawTime) : formatNow();
       return {
         action: action.toUpperCase(),
         name: toTitleCase(name.trim()),
-        time,
-        source: rawTime ? 'spoken' : 'live'
+        rawTime: rawTime || null
       };
     }
 
     function normalizeSpokenTime(str) {
       let t = str.toLowerCase().replace(/\./g, '').trim();
-      // Convert "430 pm" -> "4:30 pm"
       t = t.replace(/\b(\d{1,2})(\d{2})\b/, '$1:$2');
       return t.toUpperCase();
     }
@@ -261,15 +804,57 @@
       return s.replace(/\b\w/g, c => c.toUpperCase());
     }
 
-    function addPunchRow({ action, name, time, source }) {
-      const div = document.createElement('div');
-      div.className = 'log-item';
-      div.innerHTML = `
-        <span><span class="${action === 'IN' ? 'tag-in' : 'tag-out'}">${action}</span> &nbsp;${name}</span>
-        <span>${time} <span class="muted">(${source})</span></span>
-      `;
-      punchLog.prepend(div);
+    function recordPunch(action, name, rawTime) {
+      const now = Date.now();
+      const timeDisplay = rawTime ? normalizeSpokenTime(rawTime) : formatNow();
+      const source = rawTime ? 'spoken' : 'live';
+
+      // If live OUT matches a prior live IN for the same name, compute shift duration
+      let shiftStr = '';
+      if (action === 'OUT' && !rawTime) {
+        const key = normalizeKey(name);
+        const matchIn = punches.find(p => p.action === 'IN' && !p.rawTime && normalizeKey(p.name) === key);
+        if (matchIn) {
+          const diffSec = Math.max(0, Math.round((now - matchIn.ts) / 1000));
+          shiftStr = ` • ${secondsToHms(diffSec)}`;
+        }
+      }
+
+      punches.unshift({ id: now, action, name, timeDisplay, source, rawTime, ts: now, shiftStr });
+      renderPunches();
     }
+
+    function renderPunches() {
+      punchLog.innerHTML = '';
+      for (const p of punches) {
+        const div = document.createElement('div');
+        div.className = 'log-item';
+        div.innerHTML = `
+          <span><span class="${p.action === 'IN' ? 'tag-in' : 'tag-out'}">${p.action}</span> &nbsp;${escapeHtml(p.name)}</span>
+          <span>
+            ${escapeHtml(p.timeDisplay)} <span class="muted">(${p.source}${p.shiftStr})</span>
+            <button class="del-btn" data-id="${p.id}" title="Remove">✕</button>
+          </span>
+        `;
+        punchLog.appendChild(div);
+      }
+      punchLog.querySelectorAll('.del-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.id);
+          const idx = punches.findIndex(x => x.id === id);
+          if (idx !== -1) punches.splice(idx, 1);
+          renderPunches();
+        });
+      });
+    }
+
+    micAutoBtn.addEventListener('click', () => startListening(null, micAutoBtn));
+    micInBtn.addEventListener('click', () => startListening('IN', micInBtn));
+    micOutBtn.addEventListener('click', () => startListening('OUT', micOutBtn));
+    document.getElementById('clearLogBtn').addEventListener('click', () => {
+      punches.length = 0;
+      renderPunches();
+    });
   </script>
 </body>
 </html>
