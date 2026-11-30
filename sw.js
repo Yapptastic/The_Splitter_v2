@@ -26,5 +26,20 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(event.request).then((cached) => cached || fetch(event.request))
+    self.addEventListener('fetch', (event) => {
+  const url = new URL(event.request.url);
+  if (event.request.method === 'POST' && url.pathname.endsWith('/share-timecard')) {
+    event.respondWith((async () => {
+      const formData = await event.request.formData();
+      const file = formData.get('timecard_image');
+      if (file) {
+        const cache = await caches.open('shared-media');
+        await cache.put('/latest-timecard', new Response(file));
+      }
+      return Response.redirect('./?shared=1', 303);
+    })());
+  }
+});
+
   );
 });
