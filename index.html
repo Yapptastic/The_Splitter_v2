@@ -3,127 +3,317 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#111318" />
+  <meta name="theme-color" content="#9B1B30" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>The Splitter</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@7/dist/tesseract.min.js"></script>
   <style>
     :root {
-      --bg: #111318;
-      --card: #1b1f27;
-      --panel: #0d1015;
-      --accent: #f59e0b;
-      --accent-dim: rgba(245, 158, 11, 0.16);
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --ok: #22c55e;
-      --warn: #facc15;
-      --err: #ef4444;
-      --border: #2a303c;
-      --radius: 12px;
+      /* Warm Jewel-Toned Palette on Ivory */
+      --ivory-bg: #FAF6F0;
+      --ivory-card: #FFFDF9;
+      --ivory-inset: #F5EFE6;
+      --border: #E5D9C8;
+      --border-strong: #D4C3AD;
+
+      /* Plum-Charcoal Typography */
+      --ink: #2A1B2E;
+      --ink-soft: #5C495B;
+      --ink-muted: #847080;
+
+      /* Ruby Primary */
+      --ruby: #9B1B30;
+      --ruby-dark: #7B1426;
+      --ruby-soft: #FCEEF0;
+      --ruby-border: #EAB8C0;
+
+      /* Amethyst Roles & Secondary */
+      --amethyst: #6B3FA0;
+      --amethyst-dark: #542F82;
+      --amethyst-soft: #F3ECFA;
+      --amethyst-border: #D5C0EC;
+
+      /* Citrine / Amber Summary & Highlights */
+      --citrine: #B9730B;
+      --citrine-bright: #E5A024;
+      --citrine-soft: #FEF6E4;
+      --citrine-border: #EED091;
+
+      /* Semantic */
+      --emerald: #1D7A4C;
+      --emerald-soft: #E9F7F0;
+      --warn: #B45309;
+      --warn-soft: #FEF3C7;
+
+      --radius: 14px;
+      --shadow-sm: 0 2px 8px rgba(42, 27, 46, 0.05);
+      --shadow-md: 0 6px 20px rgba(42, 27, 46, 0.08);
     }
 
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
       margin: 0;
-      padding: 12px 12px 84px;
-      background: var(--bg);
-      color: var(--text);
-      max-width: 760px;
-      margin-inline: auto;
+      padding: 0 0 92px;
+      background: var(--ivory-bg);
+      color: var(--ink);
     }
 
-    /* Header */
-    .topbar {
+    /* Warm Ruby App Header */
+    .app-header {
+      background: linear-gradient(135deg, #8B1629 0%, #9B1B30 58%, #6B2848 100%);
+      color: #FFFDF9;
+      padding: calc(14px + env(safe-area-inset-top)) 16px 16px;
+      box-shadow: 0 4px 16px rgba(107, 25, 48, 0.22);
+      margin-bottom: 14px;
+    }
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 12px;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
     }
-    .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #b91c1c, #f59e0b);
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #FAF6F0;
+      padding: 3px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 900;
-      color: #111;
-      font-size: 1.15rem;
-      flex-shrink: 0;
     }
-    .brand h1 { margin: 0; font-size: 1.25rem; letter-spacing: -0.02em; }
-    .brand small { display: block; color: var(--muted); font-size: 0.74rem; }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.76rem;
+      color: #F7DCE0;
+      font-weight: 500;
+    }
+    .header-reset {
+      background: rgba(255, 253, 249, 0.14);
+      color: #FFFDF9;
+      border: 1px solid rgba(255, 253, 249, 0.32);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .header-reset:active { background: rgba(255, 253, 249, 0.25); }
 
-    /* Cards & Layout */
+    /* Main Container */
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 12px;
+    }
+
+    /* Cards */
     .card {
-      background: var(--card);
+      background: var(--ivory-card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 12px;
+      padding: 15px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
     }
     .card-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
-    .card h2 {
+    .card-title {
       margin: 0;
-      font-size: 0.96rem;
+      font-size: 0.92rem;
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--accent);
+      letter-spacing: 0.05em;
+      color: var(--ruby);
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
+    .card-title.amethyst { color: var(--amethyst); }
 
+    /* Form Grids & Inputs */
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+      gap: 10px;
     }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-    }
-    @media (max-width: 480px) {
-      .grid-3 { grid-template-columns: 1fr; }
-    }
-
     .field label {
       display: block;
-      font-size: 0.72rem;
-      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink-soft);
       margin-bottom: 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
     }
-    input[type="text"], input[type="number"], input[type="date"], select, textarea {
+    input[type="text"], input[type="number"], select, textarea {
       width: 100%;
-      background: var(--panel);
-      color: var(--text);
+      background: var(--ivory-inset);
+      color: var(--ink);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 10px;
-      font-size: 0.92rem;
+      border-radius: 10px;
+      padding: 10px 11px;
+      font-size: 0.94rem;
       outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
     input:focus, select:focus, textarea:focus {
-      border-color: var(--accent);
+      background: #FFFFFF;
+      border-color: var(--ruby);
+      box-shadow: 0 0 0 3px rgba(155, 27, 48, 0.1);
     }
-    textarea { resize: vertical; min-height: 92px; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.8rem; }
+    input::placeholder, textarea::placeholder { color: var(--ink-muted); }
+    textarea {
+      resize: vertical;
+      min-height: 92px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+    }
+
+    /* Citrine Summary Banner */
+    .citrine-banner {
+      background: linear-gradient(135deg, #FEF6E4 0%, #FDF0D1 100%);
+      border: 1px solid var(--citrine-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 12px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .citrine-banner .label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #8A5408;
+    }
+    .citrine-banner .big-val {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .citrine-banner .sub-pill {
+      background: #FFFDF9;
+      border: 1px solid var(--citrine-border);
+      color: #8A5408;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 6px 10px;
+      border-radius: 99px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Rounding Switch Row */
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      background: var(--ivory-inset);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--ruby);
+      cursor: pointer;
+    }
+
+    /* Amethyst Segmented Style Selector */
+    .seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      background: var(--amethyst-soft);
+      padding: 4px;
+      border-radius: 11px;
+      border: 1px solid var(--amethyst-border);
+    }
+    .seg button {
+      background: transparent;
+      color: var(--amethyst-dark);
+      border: none;
+      border-radius: 8px;
+      padding: 9px 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .seg button.active {
+      background: var(--amethyst);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(107, 63, 160, 0.28);
+    }
+
+    /* Roles Editor */
+    .roles-box {
+      margin-top: 12px;
+      background: var(--amethyst-soft);
+      border: 1px solid var(--amethyst-border);
+      border-radius: 12px;
+      padding: 11px;
+    }
+    .role-row {
+      display: grid;
+      grid-template-columns: 1fr 84px 34px;
+      gap: 7px;
+      align-items: center;
+      margin-bottom: 7px;
+    }
+    .role-row:last-child { margin-bottom: 0; }
+    .role-row input { background: #FFFFFF; padding: 8px 10px; font-size: 0.88rem; }
+    .pct-wrap { position: relative; }
+    .pct-wrap input { padding-right: 24px; text-align: right; font-weight: 700; }
+    .pct-wrap::after {
+      content: "%";
+      position: absolute;
+      right: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--amethyst);
+      font-weight: 700;
+      font-size: 0.84rem;
+      pointer-events: none;
+    }
 
     /* Buttons */
     button, label.btn {
@@ -131,241 +321,107 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      background: var(--accent);
-      color: #111;
-      font-weight: 700;
       border: none;
-      border-radius: 8px;
-      padding: 9px 13px;
+      border-radius: 10px;
+      padding: 10px 14px;
       font-size: 0.88rem;
+      font-weight: 700;
       cursor: pointer;
       user-select: none;
       white-space: nowrap;
+      transition: transform 0.08s ease, background 0.15s ease;
     }
-    button.secondary, label.btn.secondary {
-      background: #2f3644;
-      color: var(--text);
-      font-weight: 600;
-    }
-    button.ghost {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      font-weight: 600;
-      padding: 7px 10px;
-      font-size: 0.8rem;
-    }
-    button.danger {
-      background: rgba(239, 68, 68, 0.16);
-      color: var(--err);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      font-weight: 600;
-    }
-    button.btn-in { background: rgba(34, 197, 94, 0.2); color: var(--ok); border: 1px solid rgba(34, 197, 94, 0.45); }
-    button.btn-out { background: rgba(239, 68, 68, 0.2); color: var(--err); border: 1px solid rgba(239, 68, 68, 0.45); }
-    button.listening { background: var(--err) !important; color: #fff !important; border-color: var(--err) !important; }
-    button.small { padding: 6px 9px; font-size: 0.78rem; }
+    button:active, label.btn:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
     input[type="file"] { display: none; }
+
+    .btn-ruby { background: var(--ruby); color: #FFFFFF; box-shadow: 0 2px 8px rgba(155, 27, 48, 0.24); }
+    .btn-ruby:hover { background: var(--ruby-dark); }
+
+    .btn-amethyst { background: var(--amethyst); color: #FFFFFF; box-shadow: 0 2px 8px rgba(107, 63, 160, 0.22); }
+    .btn-amethyst:hover { background: var(--amethyst-dark); }
+
+    .btn-soft { background: var(--ivory-inset); color: var(--ink); border: 1px solid var(--border-strong); }
+    .btn-amethyst-soft { background: var(--amethyst-soft); color: var(--amethyst-dark); border: 1px solid var(--amethyst-border); }
+    .btn-ghost { background: transparent; color: var(--ink-muted); border: 1px solid var(--border); padding: 6px 9px; font-size: 0.8rem; }
+
+    .btn-in { background: var(--emerald-soft); color: var(--emerald); border: 1px solid #A7DFC1; }
+    .btn-out { background: var(--ruby-soft); color: var(--ruby); border: 1px solid var(--ruby-border); }
+    .listening { background: var(--ruby) !important; color: #FFFFFF !important; border-color: var(--ruby) !important; }
+    .btn-sm { padding: 7px 11px; font-size: 0.8rem; }
 
     .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-    /* Badges & Status */
-    .badge {
-      display: inline-block;
+    /* Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       font-size: 0.74rem;
+      font-weight: 700;
       padding: 3px 9px;
       border-radius: 99px;
-      font-weight: 600;
     }
-    .ok { background: rgba(34, 197, 94, 0.18); color: var(--ok); }
-    .warn { background: rgba(250, 204, 21, 0.18); color: var(--warn); }
-    .err { background: rgba(239, 68, 68, 0.18); color: var(--err); }
-    .info { background: var(--accent-dim); color: var(--accent); }
-    .muted { color: var(--muted); font-size: 0.8rem; }
+    .pill-ok { background: var(--emerald-soft); color: var(--emerald); }
+    .pill-warn { background: var(--warn-soft); color: var(--warn); }
+    .pill-citrine { background: var(--citrine-soft); color: #8A5408; border: 1px solid var(--citrine-border); }
 
-    /* Segmented Tipping Style */
-    .seg {
+    /* Input Mode Tabs */
+    .mode-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      background: var(--panel);
-      padding: 4px;
-      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .mode-tab {
+      background: var(--ivory-inset);
+      color: var(--ink-soft);
       border: 1px solid var(--border);
-    }
-    .seg button {
-      background: transparent;
-      color: var(--muted);
-      padding: 8px 6px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      border-radius: 7px;
-    }
-    .seg button.active {
-      background: var(--accent);
-      color: #111;
-      font-weight: 800;
-    }
-
-    /* Tabs for Input Modes */
-    .tabs {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 10px;
-      overflow-x: auto;
-    }
-    .tab-btn {
-      background: var(--panel);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 8px 12px;
+      padding: 9px 6px;
       font-size: 0.82rem;
-      font-weight: 600;
-      border-radius: 8px;
-      flex: 1;
+      font-weight: 700;
+      border-radius: 10px;
     }
-    .tab-btn.active {
-      background: var(--accent-dim);
-      color: var(--accent);
-      border-color: var(--accent);
+    .mode-tab.active {
+      background: var(--ruby-soft);
+      color: var(--ruby);
+      border-color: var(--ruby-border);
     }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
-    /* Progress Bar */
+    /* OCR Progress */
     .progress-wrap {
       width: 100%;
-      height: 6px;
-      background: var(--panel);
+      height: 7px;
+      background: var(--ivory-inset);
       border-radius: 99px;
       overflow: hidden;
-      margin: 8px 0;
+      margin: 10px 0 6px;
       display: none;
     }
     .progress-bar {
       height: 100%;
       width: 0%;
-      background: var(--accent);
+      background: linear-gradient(90deg, var(--ruby), var(--citrine-bright));
       transition: width 0.15s ease;
     }
+    .helper-text { color: var(--ink-muted); font-size: 0.8rem; line-height: 1.4; }
 
-    /* Roles Editor */
-    .roles-box {
-      margin-top: 10px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-    }
-    .role-row {
-      display: grid;
-      grid-template-columns: 1fr 86px 32px;
-      gap: 6px;
-      align-items: center;
-      margin-bottom: 6px;
-    }
-    .role-row:last-child { margin-bottom: 0; }
-    .pct-wrap { position: relative; }
-    .pct-wrap input { padding-right: 24px; text-align: right; }
-    .pct-wrap::after {
-      content: "%";
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--muted);
-      font-size: 0.82rem;
-      pointer-events: none;
-    }
-
-    /* Big KPI Strip */
-    .kpi-strip {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .kpi {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      text-align: center;
-    }
-    .kpi span { display: block; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
-    .kpi strong { display: block; font-size: 1.08rem; margin-top: 2px; font-variant-numeric: tabular-nums; color: var(--text); }
-    .kpi.gold strong { color: var(--accent); }
-
-    /* Staff Roster Cards (Mobile-First) */
-    .staff-list { display: flex; flex-direction: column; gap: 8px; }
-    .staff-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-    }
-    .staff-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .staff-name-input {
-      background: transparent !important;
-      border: 1px solid transparent !important;
-      padding: 2px 4px !important;
-      font-weight: 700;
-      font-size: 0.96rem !important;
-      flex: 1;
-    }
-    .staff-name-input:focus {
-      background: var(--card) !important;
-      border-color: var(--accent) !important;
-    }
-    .payout-pill {
-      font-size: 1.06rem;
-      font-weight: 800;
-      color: var(--ok);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      padding-top: 2px;
-    }
-    .staff-controls {
-      display: grid;
-      grid-template-columns: 1fr 112px 34px;
-      gap: 6px;
-      align-items: center;
-    }
-    .staff-controls select, .staff-controls input {
-      padding: 6px 8px;
-      font-size: 0.82rem;
-    }
-    .staff-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-top: 6px;
-      font-size: 0.74rem;
-      color: var(--muted);
-    }
-    .chk-ok { color: var(--ok); font-weight: 700; }
-    .chk-warn { color: var(--warn); font-weight: 700; }
-
-    /* Voice Module */
+    /* Voice Box */
     .live-box {
-      background: var(--panel);
+      background: var(--ivory-inset);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      margin: 8px 0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 10px 0;
       font-size: 0.86rem;
-      min-height: 40px;
+      min-height: 42px;
+      color: var(--ink);
     }
     .live-box.awaiting {
-      border-color: var(--accent);
-      background: var(--accent-dim);
+      background: var(--citrine-soft);
+      border-color: var(--citrine-border);
     }
     .log-item {
       display: flex;
@@ -373,13 +429,120 @@
       align-items: center;
       gap: 8px;
       padding: 8px 10px;
-      background: var(--panel);
-      border-radius: 8px;
+      background: var(--ivory-inset);
+      border: 1px solid var(--border);
+      border-radius: 10px;
       margin-top: 6px;
-      font-size: 0.85rem;
+      font-size: 0.86rem;
     }
-    .tag-in { color: var(--ok); font-weight: 700; }
-    .tag-out { color: var(--err); font-weight: 700; }
+    .tag-in { color: var(--emerald); font-weight: 800; }
+    .tag-out { color: var(--ruby); font-weight: 800; }
+
+    /* Payout KPI Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .kpi {
+      background: var(--ivory-inset);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 6px;
+      text-align: center;
+    }
+    .kpi.highlight {
+      background: var(--citrine-soft);
+      border-color: var(--citrine-border);
+    }
+    .kpi span {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .kpi strong {
+      display: block;
+      font-size: 1.04rem;
+      font-weight: 800;
+      margin-top: 2px;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi.highlight strong { color: var(--ruby); }
+
+    /* Staff Cards */
+    .staff-list { display: flex; flex-direction: column; gap: 9px; }
+    .staff-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--ruby);
+      border-radius: 12px;
+      padding: 11px 12px;
+      box-shadow: 0 1px 4px rgba(42, 27, 46, 0.04);
+    }
+    .staff-card.role-mode { border-left-color: var(--amethyst); }
+    .staff-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .staff-name-input {
+      background: transparent !important;
+      border: 1px solid transparent !important;
+      padding: 3px 4px !important;
+      font-weight: 800;
+      font-size: 0.98rem !important;
+      color: var(--ink);
+      flex: 1;
+    }
+    .staff-name-input:focus {
+      background: var(--ivory-inset) !important;
+      border-color: var(--ruby) !important;
+      box-shadow: none !important;
+    }
+    .payout-pill {
+      background: var(--citrine-soft);
+      border: 1px solid var(--citrine-border);
+      color: var(--ink);
+      font-size: 1.06rem;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .staff-controls {
+      display: grid;
+      grid-template-columns: 1fr 112px 34px;
+      gap: 7px;
+      align-items: center;
+    }
+    .staff-controls.hours-only {
+      grid-template-columns: 1fr 34px;
+    }
+    .staff-controls select, .staff-controls input {
+      padding: 7px 9px;
+      font-size: 0.85rem;
+      background: var(--ivory-inset);
+    }
+    .staff-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 7px;
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .chk-ok { color: var(--emerald); font-weight: 800; }
+    .chk-warn { color: var(--warn); font-weight: 800; }
 
     /* Sticky Bottom Action Bar */
     .bottom-bar {
@@ -387,252 +550,265 @@
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(17, 19, 24, 0.94);
-      backdrop-filter: blur(10px);
+      background: rgba(255, 253, 249, 0.94);
+      backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
       padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 16px rgba(42, 27, 46, 0.07);
       z-index: 50;
     }
     .bottom-inner {
-      max-width: 760px;
+      max-width: 720px;
       margin: 0 auto;
       display: flex;
       gap: 8px;
     }
-    .bottom-inner button { flex: 1; padding: 11px 10px; }
+    .bottom-inner .btn-ruby { flex: 1; padding: 12px; font-size: 0.94rem; }
+    .bottom-inner .btn-amethyst-soft { padding: 12px 16px; }
 
     /* Toast */
     .toast {
       position: fixed;
-      top: 14px;
+      top: 16px;
       left: 50%;
-      transform: translateX(-50%) translateY(-80px);
-      background: #1f2937;
-      color: #fff;
-      border: 1px solid var(--accent);
-      padding: 9px 14px;
+      transform: translateX(-50%) translateY(-90px);
+      background: var(--ink);
+      color: #FFFDF9;
+      border: 1px solid var(--citrine-bright);
+      padding: 10px 16px;
       border-radius: 99px;
       font-size: 0.84rem;
       font-weight: 600;
       z-index: 100;
       transition: transform 0.22s ease;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 8px 24px rgba(42, 27, 46, 0.3);
       max-width: 92vw;
       text-align: center;
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
-
-    pre.debug-pre {
-      background: var(--panel);
-      padding: 8px;
-      border-radius: 8px;
-      font-size: 0.72rem;
-      color: #cbd5e1;
-      max-height: 200px;
-      overflow: auto;
-      white-space: pre-wrap;
-      margin: 6px 0 0;
-    }
-    details { margin-top: 8px; }
-    summary { cursor: pointer; }
   </style>
 </head>
 <body>
 
   <div id="toast" class="toast"></div>
 
-  <!-- TOP BAR -->
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-icon">$</div>
-      <div>
-        <h1>The Splitter</h1>
-        <small id="pwaStatus">Field Tip Calculator • Offline Ready</small>
+  <!-- RUBY JEWEL-TONED HEADER WITH EMBEDDED AXE & MONEY ROLL LOGO -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="38" height="38" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="60" height="60" rx="14" fill="#9B1B30" stroke="#E5A024" stroke-width="2.5"/>
+            <circle cx="32" cy="32" r="22" fill="#78142A"/>
+            <!-- Rolled bills -->
+            <rect x="13" y="36" width="38" height="14" rx="6" fill="#2E7D4F" stroke="#FAF6F0" stroke-width="1.6"/>
+            <ellipse cx="17" cy="43" rx="4.2" ry="6.8" fill="#E6F4EA" stroke="#2E7D4F" stroke-width="1.5"/>
+            <rect x="28" y="36.8" width="8" height="12.4" fill="#F0B230"/>
+            <!-- Split notch -->
+            <polygon points="30,35.5 35,35.5 32,42" fill="#78142A"/>
+            <!-- Axe handle -->
+            <polygon points="43,13 48,17 22,49 17,45" fill="#F6E0B5" stroke="#2A1B2E" stroke-width="1.3"/>
+            <!-- Citrine axe head -->
+            <polygon points="35,15 43,22 37,37 28,39 25,28" fill="#F5B937" stroke="#2A1B2E" stroke-width="1.3"/>
+            <polygon points="25,28 28,39 30.8,37 28,27.5" fill="#FFFBF0"/>
+          </svg>
+        </div>
+        <div>
+          <h1>The Splitter</h1>
+          <p>Event Tip Pool Calculator</p>
+        </div>
       </div>
+      <button type="button" class="header-reset" id="resetAllBtn">New Event</button>
     </div>
-    <button class="danger small" id="resetAllBtn" title="Start a fresh event">Reset Event</button>
   </header>
 
-  <!-- 1. EVENT DETAILS -->
-  <section class="card">
-    <div class="card-head">
-      <h2>Event Details</h2>
-      <span id="integrityBadge" class="badge info" style="display:none;"></span>
-    </div>
-    <div class="grid-2">
+  <main class="container">
+
+    <!-- 1. EVENT DETAILS -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">Event Details</h2>
+        <span id="integrityBadge" class="pill pill-ok" style="display:none;"></span>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="evName">Event Name</label>
+          <input id="evName" type="text" placeholder="e.g. Christkindl - THURS" />
+        </div>
+        <div class="field">
+          <label for="evNumber">Event Number</label>
+          <input id="evNumber" type="text" placeholder="e.g. #37727" />
+        </div>
+        <div class="field">
+          <label for="evLocation">Location</label>
+          <input id="evLocation" type="text" placeholder="e.g. Tivoli Quad" />
+        </div>
+        <div class="field">
+          <label for="evDate">Date</label>
+          <input id="evDate" type="text" placeholder="e.g. Nov 26, 2026" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. TIP POOL & TIPPING STYLE -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">Tip Pool &amp; Style</h2>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="cashTips">Cash Tips ($)</label>
+          <input id="cashTips" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" />
+        </div>
+        <div class="field">
+          <label for="cardTips">Card / Gratuity ($)</label>
+          <input id="cardTips" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" />
+        </div>
+      </div>
+
+      <div class="citrine-banner">
+        <div>
+          <div class="label">Total Tip Pool</div>
+          <div class="big-val" id="totalPoolDisplay">$0.00</div>
+        </div>
+        <div class="sub-pill" id="hourlyRateBadge">$0.00 / hr</div>
+      </div>
+
+      <label class="toggle-row" for="wholeDollarToggle">
+        <span>Round payouts to whole dollars ($1 cash-friendly)</span>
+        <input id="wholeDollarToggle" type="checkbox" />
+      </label>
+
       <div class="field">
-        <label for="evName">Event Name</label>
-        <input id="evName" type="text" placeholder="e.g. Christkindl - THURS 11/26" />
-      </div>
-      <div class="field">
-        <label for="evNumber">Event Number</label>
-        <input id="evNumber" type="text" placeholder="e.g. #37727" />
-      </div>
-      <div class="field">
-        <label for="evLocation">Location</label>
-        <input id="evLocation" type="text" placeholder="e.g. Tivoli Quad - Auraria" />
-      </div>
-      <div class="field">
-        <label for="evDate">Date</label>
-        <input id="evDate" type="text" placeholder="e.g. November 26, 2026" />
-      </div>
-    </div>
-  </section>
-
-  <!-- 2. TIP POOL & SPLIT STYLE -->
-  <section class="card">
-    <div class="card-head">
-      <h2>Tip Pool &amp; Style</h2>
-      <span id="hourlyRateBadge" class="badge ok">$0.00 / hr</span>
-    </div>
-
-    <div class="grid-3" style="margin-bottom:10px;">
-      <div class="field">
-        <label for="cashTips">Cash Tips ($)</label>
-        <input id="cashTips" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" />
-      </div>
-      <div class="field">
-        <label for="cardTips">Card / Gratuity ($)</label>
-        <input id="cardTips" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" />
-      </div>
-      <div class="field">
-        <label for="totalPoolDisplay">Total Tip Pool</label>
-        <input id="totalPoolDisplay" type="text" readonly value="$0.00" style="font-weight:800; color:var(--accent);" />
-      </div>
-    </div>
-
-    <div class="field">
-      <label>Tipping Style</label>
-      <div class="seg" id="styleSeg">
-        <button type="button" data-style="hours" class="active">By Hours</button>
-        <button type="button" data-style="role">By Role %</button>
-        <button type="button" data-style="role_hours">Role % + Hours</button>
-      </div>
-    </div>
-
-    <div id="rolesBox" class="roles-box" style="display:none;">
-      <div class="card-head" style="margin-bottom:8px;">
-        <span class="muted" style="font-weight:700; color:var(--text);">Roles &amp; Percentages</span>
-        <span id="roleSumBadge" class="badge ok">100%</span>
-      </div>
-      <div id="rolesList"></div>
-      <div class="row-actions" style="margin-top:8px;">
-        <button type="button" class="secondary small" id="addRoleBtn">+ Add Role</button>
-        <span class="muted" id="roleHint">Active roles auto-normalize if a role has 0 staff.</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. IMPORT / INPUT WORKFLOWS -->
-  <section class="card">
-    <div class="card-head">
-      <h2>Import Timecards</h2>
-      <span id="ocrStatus" class="badge info">OCR Idle</span>
-    </div>
-
-    <div class="tabs" id="inputTabs">
-      <button type="button" class="tab-btn active" data-tab="ocr">📷 Screenshot OCR</button>
-      <button type="button" class="tab-btn" data-tab="paste">📋 Paste Text</button>
-      <button type="button" class="tab-btn" data-tab="voice">🎤 Voice Clock</button>
-    </div>
-
-    <!-- TAB A: TESSERACT OCR -->
-    <div class="tab-pane active" id="pane-ocr">
-      <div class="row-actions" style="margin-bottom:8px;">
-        <label class="btn" for="fileReplace">Scan Screenshot</label>
-        <input id="fileReplace" type="file" accept="image/*" />
-
-        <label class="btn secondary" for="fileAppend">+ Append Shot</label>
-        <input id="fileAppend" type="file" accept="image/*" />
+        <label style="color:var(--amethyst-dark);">Tipping Style</label>
+        <div class="seg" id="styleSeg">
+          <button type="button" data-style="hours" class="active">By Hours</button>
+          <button type="button" data-style="role">By Role %</button>
+          <button type="button" data-style="role_hours">Role % + Hours</button>
+        </div>
       </div>
 
-      <div class="progress-wrap" id="progressWrap">
-        <div class="progress-bar" id="progressBar"></div>
+      <div id="rolesBox" class="roles-box" style="display:none;">
+        <div class="card-head" style="margin-bottom:8px;">
+          <span style="font-size:0.8rem; font-weight:800; color:var(--amethyst-dark); text-transform:uppercase; letter-spacing:0.04em;">Roles &amp; Percentages</span>
+          <span id="roleSumBadge" class="pill pill-ok">100%</span>
+        </div>
+        <div id="rolesList"></div>
+        <div class="row-actions" style="margin-top:9px;">
+          <button type="button" class="btn-amethyst btn-sm" id="addRoleBtn">+ Add Role</button>
+          <span class="helper-text">Empty roles auto-adjust across active staff.</span>
+        </div>
       </div>
-      <div class="muted" id="ocrMeta">
-        Scan a Peak Beverage Hours screenshot (2-col or 4-col), or share directly from Android to The Splitter.
+    </section>
+
+    <!-- 3. IMPORT TIMECARDS / FIELD INPUTS -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">Timecards &amp; Clock-In</h2>
       </div>
 
-      <details>
-        <summary class="muted">OCR Debug Rows</summary>
-        <pre id="debugRows" class="debug-pre">No scan yet.</pre>
-      </details>
-    </div>
+      <div class="mode-tabs" id="inputTabs">
+        <button type="button" class="mode-tab active" data-tab="ocr">📷 Scan Shot</button>
+        <button type="button" class="mode-tab" data-tab="paste">📋 Paste</button>
+        <button type="button" class="mode-tab" data-tab="voice">🎤 Voice</button>
+      </div>
 
-    <!-- TAB B: CLIPBOARD / TEXT PASTE -->
-    <div class="tab-pane" id="pane-paste">
-      <textarea id="pasteInput" placeholder="Paste Peak Beverage Hours table or lines like:&#10;Victoria VanBever	06:07:21&#10;Joe Drago	09:02:54&#10;or decimal hours like:&#10;Chris Hanks 5.25h"></textarea>
-      <div class="row-actions" style="margin-top:8px;">
-        <button type="button" id="parseReplaceBtn">Replace Roster</button>
-        <button type="button" class="secondary" id="parseAppendBtn">+ Append</button>
-        <button type="button" class="ghost" id="pasteClipBtn">Paste Clipboard</button>
-      </div>
-    </div>
+      <!-- TAB 1: SCREENSHOT OCR -->
+      <div class="tab-pane active" id="pane-ocr">
+        <div class="row-actions">
+          <label class="btn btn-ruby" for="fileReplace">📷 Scan Timecard</label>
+          <input id="fileReplace" type="file" accept="image/*" />
 
-    <!-- TAB C: VERBAL CLOCK IN / OUT -->
-    <div class="tab-pane" id="pane-voice">
-      <div class="row-actions" style="margin-bottom:6px;">
-        <button type="button" id="micAutoBtn">🎤 Speak Command</button>
-        <button type="button" class="btn-in" id="micInBtn">🟢 Voice IN</button>
-        <button type="button" class="btn-out" id="micOutBtn">🔴 Voice OUT</button>
-      </div>
-      <div class="live-box" id="heardBox">
-        <span class="muted">Say "Clock in Marcus", "Sarah out at 10:30 PM", or tap 🟢/🔴 and say the name.</span>
-      </div>
-      <div id="punchLog"></div>
-      <div class="row-actions" style="margin-top:8px;">
-        <button type="button" class="secondary small" id="pushVoiceBtn">Push Completed Shifts → Roster</button>
-        <button type="button" class="ghost small" id="clearVoiceBtn">Clear Punch Log</button>
-      </div>
-    </div>
-  </section>
+          <label class="btn btn-amethyst-soft" for="fileAppend">+ Add Next Page</label>
+          <input id="fileAppend" type="file" accept="image/*" />
+        </div>
 
-  <!-- 4. ROSTER & LIVE PAYOUTS -->
-  <section class="card">
-    <div class="card-head">
-      <h2>Staff &amp; Payouts</h2>
-      <button type="button" class="secondary small" id="addStaffBtn">+ Add Person</button>
-    </div>
-
-    <div class="kpi-strip">
-      <div class="kpi">
-        <span>Staff</span>
-        <strong id="kpiStaff">0</strong>
+        <div class="progress-wrap" id="progressWrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <p class="helper-text" id="ocrMeta" style="margin:8px 0 0;">
+          Select a Peak Beverage Hours screenshot (2-col or 4-col), or share directly from your phone to The Splitter.
+        </p>
       </div>
-      <div class="kpi">
-        <span>Total Time</span>
-        <strong id="kpiHours">00:00:00</strong>
-      </div>
-      <div class="kpi gold">
-        <span>Distributed</span>
-        <strong id="kpiPaid">$0.00</strong>
-      </div>
-    </div>
 
-    <div id="emptyState" class="muted" style="text-align:center; padding:18px 8px;">
-      No staff loaded yet. Scan a timesheet screenshot, paste a table, or tap <strong>+ Add Person</strong>.
-    </div>
-    <div id="staffList" class="staff-list"></div>
-  </section>
+      <!-- TAB 2: PASTE TEXT -->
+      <div class="tab-pane" id="pane-paste">
+        <textarea id="pasteInput" placeholder="Paste Peak Beverage Hours rows or Name + Time lines:&#10;Victoria VanBever	06:07:21&#10;Joe Drago	09:02:54"></textarea>
+        <div class="row-actions" style="margin-top:9px;">
+          <button type="button" class="btn-ruby btn-sm" id="parseReplaceBtn">Import Roster</button>
+          <button type="button" class="btn-amethyst-soft btn-sm" id="parseAppendBtn">+ Append</button>
+          <button type="button" class="btn-soft btn-sm" id="pasteClipBtn">Paste Clipboard</button>
+        </div>
+      </div>
 
-  <!-- STICKY BOTTOM ACTIONS -->
+      <!-- TAB 3: VOICE CLOCK IN / OUT -->
+      <div class="tab-pane" id="pane-voice">
+        <div class="row-actions">
+          <button type="button" class="btn-ruby btn-sm" id="micAutoBtn">🎤 Speak</button>
+          <button type="button" class="btn-in btn-sm" id="micInBtn">Clock IN</button>
+          <button type="button" class="btn-out btn-sm" id="micOutBtn">Clock OUT</button>
+        </div>
+        <div class="live-box" id="heardBox">
+          <span class="helper-text">Say "Clock in Marcus", "Sarah out at 10:30 PM", or tap Clock IN / OUT and say the name.</span>
+        </div>
+        <div id="punchLog"></div>
+        <div class="row-actions" style="margin-top:9px;">
+          <button type="button" class="btn-amethyst btn-sm" id="pushVoiceBtn">Sync Completed Shifts → Roster</button>
+          <button type="button" class="btn-ghost" id="clearVoiceBtn">Clear Log</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. STAFF ROSTER & PAYOUTS -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title amethyst">Staff &amp; Payouts</h2>
+        <button type="button" class="btn-amethyst-soft btn-sm" id="addStaffBtn">+ Add Person</button>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi">
+          <span>Staff</span>
+          <strong id="kpiStaff">0</strong>
+        </div>
+        <div class="kpi">
+          <span>Total Time</span>
+          <strong id="kpiHours">00:00:00</strong>
+        </div>
+        <div class="kpi highlight">
+          <span>Distributed</span>
+          <strong id="kpiPaid">$0.00</strong>
+        </div>
+      </div>
+
+      <div id="emptyState" class="helper-text" style="text-align:center; padding:20px 8px;">
+        No staff added yet. Scan a timecard screenshot, paste hours, or tap <strong>+ Add Person</strong>.
+      </div>
+      <div id="staffList" class="staff-list"></div>
+    </section>
+
+  </main>
+
+  <!-- STICKY BOTTOM SUMMARY BAR -->
   <div class="bottom-bar">
     <div class="bottom-inner">
-      <button type="button" id="copySummaryBtn">📋 Copy Payout Summary</button>
-      <button type="button" class="secondary" id="exportCsvBtn" style="flex:0.45;">CSV</button>
+      <button type="button" class="btn-ruby" id="copySummaryBtn">📋 Copy Payout Summary</button>
+      <button type="button" class="btn-amethyst-soft" id="exportCsvBtn">CSV</button>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // STATE & PERSISTENCE
+    // STATE & LOCAL STORAGE
     // =========================================================================
-    const STORAGE_KEY = 'the_splitter_state_v4';
+    const STORAGE_KEY = 'the_splitter_state_v5';
 
     const DEFAULT_STATE = {
       event: { name: '', number: '', location: '', date: '' },
       cashTips: '',
       cardTips: '',
+      wholeDollars: false,
       tipStyle: 'hours', // 'hours' | 'role' | 'role_hours'
       roles: [
         { id: 'bartender', name: 'Bartender', pct: 70 },
@@ -641,7 +817,7 @@
       ],
       staff: [], // [{ id, name, roleId, seconds, startTime, endTime, mathOk }]
       expectedTotal: null,
-      punches: [] // [{ id, action, name, timeDisplay, source, rawTime, ts, shiftSec }]
+      punches: []
     };
 
     let state = loadState();
@@ -649,7 +825,7 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('the_splitter_state_v4');
         if (!raw) return structuredClone(DEFAULT_STATE);
         const parsed = JSON.parse(raw);
         return {
@@ -691,7 +867,7 @@
     }
 
     // =========================================================================
-    // TIME & CURRENCY UTILITIES
+    // TIME & PENNY / WHOLE-DOLLAR ALLOCATION MATH
     // =========================================================================
     function hmsToSeconds(hms) {
       const parts = String(hms).trim().split(':').map(Number);
@@ -719,7 +895,8 @@
       return 0;
     }
 
-    function formatMoney(cents) {
+    function formatMoney(cents, wholeOnly = false) {
+      if (wholeOnly && cents % 100 === 0) return `$${(cents / 100).toFixed(0)}`;
       return `$${(cents / 100).toFixed(2)}`;
     }
 
@@ -729,14 +906,14 @@
       return Math.max(0, Math.round((cash + card) * 100));
     }
 
-    // Largest-remainder method so distributed cents always match poolCents exactly
-    function allocateExactCents(totalCents, weights) {
+    // Largest-remainder allocator (unitCents = 1 for exact cents, 100 for whole dollars)
+    function allocateUnits(totalUnits, weights) {
       const sumW = weights.reduce((a, b) => a + b, 0);
-      if (totalCents <= 0 || sumW <= 0) return weights.map(() => 0);
+      if (totalUnits <= 0 || sumW <= 0) return weights.map(() => 0);
 
-      const raw = weights.map(w => (totalCents * w) / sumW);
+      const raw = weights.map(w => (totalUnits * w) / sumW);
       const floors = raw.map(v => Math.floor(v));
-      let remainder = totalCents - floors.reduce((a, b) => a + b, 0);
+      let remainder = totalUnits - floors.reduce((a, b) => a + b, 0);
 
       const order = raw
         .map((v, idx) => ({ idx, frac: v - floors[idx] }))
@@ -748,9 +925,6 @@
       return floors;
     }
 
-    // =========================================================================
-    // PAYOUT ENGINE (By Hours | By Role % | Role % + Hours)
-    // =========================================================================
     function computePayouts() {
       const poolCents = getTotalPoolCents();
       const staff = state.staff;
@@ -759,56 +933,53 @@
 
       if (!staff.length || poolCents <= 0) return payouts;
 
+      const unit = state.wholeDollars ? 100 : 1;
+      const totalUnits = state.wholeDollars ? Math.round(poolCents / 100) : poolCents;
+
       if (state.tipStyle === 'hours') {
         const weights = staff.map(s => Math.max(0, s.seconds || 0));
-        const alloc = allocateExactCents(poolCents, weights);
-        staff.forEach((s, i) => payouts.set(s.id, alloc[i]));
+        const alloc = allocateUnits(totalUnits, weights);
+        staff.forEach((s, i) => payouts.set(s.id, alloc[i] * unit));
         return payouts;
       }
 
-      // Group staff by role for 'role' and 'role_hours'
+      // Compute exact raw weights across roles first so whole-dollar rounding stays fair globally
       const roleMap = new Map(state.roles.map(r => [r.id, r]));
       const activeGroups = [];
-
       for (const role of state.roles) {
         const members = staff.filter(s => s.roleId === role.id);
         if (members.length) {
           activeGroups.push({ role, members, weight: Math.max(0, Number(role.pct) || 0) });
         }
       }
-
-      // Catch any staff whose roleId no longer exists
-      const orphanMembers = staff.filter(s => !roleMap.has(s.roleId));
-      if (orphanMembers.length) {
-        activeGroups.push({ role: { id: '_other', name: 'Other', pct: 0 }, members: orphanMembers, weight: 0 });
-      }
-
-      const groupWeights = activeGroups.map(g => g.weight);
-      const totalGroupWeight = groupWeights.reduce((a, b) => a + b, 0);
+      const totalGroupWeight = activeGroups.reduce((a, g) => a + g.weight, 0);
       if (totalGroupWeight <= 0) return payouts;
 
-      const roleCents = allocateExactCents(poolCents, groupWeights);
+      const staffWeights = new Map();
+      staff.forEach(s => staffWeights.set(s.id, 0));
 
-      activeGroups.forEach((group, gIdx) => {
-        const slice = roleCents[gIdx];
+      activeGroups.forEach(group => {
+        const groupShare = group.weight / totalGroupWeight;
         if (state.tipStyle === 'role') {
-          const equalWeights = group.members.map(() => 1);
-          const alloc = allocateExactCents(slice, equalWeights);
-          group.members.forEach((m, i) => payouts.set(m.id, alloc[i]));
+          const perMember = groupShare / group.members.length;
+          group.members.forEach(m => staffWeights.set(m.id, perMember));
         } else {
-          // role_hours: split role slice proportionally by exact seconds worked
-          const secWeights = group.members.map(m => Math.max(0, m.seconds || 0));
-          const sumSec = secWeights.reduce((a, b) => a + b, 0);
-          const alloc = allocateExactCents(slice, sumSec > 0 ? secWeights : group.members.map(() => 1));
-          group.members.forEach((m, i) => payouts.set(m.id, alloc[i]));
+          const sumSec = group.members.reduce((a, m) => a + Math.max(0, m.seconds || 0), 0);
+          group.members.forEach(m => {
+            const share = sumSec > 0 ? (Math.max(0, m.seconds || 0) / sumSec) : (1 / group.members.length);
+            staffWeights.set(m.id, groupShare * share);
+          });
         }
       });
 
+      const weightsArr = staff.map(s => staffWeights.get(s.id) || 0);
+      const alloc = allocateUnits(totalUnits, weightsArr);
+      staff.forEach((s, i) => payouts.set(s.id, alloc[i] * unit));
       return payouts;
     }
 
     // =========================================================================
-    // UI RENDERING
+    // RENDERING
     // =========================================================================
     const evNameEl = document.getElementById('evName');
     const evNumberEl = document.getElementById('evNumber');
@@ -816,6 +987,7 @@
     const evDateEl = document.getElementById('evDate');
     const cashTipsEl = document.getElementById('cashTips');
     const cardTipsEl = document.getElementById('cardTips');
+    const wholeDollarEl = document.getElementById('wholeDollarToggle');
     const totalPoolDisplayEl = document.getElementById('totalPoolDisplay');
     const hourlyRateBadgeEl = document.getElementById('hourlyRateBadge');
     const integrityBadgeEl = document.getElementById('integrityBadge');
@@ -832,6 +1004,7 @@
       evDateEl.value = state.event.date;
       cashTipsEl.value = state.cashTips;
       cardTipsEl.value = state.cardTips;
+      wholeDollarEl.checked = Boolean(state.wholeDollars);
 
       document.querySelectorAll('#styleSeg button').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.style === state.tipStyle);
@@ -841,10 +1014,7 @@
 
     function renderRoles() {
       rolesListEl.innerHTML = '';
-      let pctSum = 0;
-
       state.roles.forEach((role) => {
-        pctSum += Number(role.pct) || 0;
         const row = document.createElement('div');
         row.className = 'role-row';
         row.innerHTML = `
@@ -852,19 +1022,17 @@
           <div class="pct-wrap">
             <input type="number" min="0" max="100" step="1" inputmode="decimal" value="${role.pct}" data-role-pct="${role.id}" />
           </div>
-          <button type="button" class="ghost small" data-del-role="${role.id}" title="Remove role">✕</button>
+          <button type="button" class="btn-ghost" data-del-role="${role.id}" title="Remove role">✕</button>
         `;
         rolesListEl.appendChild(row);
       });
 
-      const roundedSum = Math.round(pctSum * 100) / 100;
-      roleSumBadgeEl.textContent = `${roundedSum}%`;
-      roleSumBadgeEl.className = `badge ${roundedSum === 100 ? 'ok' : 'warn'}`;
+      updateRoleSumBadge();
 
       rolesListEl.querySelectorAll('[data-role-name]').forEach(inp => {
         inp.addEventListener('input', () => {
           const r = state.roles.find(x => x.id === inp.dataset.roleName);
-          if (r) { r.name = inp.value; saveState(); renderStaffOnlyOptions(); }
+          if (r) { r.name = inp.value; saveState(); renderStaffRoleDropdowns(); }
         });
       });
 
@@ -882,10 +1050,7 @@
 
       rolesListEl.querySelectorAll('[data-del-role]').forEach(btn => {
         btn.addEventListener('click', () => {
-          if (state.roles.length <= 1) {
-            showToast('Keep at least one role.');
-            return;
-          }
+          if (state.roles.length <= 1) { showToast('Keep at least one role.'); return; }
           const id = btn.dataset.delRole;
           state.roles = state.roles.filter(r => r.id !== id);
           const fallbackId = state.roles[0].id;
@@ -899,19 +1064,20 @@
     function updateRoleSumBadge() {
       const pctSum = Math.round(state.roles.reduce((a, r) => a + (Number(r.pct) || 0), 0) * 100) / 100;
       roleSumBadgeEl.textContent = `${pctSum}%`;
-      roleSumBadgeEl.className = `badge ${pctSum === 100 ? 'ok' : 'warn'}`;
+      roleSumBadgeEl.className = `pill ${pctSum === 100 ? 'pill-ok' : 'pill-warn'}`;
     }
 
-    function renderStaffOnlyOptions() {
+    function renderStaffRoleDropdowns() {
       staffListEl.querySelectorAll('select[data-staff-role]').forEach(sel => {
-        const current = sel.value;
+        const cur = sel.value;
         sel.innerHTML = state.roles.map(r => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join('');
-        sel.value = current;
+        sel.value = cur;
       });
     }
 
     function renderStaff() {
       const payouts = computePayouts();
+      const showRoles = state.tipStyle !== 'hours';
       emptyStateEl.style.display = state.staff.length ? 'none' : 'block';
       staffListEl.innerHTML = '';
 
@@ -924,42 +1090,41 @@
         const decHrs = (emp.seconds / 3600).toFixed(2);
         const effRate = emp.seconds > 0 ? `$${((cents / 100) / (emp.seconds / 3600)).toFixed(2)}/hr` : '—';
 
-        let auditHtml = '';
+        let auditHtml = `<span>#${idx + 1}</span>`;
         if (emp.startTime && emp.endTime) {
           const mark = emp.mathOk === true
             ? '<span class="chk-ok">✓</span>'
             : emp.mathOk === false
-              ? '<span class="chk-warn">⚠ check</span>'
+              ? '<span class="chk-warn">⚠ verify</span>'
               : '';
           auditHtml = `<span>${emp.startTime} → ${emp.endTime} ${mark}</span>`;
-        } else {
-          auditHtml = `<span>#${idx + 1} • ${decHrs}h</span>`;
         }
 
         const card = document.createElement('div');
-        card.className = 'staff-card';
-        card.dataset.staffId = emp.id;
+        card.className = `staff-card${showRoles ? ' role-mode' : ''}`;
         card.innerHTML = `
           <div class="staff-top">
             <input class="staff-name-input" type="text" value="${escapeHtml(emp.name)}" data-staff-name="${emp.id}" placeholder="Employee Name" />
-            <div class="payout-pill" data-payout-for="${emp.id}">${formatMoney(cents)}</div>
+            <div class="payout-pill" data-payout-for="${emp.id}">${formatMoney(cents, state.wholeDollars)}</div>
           </div>
-          <div class="staff-controls">
-            <select data-staff-role="${emp.id}">${roleOptionsHtml}</select>
-            <input type="text" value="${secondsToHms(emp.seconds)}" data-staff-time="${emp.id}" placeholder="HH:MM:SS" title="Enter HH:MM:SS or decimal hours (e.g. 5.25)" style="text-align:right; font-variant-numeric:tabular-nums;" />
-            <button type="button" class="ghost small" data-del-staff="${emp.id}" title="Remove">✕</button>
+          <div class="staff-controls ${showRoles ? '' : 'hours-only'}">
+            ${showRoles ? `<select data-staff-role="${emp.id}">${roleOptionsHtml}</select>` : ''}
+            <input type="text" value="${secondsToHms(emp.seconds)}" data-staff-time="${emp.id}" placeholder="HH:MM:SS or 5.25" style="text-align:right; font-variant-numeric:tabular-nums;" />
+            <button type="button" class="btn-ghost" data-del-staff="${emp.id}" title="Remove">✕</button>
           </div>
           <div class="staff-meta">
             ${auditHtml}
-            <span data-rate-for="${emp.id}">${decHrs}h • ${effRate}</span>
+            <span data-rate-for="${emp.id}">${decHrs} hrs • ${effRate}</span>
           </div>
         `;
-        const sel = card.querySelector('select');
-        sel.value = state.roles.some(r => r.id === emp.roleId) ? emp.roleId : state.roles[0].id;
+
+        if (showRoles) {
+          const sel = card.querySelector('select');
+          sel.value = state.roles.some(r => r.id === emp.roleId) ? emp.roleId : state.roles[0].id;
+        }
         staffListEl.appendChild(card);
       });
 
-      // Bind inline edits
       staffListEl.querySelectorAll('[data-staff-name]').forEach(inp => {
         inp.addEventListener('input', () => {
           const emp = state.staff.find(s => s.id === inp.dataset.staffName);
@@ -999,7 +1164,7 @@
 
     function updateTotalsAndPayouts() {
       const poolCents = getTotalPoolCents();
-      totalPoolDisplayEl.value = formatMoney(poolCents);
+      totalPoolDisplayEl.textContent = formatMoney(poolCents);
 
       const payouts = computePayouts();
       let totalSec = 0;
@@ -1011,13 +1176,13 @@
         totalPaidCents += cents;
 
         const pill = staffListEl.querySelector(`[data-payout-for="${emp.id}"]`);
-        if (pill) pill.textContent = formatMoney(cents);
+        if (pill) pill.textContent = formatMoney(cents, state.wholeDollars);
 
         const rateEl = staffListEl.querySelector(`[data-rate-for="${emp.id}"]`);
         if (rateEl) {
           const decHrs = (emp.seconds / 3600).toFixed(2);
           const effRate = emp.seconds > 0 ? `$${((cents / 100) / (emp.seconds / 3600)).toFixed(2)}/hr` : '—';
-          rateEl.textContent = `${decHrs}h • ${effRate}`;
+          rateEl.textContent = `${decHrs} hrs • ${effRate}`;
         }
       });
 
@@ -1026,23 +1191,21 @@
 
       document.getElementById('kpiStaff').textContent = String(state.staff.length);
       document.getElementById('kpiHours').textContent = secondsToHms(totalSec);
-      document.getElementById('kpiPaid').textContent = formatMoney(totalPaidCents);
+      document.getElementById('kpiPaid').textContent = formatMoney(totalPaidCents, state.wholeDollars);
 
-      // Integrity badge
       const verifiedCount = state.staff.filter(s => s.mathOk === true).length;
       const mismatchCount = state.staff.filter(s => s.mathOk === false).length;
       if (state.expectedTotal !== null || verifiedCount > 0 || mismatchCount > 0) {
-        integrityBadgeEl.style.display = 'inline-block';
-        const mathPart = verifiedCount || mismatchCount
-          ? (mismatchCount ? ` • ⚠ ${mismatchCount} math` : ` • ${verifiedCount} math ✓`)
-          : '';
+        integrityBadgeEl.style.display = 'inline-flex';
         if (state.expectedTotal !== null) {
           const ok = state.staff.length === state.expectedTotal && mismatchCount === 0;
-          integrityBadgeEl.className = `badge ${ok ? 'ok' : 'warn'}`;
-          integrityBadgeEl.textContent = `${ok ? '✓' : '⚠'} ${state.staff.length}/${state.expectedTotal}${mathPart}`;
+          integrityBadgeEl.className = `pill ${ok ? 'pill-ok' : 'pill-warn'}`;
+          integrityBadgeEl.textContent = ok
+            ? `✓ ${state.staff.length}/${state.expectedTotal} verified`
+            : `⚠ ${state.staff.length}/${state.expectedTotal} staff`;
         } else {
-          integrityBadgeEl.className = `badge ${mismatchCount ? 'warn' : 'ok'}`;
-          integrityBadgeEl.textContent = `${state.staff.length} staff${mathPart}`;
+          integrityBadgeEl.className = `pill ${mismatchCount ? 'pill-warn' : 'pill-ok'}`;
+          integrityBadgeEl.textContent = mismatchCount ? `⚠ ${mismatchCount} time check` : `✓ ${verifiedCount} verified`;
         }
       } else {
         integrityBadgeEl.style.display = 'none';
@@ -1057,7 +1220,7 @@
     }
 
     // =========================================================================
-    // EVENT & TIP INPUT LISTENERS
+    // INPUT LISTENERS
     // =========================================================================
     [
       [evNameEl, 'name'],
@@ -1065,21 +1228,18 @@
       [evLocationEl, 'location'],
       [evDateEl, 'date']
     ].forEach(([el, key]) => {
-      el.addEventListener('input', () => {
-        state.event[key] = el.value;
-        saveState();
-      });
+      el.addEventListener('input', () => { state.event[key] = el.value; saveState(); });
     });
 
     cashTipsEl.addEventListener('input', () => { state.cashTips = cashTipsEl.value; saveState(); updateTotalsAndPayouts(); });
     cardTipsEl.addEventListener('input', () => { state.cardTips = cardTipsEl.value; saveState(); updateTotalsAndPayouts(); });
+    wholeDollarEl.addEventListener('change', () => { state.wholeDollars = wholeDollarEl.checked; saveState(); updateTotalsAndPayouts(); });
 
     document.querySelectorAll('#styleSeg button').forEach(btn => {
       btn.addEventListener('click', () => {
         state.tipStyle = btn.dataset.style;
         saveState();
-        syncStaticInputs();
-        updateTotalsAndPayouts();
+        renderAll();
       });
     });
 
@@ -1106,20 +1266,20 @@
     });
 
     document.getElementById('resetAllBtn').addEventListener('click', () => {
-      if (!confirm('Clear event details, tip totals, staff roster, and punch log?')) return;
+      if (!confirm('Start a new event? This clears event details, tips, staff, and voice punches.')) return;
       const keepRoles = state.roles;
+      const keepWhole = state.wholeDollars;
       state = structuredClone(DEFAULT_STATE);
       state.roles = keepRoles;
+      state.wholeDollars = keepWhole;
       saveState();
-      document.getElementById('debugRows').textContent = 'No scan yet.';
       renderAll();
-      showToast('Event reset.');
+      showToast('Ready for a new event.');
     });
 
-    // Input Tabs
-    document.querySelectorAll('#inputTabs .tab-btn').forEach(btn => {
+    document.querySelectorAll('#inputTabs .mode-tab').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('#inputTabs .tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('#inputTabs .mode-tab').forEach(b => b.classList.remove('active'));
         document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
         btn.classList.add('active');
         document.getElementById(`pane-${btn.dataset.tab}`).classList.add('active');
@@ -1129,37 +1289,24 @@
     // =========================================================================
     // TESSERACT.JS v7 ENGINE (VERIFIED 2-COL & 4-COL Y-BAND ROW LOCK)
     // =========================================================================
-    const ocrStatusEl = document.getElementById('ocrStatus');
     const ocrMetaEl = document.getElementById('ocrMeta');
     const progressWrapEl = document.getElementById('progressWrap');
     const progressBarEl = document.getElementById('progressBar');
-    const debugRowsEl = document.getElementById('debugRows');
-
-    function setOcrBadge(text, cls) {
-      ocrStatusEl.textContent = text;
-      ocrStatusEl.className = `badge ${cls}`;
-    }
 
     function getWorker() {
       if (workerPromise) return workerPromise;
-      setOcrBadge('Loading OCR Core...', 'info');
       progressWrapEl.style.display = 'block';
-      progressBarEl.style.width = '10%';
+      progressBarEl.style.width = '12%';
+      ocrMetaEl.textContent = 'Preparing scanner (cached offline after first use)...';
 
       workerPromise = Tesseract.createWorker('eng', 1, {
         logger: (m) => {
-          if (m.status) {
-            const pct = typeof m.progress === 'number' ? Math.round(m.progress * 100) : null;
-            ocrMetaEl.textContent = pct !== null ? `${m.status} (${pct}%)` : m.status;
-            if (pct !== null) progressBarEl.style.width = `${Math.max(8, pct)}%`;
+          if (typeof m.progress === 'number') {
+            progressBarEl.style.width = `${Math.max(10, Math.round(m.progress * 100))}%`;
           }
         }
-      }).then((w) => {
-        setOcrBadge('OCR Ready', 'ok');
-        return w;
       }).catch((err) => {
         workerPromise = null;
-        setOcrBadge('OCR Load Failed', 'err');
         throw err;
       });
       return workerPromise;
@@ -1189,7 +1336,7 @@
         d[i] = d[i + 1] = d[i + 2] = gray;
       }
       ctx.putImageData(imgData, 0, 0);
-      return { canvas, width: w, height: h };
+      return { canvas, height: h };
     }
 
     function extractWords(blocks) {
@@ -1202,11 +1349,7 @@
               const text = (word.text || '').trim();
               if (!text || !word.bbox) continue;
               const { x0, y0, x1, y1 } = word.bbox;
-              words.push({
-                text, x0, y0, x1, y1,
-                cy: (y0 + y1) / 2,
-                h: Math.max(1, y1 - y0)
-              });
+              words.push({ text, x0, y0, x1, y1, cy: (y0 + y1) / 2, h: Math.max(1, y1 - y0) });
             }
           }
         }
@@ -1249,11 +1392,7 @@
         medianH,
         rows: rows.map(r => {
           r.words.sort((a, b) => a.x0 - b.x0);
-          return {
-            y: Math.round(r.avgY),
-            words: r.words,
-            text: r.words.map(w => w.text).join(' ')
-          };
+          return { y: Math.round(r.avgY), words: r.words, text: r.words.map(w => w.text).join(' ') };
         })
       };
     }
@@ -1278,7 +1417,7 @@
     }
 
     function parsePeakBeverageRows(rows, medianH = 22) {
-      const parsedMeta = { number: '', name: '', date: '', location: '', expectedTotal: null, layout: '' };
+      const parsedMeta = { number: '', name: '', date: '', location: '', expectedTotal: null };
       const entries = [];
 
       const hmsRegex = /^\d{1,2}:\d{2}:\d{2}$/;
@@ -1295,7 +1434,6 @@
         const longDate = t.match(/\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4}\b/i);
         if (longDate && !parsedMeta.date) {
           parsedMeta.date = longDate[0];
-          // Peak Beverage puts Location directly beneath the event date line
           const nextRow = rows[i + 1];
           if (nextRow && !/guests|bartenders|details|venue|name/i.test(nextRow.text) && nextRow.text.length < 65) {
             parsedMeta.location = nextRow.text.trim();
@@ -1306,9 +1444,7 @@
           if (iso) isoDateFound = iso[1];
         }
         const resMatch = t.match(/(\d+)\s*[-–]\s*(\d+)\s+of\s+(\d+)\s+results/i);
-        if (resMatch) {
-          parsedMeta.expectedTotal = Number(resMatch[3]);
-        }
+        if (resMatch) parsedMeta.expectedTotal = Number(resMatch[3]);
       }
       if (!parsedMeta.date && isoDateFound) parsedMeta.date = isoDateFound;
 
@@ -1317,9 +1453,7 @@
       const maxContGap = Math.max(95, medianH * 3.8);
 
       if (isFourCol) {
-        parsedMeta.layout = '4-col';
         let hitFooter = false;
-
         for (const row of rows) {
           if (/\bof\s+\d+\s+results\b/i.test(row.text) || /^\s*save\b/i.test(row.text)) {
             hitFooter = true;
@@ -1338,10 +1472,9 @@
             const namePart = cleanNameText(row.words.filter(w => w.x1 <= cutoffX + 4).map(w => w.text).join(' '));
             if (isUiNoise(namePart)) continue;
 
-            const seconds = hmsToSeconds(durationWord.text);
             entries.push({
               name: namePart,
-              seconds,
+              seconds: hmsToSeconds(durationWord.text),
               y: row.y,
               lastY: row.y,
               startTime: null,
@@ -1355,10 +1488,7 @@
             const prev = entries[entries.length - 1];
             if ((row.y - prev.lastY) <= maxContGap) {
               const firstTime = timeWords[0];
-              const nameWords = firstTime
-                ? row.words.filter(w => w.x1 <= firstTime.x0 + 4)
-                : row.words;
-
+              const nameWords = firstTime ? row.words.filter(w => w.x1 <= firstTime.x0 + 4) : row.words;
               const extraName = cleanNameText(nameWords.map(w => w.text).join(' '));
               if (extraName && !isUiNoise(extraName)) {
                 prev.name = `${prev.name} ${extraName}`.trim();
@@ -1377,9 +1507,7 @@
           }
         }
       } else {
-        parsedMeta.layout = '2-col';
         let hitFooter = false;
-
         for (const row of rows) {
           if (/\bof\s+\d+\s+results\b/i.test(row.text) || /^\s*save\b/i.test(row.text)) {
             hitFooter = true;
@@ -1418,7 +1546,6 @@
 
       // Fallback: Staff tab Pending Hours ("7h", "5.25h")
       if (!entries.length) {
-        parsedMeta.layout = 'staff-pending';
         const decHrRegex = /^(\d+(?:\.\d+)?)h$/i;
         for (const row of rows) {
           const hrWords = row.words.filter(w => decHrRegex.test(w.text));
@@ -1428,14 +1555,7 @@
           const nameWords = row.words.filter(w => w.x1 < hrWord.x0 && !/^(bar|captain|tender|back|\d{1,2}:\d{2}[ap]m)$/i.test(w.text));
           const name = cleanNameText(nameWords.map(w => w.text).join(' '));
           if (isUiNoise(name)) continue;
-          entries.push({
-            name,
-            seconds: Math.round(hrs * 3600),
-            y: row.y,
-            startTime: null,
-            endTime: null,
-            mathOk: null
-          });
+          entries.push({ name, seconds: Math.round(hrs * 3600), y: row.y, startTime: null, endTime: null, mathOk: null });
         }
       }
 
@@ -1463,45 +1583,42 @@
           if (parsedMeta.date) state.event.date = parsedMeta.date;
           if (parsedMeta.location) state.event.location = parsedMeta.location;
         }
-      } else {
-        if (parsedMeta) {
-          if (!state.event.name && parsedMeta.name) state.event.name = parsedMeta.name;
-          if (!state.event.number && parsedMeta.number) state.event.number = parsedMeta.number;
-          if (!state.event.date && parsedMeta.date) state.event.date = parsedMeta.date;
-          if (!state.event.location && parsedMeta.location) state.event.location = parsedMeta.location;
-          if (parsedMeta.expectedTotal !== null) state.expectedTotal = parsedMeta.expectedTotal;
-        }
-        const existing = new Set(state.staff.map(s => normalizeKey(s.name)));
-        let added = 0;
-        for (const e of entries) {
-          const k = normalizeKey(e.name);
-          if (!existing.has(k)) {
-            state.staff.push(toStaffObj(e));
-            existing.add(k);
-            added++;
-          }
-        }
         saveState();
         renderAll();
-        return added;
+        return entries.length;
       }
 
+      if (parsedMeta) {
+        if (!state.event.name && parsedMeta.name) state.event.name = parsedMeta.name;
+        if (!state.event.number && parsedMeta.number) state.event.number = parsedMeta.number;
+        if (!state.event.date && parsedMeta.date) state.event.date = parsedMeta.date;
+        if (!state.event.location && parsedMeta.location) state.event.location = parsedMeta.location;
+        if (parsedMeta.expectedTotal !== null) state.expectedTotal = parsedMeta.expectedTotal;
+      }
+      const existing = new Set(state.staff.map(s => normalizeKey(s.name)));
+      let added = 0;
+      for (const e of entries) {
+        const k = normalizeKey(e.name);
+        if (!existing.has(k)) {
+          state.staff.push(toStaffObj(e));
+          existing.add(k);
+          added++;
+        }
+      }
       saveState();
       renderAll();
-      return entries.length;
+      return added;
     }
 
     async function runTesseractOCR(blob, sourceLabel, appendMode = false) {
       const t0 = performance.now();
       progressWrapEl.style.display = 'block';
-      progressBarEl.style.width = '5%';
-      ocrMetaEl.textContent = `Preparing image (${sourceLabel})...`;
+      progressBarEl.style.width = '10%';
+      ocrMetaEl.textContent = 'Reading timecard screenshot...';
 
       try {
         const worker = await getWorker();
         const { canvas, height } = await preprocessImage(blob);
-
-        setOcrBadge('Scanning...', 'info');
         const ret = await worker.recognize(canvas, {}, { blocks: true });
 
         const words = extractWords(ret.data.blocks);
@@ -1509,21 +1626,18 @@
         const { parsedMeta, entries } = parsePeakBeverageRows(rows, medianH);
 
         const countChanged = applyImportedEntries(entries, parsedMeta, appendMode);
-        const secs = ((performance.now() - t0) / 1000).toFixed(2);
+        const secs = ((performance.now() - t0) / 1000).toFixed(1);
 
         progressBarEl.style.width = '100%';
         setTimeout(() => { progressWrapEl.style.display = 'none'; }, 500);
 
-        setOcrBadge(`OCR Ready (${secs}s • ${parsedMeta.layout})`, 'ok');
         ocrMetaEl.textContent = appendMode
-          ? `Appended ${countChanged} new staff from ${sourceLabel} in ${secs}s.`
-          : `Imported ${entries.length} staff from ${sourceLabel} in ${secs}s.`;
-        debugRowsEl.textContent = rows.map(r => `[y:${String(r.y).padStart(4, ' ')}] ${r.text}`).join('\n') || '(No text found)';
-        showToast(appendMode ? `Added ${countChanged} staff` : `Scanned ${entries.length} staff`);
+          ? `Added ${countChanged} new staff from ${sourceLabel} (${secs}s).`
+          : `Loaded ${entries.length} staff from ${sourceLabel} (${secs}s).`;
+        showToast(appendMode ? `Added ${countChanged} staff` : `Loaded ${entries.length} staff`);
       } catch (err) {
         progressWrapEl.style.display = 'none';
-        setOcrBadge('OCR Error', 'err');
-        ocrMetaEl.textContent = err.message || String(err);
+        ocrMetaEl.textContent = `Could not scan image: ${err.message || err}`;
       }
     }
 
@@ -1540,32 +1654,25 @@
     });
 
     // =========================================================================
-    // CLIPBOARD / TEXT PASTE PARSER
+    // CLIPBOARD / PASTE PARSER
     // =========================================================================
     function parsePastedText(raw) {
       const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const entries = [];
-
       for (const line of lines) {
-        // Match HH:MM:SS (rightmost)
         const hmsMatches = [...line.matchAll(/\b(\d{1,2}:\d{2}:\d{2})\b/g)];
         if (hmsMatches.length) {
           const last = hmsMatches[hmsMatches.length - 1];
           const firstIdx = line.search(/\b(\d{4}-\d{2}-\d{2}|\d{1,2}:\d{2}:\d{2})\b/);
           const name = cleanNameText(line.slice(0, firstIdx));
-          if (!isUiNoise(name)) {
-            entries.push({ name, seconds: hmsToSeconds(last[1]) });
-          }
+          if (!isUiNoise(name)) entries.push({ name, seconds: hmsToSeconds(last[1]) });
           continue;
         }
-        // Match decimal hours like "5.25h" or tab-separated "Chris Hanks\t5.25"
         const decMatch = line.match(/^(.+?)[\t,\s]+(\d+(?:\.\d+)?)h?$/i);
         if (decMatch) {
           const name = cleanNameText(decMatch[1]);
           const hrs = parseFloat(decMatch[2]);
-          if (!isUiNoise(name) && !Number.isNaN(hrs)) {
-            entries.push({ name, seconds: Math.round(hrs * 3600) });
-          }
+          if (!isUiNoise(name) && !Number.isNaN(hrs)) entries.push({ name, seconds: Math.round(hrs * 3600) });
         }
       }
       return entries;
@@ -1575,20 +1682,19 @@
       const entries = parsePastedText(document.getElementById('pasteInput').value);
       if (!entries.length) { showToast('No valid Name + Time rows found.'); return; }
       applyImportedEntries(entries, null, false);
-      showToast(`Imported ${entries.length} staff from text.`);
+      showToast(`Imported ${entries.length} staff.`);
     });
 
     document.getElementById('parseAppendBtn').addEventListener('click', () => {
       const entries = parsePastedText(document.getElementById('pasteInput').value);
       if (!entries.length) { showToast('No valid Name + Time rows found.'); return; }
       const added = applyImportedEntries(entries, null, true);
-      showToast(`Appended ${added} new staff.`);
+      showToast(`Added ${added} new staff.`);
     });
 
     document.getElementById('pasteClipBtn').addEventListener('click', async () => {
       try {
-        const text = await navigator.clipboard.readText();
-        document.getElementById('pasteInput').value = text;
+        document.getElementById('pasteInput').value = await navigator.clipboard.readText();
         showToast('Clipboard pasted.');
       } catch {
         showToast('Tap inside the box and paste manually.');
@@ -1596,7 +1702,7 @@
     });
 
     // =========================================================================
-    // VERBAL CLOCK-IN / CLOCK-OUT (TWO-STEP WEB SPEECH API)
+    // VOICE CLOCK-IN / CLOCK-OUT (TWO-STEP WEB SPEECH API)
     // =========================================================================
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     const micAutoBtn = document.getElementById('micAutoBtn');
@@ -1612,7 +1718,7 @@
 
     if (!SpeechRec) {
       [micAutoBtn, micInBtn, micOutBtn].forEach(b => b.disabled = true);
-      heardBox.innerHTML = '<span class="muted">Web Speech API not supported in this browser.</span>';
+      heardBox.innerHTML = '<span class="helper-text">Voice input is not supported in this browser.</span>';
     } else {
       recognition = new SpeechRec();
       recognition.lang = 'en-US';
@@ -1626,7 +1732,7 @@
           heardBox.innerHTML = `<strong>Clocking ${lockedAction}</strong> — say employee name (optional: "at 10:30 PM")...`;
         } else {
           heardBox.classList.remove('awaiting');
-          heardBox.innerHTML = '<span class="muted">Listening...</span>';
+          heardBox.innerHTML = '<span class="helper-text">Listening...</span>';
         }
       };
 
@@ -1640,7 +1746,7 @@
         }
         if (interim && !finalTranscript) {
           const prefix = lockedAction ? `<strong>[${lockedAction}]</strong> ` : '';
-          heardBox.innerHTML = `${prefix}<span class="muted">${escapeHtml(interim)}...</span>`;
+          heardBox.innerHTML = `${prefix}<span class="helper-text">${escapeHtml(interim)}...</span>`;
         }
         if (finalTranscript) handleSpokenCommand(finalTranscript.trim());
       };
@@ -1648,7 +1754,7 @@
       recognition.onerror = (e) => {
         if (e.error === 'aborted') return;
         heardBox.classList.remove('awaiting');
-        heardBox.innerHTML = `<span class="muted">Speech error: ${escapeHtml(e.error)}</span>`;
+        heardBox.innerHTML = `<span class="helper-text">Mic error: ${escapeHtml(e.error)}</span>`;
         lockedAction = null;
         resetMicUi();
       };
@@ -1677,14 +1783,11 @@
       try { recognition.abort(); } catch {}
       setTimeout(() => {
         try { recognition.start(); }
-        catch (err) { heardBox.innerHTML = `<span class="muted">Mic busy — tap again.</span>`; }
+        catch { heardBox.innerHTML = '<span class="helper-text">Mic busy — tap again.</span>'; }
       }, 120);
     }
 
-    function toTitleCase(s) {
-      return s.replace(/\b\w/g, c => c.toUpperCase());
-    }
-
+    function toTitleCase(s) { return s.replace(/\b\w/g, c => c.toUpperCase()); }
     function normalizeSpokenTime(str) {
       let t = str.toLowerCase().replace(/\./g, '').trim();
       t = t.replace(/\b(\d{1,2})(\d{2})\b/, '$1:$2');
@@ -1710,14 +1813,13 @@
       if (lockedAction) {
         const stripped = clean.replace(/^(?:clock(?:ed)?\s+)?(?:in|out)\s+/i, '').trim();
         if (!stripped || /^(?:clock(?:ed)?\s+)?(?:in|out)$/i.test(stripped)) {
-          heardBox.innerHTML = `Heard: "${escapeHtml(transcript)}" — didn't catch a name. Tap again.`;
+          heardBox.innerHTML = `Heard "${escapeHtml(transcript)}" — didn't catch a name.`;
           lockedAction = null;
           return;
         }
         const m = stripped.match(/^(.+?)(?:\s+at\s+(.+))?$/i);
         const name = toTitleCase(m[1].trim());
-        const rawTime = m[2] || null;
-        recordPunch(lockedAction, name, rawTime);
+        recordPunch(lockedAction, name, m[2] || null);
         heardBox.innerHTML = `Logged <strong>${lockedAction}</strong> for <strong>${escapeHtml(name)}</strong>`;
         lockedAction = null;
         return;
@@ -1728,7 +1830,7 @@
         lockedAction = actionOnly[1].toUpperCase();
         autoRelisten = true;
         heardBox.classList.add('awaiting');
-        heardBox.innerHTML = `Got <strong>CLOCK ${lockedAction}</strong> — reopening mic for employee name...`;
+        heardBox.innerHTML = `Got <strong>CLOCK ${lockedAction}</strong> — reopening mic for name...`;
         return;
       }
 
@@ -1739,7 +1841,7 @@
       } else {
         m = clean.match(/^(.+?)\s+(?:clocked?\s+)?(in|out)(?:\s+at\s+(.+))?$/i);
         if (!m) {
-          heardBox.innerHTML = `Heard: "${escapeHtml(transcript)}" — say "Clock in [Name]" or tap 🟢/🔴.`;
+          heardBox.innerHTML = `Heard "${escapeHtml(transcript)}" — try tapping Clock IN or Clock OUT.`;
           return;
         }
         [, name, action, rawTime] = m;
@@ -1763,7 +1865,7 @@
         const matchIn = state.punches.find(p => p.action === 'IN' && normalizeKey(p.name) === key);
         if (matchIn) {
           let diff = Math.round((effectiveTs - matchIn.ts) / 1000);
-          if (diff < 0) diff += 86400; // Crossed midnight
+          if (diff < 0) diff += 86400;
           shiftSec = diff;
         }
       }
@@ -1780,10 +1882,10 @@
         const div = document.createElement('div');
         div.className = 'log-item';
         div.innerHTML = `
-          <span><span class="${p.action === 'IN' ? 'tag-in' : 'tag-out'}">${p.action}</span> &nbsp;${escapeHtml(p.name)}</span>
+          <span><span class="${p.action === 'IN' ? 'tag-in' : 'tag-out'}">${p.action}</span> &nbsp;<strong>${escapeHtml(p.name)}</strong></span>
           <span>
-            ${escapeHtml(p.timeDisplay)} <span class="muted">(${p.source}${shiftText})</span>
-            <button type="button" class="ghost small" data-del-punch="${p.id}" style="padding:2px 6px; margin-left:4px;">✕</button>
+            ${escapeHtml(p.timeDisplay)} <span class="helper-text">(${p.source}${shiftText})</span>
+            <button type="button" class="btn-ghost" data-del-punch="${p.id}" style="padding:2px 6px; margin-left:4px;">✕</button>
           </span>
         `;
         punchLog.appendChild(div);
@@ -1810,33 +1912,21 @@
 
     document.getElementById('pushVoiceBtn').addEventListener('click', () => {
       const completed = state.punches.filter(p => p.action === 'OUT' && p.shiftSec !== null);
-      if (!completed.length) {
-        showToast('No completed IN → OUT voice shifts yet.');
-        return;
-      }
+      if (!completed.length) { showToast('No completed IN → OUT voice shifts yet.'); return; }
       let added = 0;
       const defaultRoleId = state.roles[0].id;
       for (const p of completed) {
         const k = normalizeKey(p.name);
         const existing = state.staff.find(s => normalizeKey(s.name) === k);
-        if (existing) {
-          existing.seconds = p.shiftSec;
-        } else {
-          state.staff.push({
-            id: uid(),
-            name: p.name,
-            roleId: defaultRoleId,
-            seconds: p.shiftSec,
-            startTime: null,
-            endTime: null,
-            mathOk: null
-          });
+        if (existing) existing.seconds = p.shiftSec;
+        else {
+          state.staff.push({ id: uid(), name: p.name, roleId: defaultRoleId, seconds: p.shiftSec, startTime: null, endTime: null, mathOk: null });
           added++;
         }
       }
       saveState();
       renderAll();
-      showToast(`Synced ${completed.length} voice shift(s) to roster (${added} new).`);
+      showToast(`Synced ${completed.length} shift(s) to roster (${added} new).`);
     });
 
     // =========================================================================
@@ -1850,7 +1940,7 @@
       const styleLabel = { hours: 'By Hours', role: 'By Role %', role_hours: 'Role % + Hours' }[state.tipStyle];
 
       const lines = [];
-      const header = [state.event.number, state.event.name].filter(Boolean).join(' - ') || 'Tip Split Summary';
+      const header = [state.event.number, state.event.name].filter(Boolean).join(' - ') || 'The Splitter — Tip Summary';
       lines.push(header);
       if (state.event.date || state.event.location) {
         lines.push([state.event.date, state.event.location].filter(Boolean).join(' • '));
@@ -1858,17 +1948,16 @@
 
       const cashVal = parseFloat(state.cashTips) || 0;
       const cardVal = parseFloat(state.cardTips) || 0;
-      const poolBreakdown = (cashVal > 0 && cardVal > 0)
-        ? ` (Cash $${cashVal.toFixed(2)} + Card $${cardVal.toFixed(2)})`
-        : '';
-      lines.push(`Tip Pool: ${formatMoney(poolCents)}${poolBreakdown} | Mode: ${styleLabel}`);
+      const breakdown = (cashVal > 0 && cardVal > 0) ? ` (Cash $${cashVal.toFixed(2)} + Card $${cardVal.toFixed(2)})` : '';
+      const roundTag = state.wholeDollars ? ' • Whole Dollars' : '';
+      lines.push(`Tip Pool: ${formatMoney(poolCents)}${breakdown} | ${styleLabel}${roundTag}`);
       lines.push(`Staff: ${state.staff.length} | Total Time: ${secondsToHms(totalSec)} (${(totalSec / 3600).toFixed(2)}h)`);
       lines.push('------------------------------');
 
       state.staff.forEach(emp => {
         const cents = payouts.get(emp.id) || 0;
         const roleTag = state.tipStyle === 'hours' ? '' : ` [${roleMap.get(emp.roleId) || 'Staff'}]`;
-        lines.push(`${emp.name || 'Unnamed'}${roleTag} — ${secondsToHms(emp.seconds)} — ${formatMoney(cents)}`);
+        lines.push(`${emp.name || 'Unnamed'}${roleTag} — ${secondsToHms(emp.seconds)} — ${formatMoney(cents, state.wholeDollars)}`);
       });
 
       return lines.join('\n');
@@ -1879,7 +1968,7 @@
       const text = buildSummaryText();
       try {
         await navigator.clipboard.writeText(text);
-        showToast('Payout summary copied to clipboard.');
+        showToast('Payout summary copied!');
       } catch {
         const ta = document.createElement('textarea');
         ta.value = text;
@@ -1887,7 +1976,7 @@
         ta.select();
         document.execCommand('copy');
         ta.remove();
-        showToast('Payout summary copied.');
+        showToast('Payout summary copied!');
       }
     });
 
@@ -1920,16 +2009,11 @@
     });
 
     // =========================================================================
-    // SERVICE WORKER REGISTRATION & WEB SHARE TARGET HANDOFF
+    // SERVICE WORKER & WEB SHARE TARGET HANDOFF
     // =========================================================================
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', async () => {
-        try {
-          await navigator.serviceWorker.register('./sw.js');
-          document.getElementById('pwaStatus').textContent = 'Field Tip Calculator • PWA Active';
-        } catch (err) {
-          document.getElementById('pwaStatus').textContent = 'Field Tip Calculator';
-        }
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
 
@@ -1943,16 +2027,15 @@
             const blob = await res.blob();
             const fname = res.headers.get('X-Shared-Filename') || 'Android Share';
             await cache.delete('/latest-timecard');
-            history.replaceState({}, '', './');
+            history.replaceState({}, '', './index.html');
             runTesseractOCR(blob, fname, false);
           }
-        } catch (err) {
+        } catch {
           showToast('Could not read shared screenshot.');
         }
       }
     })();
 
-    // Initial render
     renderAll();
   </script>
 </body>

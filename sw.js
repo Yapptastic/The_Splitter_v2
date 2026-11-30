@@ -1,17 +1,19 @@
-const APP_CACHE = 'splitter-app-v4';
+const APP_CACHE = 'splitter-app-v5';
 const OCR_CACHE = 'splitter-ocr-assets-v1';
 const SHARED_CACHE = 'shared-media';
 
 const APP_SHELL = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(APP_CACHE)
-      .then((cache) => cache.addAll(APP_SHELL))
+      .then((cache) => Promise.allSettled(APP_SHELL.map((url) => cache.add(url))))
       .then(() => self.skipWaiting())
   );
 });
@@ -47,16 +49,16 @@ self.addEventListener('fetch', (event) => {
           await cache.put('/latest-timecard', new Response(file, { headers }));
         }
       } catch (err) {
-        // Redirect anyway so app opens cleanly
+        // Still redirect into the app cleanly
       }
-      return Response.redirect('./?shared=1', 303);
+      return Response.redirect('./index.html?shared=1', 303);
     })());
     return;
   }
 
   if (event.request.method !== 'GET') return;
 
-  // 2. Cache-first for Tesseract.js CDN scripts, WASM core, and English traineddata (offline venues)
+  // 2. Cache-first for Tesseract.js CDN scripts, WASM core, and English traineddata
   const isOcrAsset =
     url.hostname.includes('jsdelivr.net') ||
     url.hostname.includes('unpkg.com') ||
@@ -82,7 +84,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. Network-first with cache fallback for same-origin app files (keeps updates fresh)
+  // 3. Network-first with cache fallback for same-origin app assets
   if (url.origin === self.location.origin) {
     event.respondWith((async () => {
       const cache = await caches.open(APP_CACHE);
