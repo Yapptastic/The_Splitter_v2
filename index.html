@@ -16,7 +16,7 @@
     :root {
       color-scheme: light only;
 
-      /* Warm Ivory Surfaces (constant warm foundation) */
+      /* Warm Ivory Foundation */
       --ivory-bg: #FAF6F0;
       --ivory-card: #FFFDF9;
       --ivory-inset: #F5EFE6;
@@ -28,21 +28,21 @@
       --ink-soft: #5C495B;
       --ink-muted: #847080;
 
-      /* Dynamic Jewel Theme Slot 1: Primary (Default: Ruby) */
+      /* Jewel Theme Slot 1: Primary (Default: Ruby) */
       --primary: #9B1B30;
       --primary-dark: #781324;
       --primary-soft: #FCEEF0;
       --primary-border: #EAB8C0;
       --primary-rgb: 155, 27, 48;
 
-      /* Dynamic Jewel Theme Slot 2: Secondary (Default: Amethyst) */
+      /* Jewel Theme Slot 2: Secondary (Default: Amethyst) */
       --secondary: #6B3FA0;
       --secondary-dark: #522E7E;
       --secondary-soft: #F3ECFA;
       --secondary-border: #D5C0EC;
       --secondary-rgb: 107, 63, 160;
 
-      /* Dynamic Jewel Theme Slot 3: Highlight (Default: Citrine) */
+      /* Jewel Theme Slot 3: Highlight (Default: Citrine) */
       --highlight: #B9730B;
       --highlight-dark: #8A5408;
       --highlight-soft: #FEF6E4;
@@ -59,7 +59,7 @@
 
       --radius: 14px;
       --shadow-sm: 0 2px 8px rgba(42, 27, 46, 0.05);
-      --shadow-md: 0 8px 24px rgba(42, 27, 46, 0.12);
+      --shadow-md: 0 10px 30px rgba(42, 27, 46, 0.14);
     }
 
     * {
@@ -68,6 +68,8 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html { scroll-behavior: smooth; }
+
     body {
       margin: 0;
       padding: 0 0 92px;
@@ -75,13 +77,119 @@
       color: var(--ink);
     }
 
-    /* Jewel-Toned App Header */
+    /* =========================================================================
+       OPENING LAUNCH / OPTION SCREEN
+       ========================================================================= */
+    .launch-screen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, var(--ivory-bg) 0%, var(--primary-soft) 55%, var(--highlight-soft) 100%);
+      z-index: 150;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: calc(16px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
+      overflow-y: auto;
+    }
+    .launch-screen.open { display: flex; }
+
+    .launch-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--ivory-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      margin: auto;
+    }
+    .launch-hero {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 58%, var(--secondary-dark) 100%);
+      color: #FFFDF9;
+      padding: 22px 18px 20px;
+      text-align: center;
+    }
+    .launch-logo-wrap {
+      width: 68px;
+      height: 68px;
+      border-radius: 18px;
+      background: #FAF6F0;
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+    }
+    .launch-hero h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+    .launch-hero p {
+      margin: 4px 0 0;
+      font-size: 0.84rem;
+      color: rgba(255, 253, 249, 0.86);
+    }
+    .launch-body {
+      padding: 16px;
+    }
+    .launch-section-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-soft);
+    }
+    .launch-last-box {
+      background: var(--ivory-inset);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin: 12px 0;
+    }
+    .launch-last-title {
+      font-weight: 800;
+      font-size: 0.94rem;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+    .launch-last-meta {
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+      line-height: 1.4;
+    }
+    .launch-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 12px;
+    }
+    .launch-actions button {
+      width: 100%;
+      padding: 13px 14px;
+      font-size: 0.95rem;
+    }
+    .launch-clock-note {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      margin: 8px 0 0;
+    }
+
+    /* =========================================================================
+       JEWEL-TONED APP HEADER
+       ========================================================================= */
     .app-header {
       background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 58%, var(--secondary-dark) 100%);
       color: #FFFDF9;
-      padding: calc(14px + env(safe-area-inset-top)) 14px 15px;
+      padding: calc(13px + env(safe-area-inset-top)) 14px 14px;
       box-shadow: 0 4px 16px rgba(var(--primary-rgb), 0.25);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .header-inner {
       max-width: 720px;
@@ -96,10 +204,11 @@
       align-items: center;
       gap: 10px;
       min-width: 0;
+      cursor: pointer;
     }
     .brand-logo {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
       background: #FAF6F0;
       padding: 3px;
@@ -111,15 +220,15 @@
     }
     .brand h1 {
       margin: 0;
-      font-size: 1.28rem;
+      font-size: 1.24rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1.1;
     }
     .brand p {
       margin: 2px 0 0;
-      font-size: 0.74rem;
-      color: rgba(255, 253, 249, 0.84);
+      font-size: 0.73rem;
+      color: rgba(255, 253, 249, 0.85);
       font-weight: 500;
       white-space: nowrap;
       overflow: hidden;
@@ -128,7 +237,7 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       flex-shrink: 0;
     }
     .header-btn {
@@ -143,7 +252,7 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      max-width: 132px;
+      max-width: 128px;
     }
     .header-btn:active { background: rgba(255, 253, 249, 0.28); }
     .profile-name-trunc {
@@ -152,15 +261,33 @@
       white-space: nowrap;
     }
     .dot-swatch {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       border: 1.5px solid #FFFDF9;
       background: var(--highlight);
       flex-shrink: 0;
     }
 
-    /* Active Shift Banner (when auto-clocked in) */
+    /* Quick Utility Bar under header */
+    .quick-nav {
+      max-width: 720px;
+      margin: 0 auto 12px;
+      padding: 0 12px;
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .quick-nav-group {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Active Shift Banner */
     .shift-banner {
       max-width: 720px;
       margin: 0 auto 12px;
@@ -204,6 +331,7 @@
       padding: 15px;
       margin-bottom: 14px;
       box-shadow: var(--shadow-sm);
+      scroll-margin-top: 14px;
     }
     .card-head {
       display: flex;
@@ -211,6 +339,7 @@
       align-items: center;
       gap: 8px;
       margin-bottom: 12px;
+      flex-wrap: wrap;
     }
     .card-title {
       margin: 0;
@@ -224,6 +353,7 @@
       gap: 6px;
     }
     .card-title.secondary { color: var(--secondary); }
+    .card-title.highlight { color: var(--highlight-dark); }
 
     /* Form Grids & Inputs */
     .grid-2 {
@@ -260,6 +390,119 @@
       min-height: 92px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 0.82rem;
+    }
+
+    /* Cash Bill Calculator */
+    .bill-calc-toggle {
+      width: 100%;
+      margin-top: 10px;
+      background: var(--ivory-inset);
+      color: var(--ink);
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .bill-calc-toggle.active {
+      background: var(--highlight-soft);
+      border-style: solid;
+      border-color: var(--highlight-border);
+      color: var(--highlight-dark);
+    }
+    .bill-calc-panel {
+      display: none;
+      margin-top: 8px;
+      background: var(--ivory-inset);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+    }
+    .bill-calc-panel.open { display: block; }
+    .bill-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 400px) {
+      .bill-grid { grid-template-columns: 1fr; }
+    }
+    .bill-row {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .bill-denom {
+      font-weight: 900;
+      font-size: 0.9rem;
+      color: var(--emerald);
+      min-width: 42px;
+      font-variant-numeric: tabular-nums;
+    }
+    .bill-stepper {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .bill-step-btn {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 7px;
+      background: var(--ivory-inset);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      font-size: 1rem;
+      font-weight: 800;
+    }
+    .bill-qty {
+      width: 46px !important;
+      padding: 4px 5px !important;
+      text-align: center;
+      font-size: 0.88rem !important;
+      font-weight: 700;
+      background: var(--ivory-card) !important;
+    }
+    .bill-sub {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      min-width: 44px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .bill-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .coins-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+    .coins-wrap input {
+      width: 82px;
+      padding: 6px 8px;
+      font-size: 0.85rem;
+      background: #FFFFFF;
     }
 
     /* Highlight Summary Banner */
@@ -407,6 +650,7 @@
 
     .btn-soft { background: var(--ivory-inset); color: var(--ink); border: 1px solid var(--border-strong); }
     .btn-secondary-soft { background: var(--secondary-soft); color: var(--secondary-dark); border: 1px solid var(--secondary-border); }
+    .btn-highlight-soft { background: var(--highlight-soft); color: var(--highlight-dark); border: 1px solid var(--highlight-border); }
     .btn-ghost { background: transparent; color: var(--ink-muted); border: 1px solid var(--border); padding: 6px 9px; font-size: 0.8rem; }
     .btn-danger-soft { background: var(--danger-soft); color: var(--danger); border: 1px solid #F2B8BC; }
 
@@ -429,6 +673,7 @@
     }
     .pill-ok { background: var(--emerald-soft); color: var(--emerald); }
     .pill-warn { background: var(--warn-soft); color: var(--warn); }
+    .pill-highlight { background: var(--highlight-soft); color: var(--highlight-dark); border: 1px solid var(--highlight-border); }
 
     /* Input Mode Tabs */
     .mode-tabs {
@@ -608,16 +853,85 @@
     .chk-ok { color: var(--emerald); font-weight: 800; }
     .chk-warn { color: var(--warn); font-weight: 800; }
 
+    /* =========================================================================
+       BOTTOM PAYOUT BREAKDOWN CARD (RESTORED)
+       ========================================================================= */
+    .breakdown-card {
+      background: linear-gradient(180deg, #FFFDF9 0%, var(--highlight-soft) 100%);
+      border: 1.5px solid var(--highlight-border);
+    }
+    .breakdown-meta {
+      background: #FFFDF9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 11px;
+      font-size: 0.82rem;
+      color: var(--ink-soft);
+      line-height: 1.45;
+    }
+    .breakdown-meta strong { color: var(--ink); }
+    .bd-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #FFFDF9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 0.84rem;
+      margin-bottom: 10px;
+    }
+    .bd-table th, .bd-table td {
+      padding: 8px 9px;
+      text-align: left;
+      border-bottom: 1px solid var(--ivory-inset);
+    }
+    .bd-table th {
+      background: var(--ivory-inset);
+      color: var(--ink-soft);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 800;
+    }
+    .bd-table td.num, .bd-table th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .bd-table tr:last-child td { border-bottom: none; }
+    .bd-table tfoot td {
+      background: var(--highlight-soft);
+      font-weight: 900;
+      color: var(--ink);
+      border-top: 1.5px solid var(--highlight-border);
+    }
+    .bd-role-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--secondary-dark);
+      background: var(--secondary-soft);
+      border-radius: 99px;
+      padding: 1px 7px;
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+    .bd-payout-cell {
+      font-weight: 900;
+      color: var(--primary);
+    }
+
     /* Profile & Theme Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(42, 27, 46, 0.56);
+      background: rgba(42, 27, 46, 0.58);
       backdrop-filter: blur(4px);
       display: none;
       align-items: flex-end;
       justify-content: center;
-      z-index: 200;
+      z-index: 220;
       padding: 12px;
     }
     .modal-backdrop.open { display: flex; }
@@ -650,7 +964,7 @@
       display: flex;
       gap: 7px;
       flex-wrap: wrap;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .profile-chip {
       display: inline-flex;
@@ -782,7 +1096,7 @@
       gap: 8px;
     }
     .bottom-inner .btn-primary { flex: 1; padding: 12px; font-size: 0.94rem; }
-    .bottom-inner .btn-secondary-soft { padding: 12px 16px; }
+    .bottom-inner .btn-secondary-soft { padding: 12px 15px; }
 
     /* Toast */
     .toast {
@@ -810,24 +1124,68 @@
 
   <div id="toast" class="toast"></div>
 
-  <!-- JEWEL-TONED HEADER WITH EMBEDDED AXE & MONEY ROLL LOGO -->
-  <header class="app-header">
-    <div class="header-inner">
-      <div class="brand">
-        <div class="brand-logo" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="38" height="38" xmlns="http://www.w3.org/2000/svg">
-            <rect id="logoFrame" x="2" y="2" width="60" height="60" rx="14" fill="#9B1B30" stroke="#E5A024" stroke-width="2.5"/>
-            <circle id="logoInner" cx="32" cy="32" r="22" fill="#781324"/>
-            <!-- Rolled bills -->
+  <!-- =========================================================================
+       OPENING LAUNCH / OPTION SCREEN
+       ========================================================================= -->
+  <div class="launch-screen" id="launchScreen" role="dialog" aria-modal="true" aria-label="Welcome to The Splitter">
+    <div class="launch-card">
+      <div class="launch-hero">
+        <div class="launch-logo-wrap" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="58" height="58" xmlns="http://www.w3.org/2000/svg">
+            <rect class="svg-logo-frame" x="2" y="2" width="60" height="60" rx="14" fill="#9B1B30" stroke="#E5A024" stroke-width="2.5"/>
+            <circle class="svg-logo-inner" cx="32" cy="32" r="22" fill="#781324"/>
             <rect x="13" y="36" width="38" height="14" rx="6" fill="#2E7D4F" stroke="#FAF6F0" stroke-width="1.6"/>
             <ellipse cx="17" cy="43" rx="4.2" ry="6.8" fill="#E6F4EA" stroke="#2E7D4F" stroke-width="1.5"/>
-            <rect id="logoBand" x="28" y="36.8" width="8" height="12.4" fill="#F0B230"/>
-            <!-- Split notch -->
-            <polygon id="logoNotch" points="30,35.5 35,35.5 32,42" fill="#781324"/>
-            <!-- Axe handle -->
+            <rect class="svg-logo-band" x="28" y="36.8" width="8" height="12.4" fill="#F0B230"/>
+            <polygon class="svg-logo-notch" points="30,35.5 35,35.5 32,42" fill="#781324"/>
             <polygon points="43,13 48,17 22,49 17,45" fill="#F6E0B5" stroke="#2A1B2E" stroke-width="1.3"/>
-            <!-- Axe head -->
-            <polygon id="logoBlade" points="35,15 43,22 37,37 28,39 25,28" fill="#F5B937" stroke="#2A1B2E" stroke-width="1.3"/>
+            <polygon class="svg-logo-blade" points="35,15 43,22 37,37 28,39 25,28" fill="#F5B937" stroke="#2A1B2E" stroke-width="1.3"/>
+            <polygon points="25,28 28,39 30.8,37 28,27.5" fill="#FFFBF0"/>
+          </svg>
+        </div>
+        <h1>The Splitter</h1>
+        <p>Select your profile &amp; choose how to begin</p>
+      </div>
+
+      <div class="launch-body">
+        <div class="launch-section-label">
+          <span>Active Profile</span>
+          <button type="button" class="btn-secondary-soft btn-sm" id="launchManageProfilesBtn" style="padding:4px 9px; font-size:0.74rem;">+ Edit / Theme</button>
+        </div>
+        <div class="profile-chips" id="launchProfileChips"></div>
+
+        <div class="launch-last-box" id="launchLastBox">
+          <div class="launch-last-title" id="launchLastTitle">No previous event saved</div>
+          <div class="launch-last-meta" id="launchLastMeta">Start a new event to begin tracking tips and timecards.</div>
+        </div>
+
+        <div class="launch-actions">
+          <button type="button" class="btn-secondary" id="launchResumeBtn">▶ Resume Last Event</button>
+          <button type="button" class="btn-primary" id="launchNewBtn">✨ Start New Event</button>
+        </div>
+        <p class="launch-clock-note" id="launchClockNote">
+          Starting a new event automatically clocks in your active profile.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       JEWEL-TONED HEADER
+       ========================================================================= -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand" id="openLaunchFromBrand" title="Back to Start Screen">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="36" height="36" xmlns="http://www.w3.org/2000/svg">
+            <rect class="svg-logo-frame" x="2" y="2" width="60" height="60" rx="14" fill="#9B1B30" stroke="#E5A024" stroke-width="2.5"/>
+            <circle class="svg-logo-inner" cx="32" cy="32" r="22" fill="#781324"/>
+            <rect x="13" y="36" width="38" height="14" rx="6" fill="#2E7D4F" stroke="#FAF6F0" stroke-width="1.6"/>
+            <ellipse cx="17" cy="43" rx="4.2" ry="6.8" fill="#E6F4EA" stroke="#2E7D4F" stroke-width="1.5"/>
+            <rect class="svg-logo-band" x="28" y="36.8" width="8" height="12.4" fill="#F0B230"/>
+            <polygon class="svg-logo-notch" points="30,35.5 35,35.5 32,42" fill="#781324"/>
+            <polygon points="43,13 48,17 22,49 17,45" fill="#F6E0B5" stroke="#2A1B2E" stroke-width="1.3"/>
+            <polygon class="svg-logo-blade" points="35,15 43,22 37,37 28,39 25,28" fill="#F5B937" stroke="#2A1B2E" stroke-width="1.3"/>
             <polygon points="25,28 28,39 30.8,37 28,27.5" fill="#FFFBF0"/>
           </svg>
         </div>
@@ -841,10 +1199,22 @@
           <span class="dot-swatch"></span>
           <span class="profile-name-trunc" id="headerProfileLabel">Profiles</span>
         </button>
-        <button type="button" class="header-btn" id="resetAllBtn">New Event</button>
+        <button type="button" class="header-btn" id="openLaunchBtn" title="Start screen">Start</button>
       </div>
     </div>
   </header>
+
+  <!-- QUICK ACTION BAR: JUMP TO STAFF / NEW EVENT / RESET WHOLE FORM -->
+  <div class="quick-nav">
+    <div class="quick-nav-group">
+      <button type="button" class="btn-secondary-soft btn-sm" id="jumpStaffBtn">↓ Staff Field</button>
+      <button type="button" class="btn-highlight-soft btn-sm" id="jumpBreakdownBtn">↓ Breakdown</button>
+    </div>
+    <div class="quick-nav-group">
+      <button type="button" class="btn-soft btn-sm" id="newEventBtn">New Event</button>
+      <button type="button" class="btn-danger-soft btn-sm" id="resetWholeFormBtn">Reset Form</button>
+    </div>
+  </div>
 
   <!-- LIVE SHIFT STATUS BANNER FOR ACTIVE PROFILE -->
   <div class="shift-banner" id="shiftBanner">
@@ -860,7 +1230,7 @@
   <main class="container">
 
     <!-- 1. EVENT DETAILS -->
-    <section class="card">
+    <section class="card" id="eventSection">
       <div class="card-head">
         <h2 class="card-title">Event Details</h2>
         <span id="integrityBadge" class="pill pill-ok" style="display:none;"></span>
@@ -885,8 +1255,8 @@
       </div>
     </section>
 
-    <!-- 2. TIP POOL & TIPPING STYLE -->
-    <section class="card">
+    <!-- 2. TIP POOL, CASH BILL CALCULATOR & TIPPING STYLE -->
+    <section class="card" id="tipsSection">
       <div class="card-head">
         <h2 class="card-title">Tip Pool &amp; Style</h2>
       </div>
@@ -899,6 +1269,26 @@
         <div class="field">
           <label for="cardTips">Card / Gratuity ($)</label>
           <input id="cardTips" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" />
+        </div>
+      </div>
+
+      <!-- CASH BILL CALCULATOR INSIDE TIPS FIELD -->
+      <button type="button" class="bill-calc-toggle" id="billCalcToggle" aria-expanded="false">
+        <span>💵 Cash Bill Calculator</span>
+        <span id="billCalcSummaryTag" class="helper-text" style="font-weight:700;">Tap to count bills ▾</span>
+      </button>
+
+      <div class="bill-calc-panel" id="billCalcPanel">
+        <div class="bill-grid" id="billGrid"></div>
+        <div class="bill-footer">
+          <div class="coins-wrap">
+            <label for="billCoinsInput" style="margin:0;">Coins ($)</label>
+            <input id="billCoinsInput" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" />
+          </div>
+          <div class="row-actions">
+            <strong id="billTotalLabel" style="font-size:0.88rem; color:var(--ink); font-variant-numeric:tabular-nums;">$0.00</strong>
+            <button type="button" class="btn-ghost" id="clearBillsBtn">Clear Bills</button>
+          </div>
         </div>
       </div>
 
@@ -938,7 +1328,7 @@
     </section>
 
     <!-- 3. IMPORT TIMECARDS / FIELD INPUTS -->
-    <section class="card">
+    <section class="card" id="importSection">
       <div class="card-head">
         <h2 class="card-title">Timecards &amp; Clock-In</h2>
       </div>
@@ -995,11 +1385,14 @@
       </div>
     </section>
 
-    <!-- 4. STAFF ROSTER & PAYOUTS -->
-    <section class="card">
+    <!-- 4. STAFF ROSTER & LIVE EDITING -->
+    <section class="card" id="staffSection">
       <div class="card-head">
-        <h2 class="card-title secondary">Staff &amp; Payouts</h2>
-        <button type="button" class="btn-secondary-soft btn-sm" id="addStaffBtn">+ Add Person</button>
+        <h2 class="card-title secondary">Staff &amp; Hours</h2>
+        <div class="row-actions">
+          <button type="button" class="btn-secondary-soft btn-sm" id="addStaffBtn">+ Add Person</button>
+          <button type="button" class="btn-danger-soft btn-sm" id="resetStaffBtn">Reset Staff</button>
+        </div>
       </div>
 
       <div class="kpi-strip">
@@ -1017,10 +1410,60 @@
         </div>
       </div>
 
-      <div id="emptyState" class="helper-text" style="text-align:center; padding:20px 8px;">
+      <div id="emptyState" class="helper-text" style="text-align:center; padding:18px 8px;">
         No staff added yet. Scan a timecard screenshot, paste hours, or tap <strong>+ Add Person</strong>.
       </div>
       <div id="staffList" class="staff-list"></div>
+    </section>
+
+    <!-- 5. RESTORED BOTTOM PAYOUT BREAKDOWN CARD -->
+    <section class="card breakdown-card" id="breakdownSection">
+      <div class="card-head">
+        <h2 class="card-title highlight">Payout Breakdown</h2>
+        <span id="breakdownModeBadge" class="pill pill-highlight">By Hours</span>
+      </div>
+
+      <div class="breakdown-meta" id="breakdownMeta">
+        Add tips and staff above to view the full event payout breakdown.
+      </div>
+
+      <!-- Role-level breakdown table (shown for By Role % and Role % + Hours) -->
+      <div id="roleBreakdownWrap" style="display:none;">
+        <table class="bd-table">
+          <thead>
+            <tr>
+              <th>Role Pool</th>
+              <th class="num">Share</th>
+              <th class="num">Staff</th>
+              <th class="num">Role Pool $</th>
+            </tr>
+          </thead>
+          <tbody id="roleBreakdownBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Individual staff payout breakdown table -->
+      <div id="staffBreakdownWrap" style="display:none;">
+        <table class="bd-table">
+          <thead>
+            <tr>
+              <th>Employee</th>
+              <th class="num">Time</th>
+              <th class="num">Share</th>
+              <th class="num">Payout</th>
+            </tr>
+          </thead>
+          <tbody id="staffBreakdownBody"></tbody>
+          <tfoot>
+            <tr>
+              <td id="bdTotalStaff">Total (0)</td>
+              <td class="num" id="bdTotalTime">00:00:00</td>
+              <td class="num">100%</td>
+              <td class="num bd-payout-cell" id="bdTotalPaid">$0.00</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
     </section>
 
   </main>
@@ -1041,13 +1484,11 @@
         <button type="button" class="btn-ghost" id="closeProfileBtn">Done</button>
       </div>
 
-      <!-- Saved Profiles Switcher -->
       <div class="field" style="margin-bottom:10px;">
         <label>Saved Profiles</label>
         <div class="profile-chips" id="profileChips"></div>
       </div>
 
-      <!-- Active Profile Form -->
       <div class="grid-2" style="margin-bottom:10px;">
         <div class="field">
           <label for="profNameInput">Profile Name</label>
@@ -1060,10 +1501,9 @@
       </div>
 
       <p class="helper-text" style="margin:0 0 10px;">
-        Tapping <strong>New Event</strong> automatically clocks in the active profile at the current time.
+        Starting a <strong>New Event</strong> automatically clocks in the active profile at the current time.
       </p>
 
-      <!-- Jewel Theme Customizer (Strict 16-Color Palette) -->
       <div class="field">
         <label>Jewel Tone Theme (16-Color Palette)</label>
         <div class="preset-row" id="themePresets"></div>
@@ -1124,6 +1564,7 @@
       { label: 'Amethyst & Spinel',  primary: 'amethyst',   secondary: 'burgundy',   highlight: 'amber' }
     ];
 
+    const BILL_DENOMS = [100, 50, 20, 10, 5, 1];
     const JEWEL_MAP = new Map(JEWEL_PALETTE.map(c => [c.id, c]));
 
     function hexToRgb(hex) {
@@ -1168,28 +1609,20 @@
       setSlot('secondary', s.hex);
       setSlot('highlight', h.hex);
 
-      // Update browser chrome theme-color & embedded SVG logo colors
       const metaTheme = document.getElementById('metaThemeColor');
       if (metaTheme) metaTheme.setAttribute('content', p.hex);
 
       const pDark = mixHex(p.hex, '#1A0F1D', 0.24);
       const hBright = mixHex(h.hex, '#FFE28A', 0.35);
-      const logoFrame = document.getElementById('logoFrame');
-      const logoInner = document.getElementById('logoInner');
-      const logoNotch = document.getElementById('logoNotch');
-      const logoBand = document.getElementById('logoBand');
-      const logoBlade = document.getElementById('logoBlade');
-      if (logoFrame) { logoFrame.setAttribute('fill', p.hex); logoFrame.setAttribute('stroke', hBright); }
-      if (logoInner) logoInner.setAttribute('fill', pDark);
-      if (logoNotch) logoNotch.setAttribute('fill', pDark);
-      if (logoBand) logoBand.setAttribute('fill', hBright);
-      if (logoBlade) logoBlade.setAttribute('fill', hBright);
+      document.querySelectorAll('.svg-logo-frame').forEach(el => { el.setAttribute('fill', p.hex); el.setAttribute('stroke', hBright); });
+      document.querySelectorAll('.svg-logo-inner, .svg-logo-notch').forEach(el => el.setAttribute('fill', pDark));
+      document.querySelectorAll('.svg-logo-band, .svg-logo-blade').forEach(el => el.setAttribute('fill', hBright));
     }
 
     // =========================================================================
-    // STATE & LOCAL STORAGE
+    // STATE & PERSISTENCE
     // =========================================================================
-    const STORAGE_KEY = 'the_splitter_state_v6';
+    const STORAGE_KEY = 'the_splitter_state_v7';
 
     const DEFAULT_ROLES = [
       { id: 'bartender', name: 'Bartender', pct: 70 },
@@ -1197,17 +1630,20 @@
       { id: 'captain', name: 'Bar Captain', pct: 10 }
     ];
 
+    const DEFAULT_BILLS = { 100: 0, 50: 0, 20: 0, 10: 0, 5: 0, 1: 0, coins: '' };
+
     const DEFAULT_STATE = {
       event: { name: '', number: '', location: '', date: '' },
       cashTips: '',
       cardTips: '',
+      cashBills: structuredClone(DEFAULT_BILLS),
       wholeDollars: false,
       tipStyle: 'hours',
       roles: structuredClone(DEFAULT_ROLES),
       staff: [],
       expectedTotal: null,
       punches: [],
-      profiles: [],       // [{ id, name, defaultRoleId, theme: { primary, secondary, highlight } }]
+      profiles: [],
       activeProfileId: null
     };
 
@@ -1222,6 +1658,7 @@
       try {
         const raw =
           localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem('the_splitter_state_v6') ||
           localStorage.getItem('the_splitter_state_v5') ||
           localStorage.getItem('the_splitter_state_v4');
         if (!raw) return structuredClone(DEFAULT_STATE);
@@ -1230,6 +1667,7 @@
           ...structuredClone(DEFAULT_STATE),
           ...parsed,
           event: { ...DEFAULT_STATE.event, ...(parsed.event || {}) },
+          cashBills: { ...structuredClone(DEFAULT_BILLS), ...(parsed.cashBills || {}) },
           roles: Array.isArray(parsed.roles) && parsed.roles.length ? parsed.roles : structuredClone(DEFAULT_ROLES),
           staff: Array.isArray(parsed.staff) ? parsed.staff : [],
           punches: Array.isArray(parsed.punches) ? parsed.punches : [],
@@ -1253,6 +1691,18 @@
       return state.profiles.find(p => p.id === state.activeProfileId) || null;
     }
 
+    function hasSavedEventData() {
+      return Boolean(
+        state.event.name.trim() ||
+        state.event.number.trim() ||
+        state.event.location.trim() ||
+        parseFloat(state.cashTips) > 0 ||
+        parseFloat(state.cardTips) > 0 ||
+        state.staff.length > 0 ||
+        state.punches.length > 0
+      );
+    }
+
     let toastTimer = null;
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -1271,7 +1721,7 @@
     }
 
     // =========================================================================
-    // TIME & PENNY / WHOLE-DOLLAR ALLOCATION MATH
+    // TIME & CURRENCY UTILITIES
     // =========================================================================
     function hmsToSeconds(hms) {
       const parts = String(hms).trim().split(':').map(Number);
@@ -1328,22 +1778,30 @@
       return floors;
     }
 
-    function computePayouts() {
+    function computeSplitDetails() {
       const poolCents = getTotalPoolCents();
       const staff = state.staff;
       const payouts = new Map();
-      staff.forEach(s => payouts.set(s.id, 0));
+      const shares = new Map(); // fraction 0..1
+      const roleSummaries = [];
+      staff.forEach(s => { payouts.set(s.id, 0); shares.set(s.id, 0); });
 
-      if (!staff.length || poolCents <= 0) return payouts;
+      if (!staff.length) return { payouts, shares, roleSummaries };
 
       const unit = state.wholeDollars ? 100 : 1;
       const totalUnits = state.wholeDollars ? Math.round(poolCents / 100) : poolCents;
 
       if (state.tipStyle === 'hours') {
         const weights = staff.map(s => Math.max(0, s.seconds || 0));
-        const alloc = allocateUnits(totalUnits, weights);
-        staff.forEach((s, i) => payouts.set(s.id, alloc[i] * unit));
-        return payouts;
+        const sumW = weights.reduce((a, b) => a + b, 0);
+        if (sumW > 0) {
+          staff.forEach((s, i) => shares.set(s.id, weights[i] / sumW));
+        }
+        if (poolCents > 0) {
+          const alloc = allocateUnits(totalUnits, weights);
+          staff.forEach((s, i) => payouts.set(s.id, alloc[i] * unit));
+        }
+        return { payouts, shares, roleSummaries };
       }
 
       const activeGroups = [];
@@ -1354,33 +1812,345 @@
         }
       }
       const totalGroupWeight = activeGroups.reduce((a, g) => a + g.weight, 0);
-      if (totalGroupWeight <= 0) return payouts;
-
-      const staffWeights = new Map();
-      staff.forEach(s => staffWeights.set(s.id, 0));
+      if (totalGroupWeight <= 0) return { payouts, shares, roleSummaries };
 
       activeGroups.forEach(group => {
         const groupShare = group.weight / totalGroupWeight;
         if (state.tipStyle === 'role') {
           const perMember = groupShare / group.members.length;
-          group.members.forEach(m => staffWeights.set(m.id, perMember));
+          group.members.forEach(m => shares.set(m.id, perMember));
         } else {
           const sumSec = group.members.reduce((a, m) => a + Math.max(0, m.seconds || 0), 0);
           group.members.forEach(m => {
-            const share = sumSec > 0 ? (Math.max(0, m.seconds || 0) / sumSec) : (1 / group.members.length);
-            staffWeights.set(m.id, groupShare * share);
+            const subShare = sumSec > 0 ? (Math.max(0, m.seconds || 0) / sumSec) : (1 / group.members.length);
+            shares.set(m.id, groupShare * subShare);
           });
         }
       });
 
-      const weightsArr = staff.map(s => staffWeights.get(s.id) || 0);
-      const alloc = allocateUnits(totalUnits, weightsArr);
-      staff.forEach((s, i) => payouts.set(s.id, alloc[i] * unit));
-      return payouts;
+      const weightsArr = staff.map(s => shares.get(s.id) || 0);
+      if (poolCents > 0) {
+        const alloc = allocateUnits(totalUnits, weightsArr);
+        staff.forEach((s, i) => payouts.set(s.id, alloc[i] * unit));
+      }
+
+      activeGroups.forEach(group => {
+        const groupCents = group.members.reduce((sum, m) => sum + (payouts.get(m.id) || 0), 0);
+        roleSummaries.push({
+          name: group.role.name,
+          pct: (group.weight / totalGroupWeight) * 100,
+          count: group.members.length,
+          cents: groupCents
+        });
+      });
+
+      return { payouts, shares, roleSummaries };
     }
 
     // =========================================================================
-    // ACTIVE PROFILE SHIFT BANNER & AUTO CLOCK-IN
+    // OPENING LAUNCH SCREEN LOGIC
+    // =========================================================================
+    const launchScreenEl = document.getElementById('launchScreen');
+    const launchProfileChipsEl = document.getElementById('launchProfileChips');
+    const launchLastTitleEl = document.getElementById('launchLastTitle');
+    const launchLastMetaEl = document.getElementById('launchLastMeta');
+    const launchResumeBtnEl = document.getElementById('launchResumeBtn');
+    const launchClockNoteEl = document.getElementById('launchClockNote');
+
+    function renderLaunchScreen() {
+      const prof = getActiveProfile();
+      applyTheme(prof ? prof.theme : null);
+
+      // Profile selector chips
+      launchProfileChipsEl.innerHTML = '';
+      if (!state.profiles.length) {
+        launchProfileChipsEl.innerHTML = '<span class="helper-text">No saved profile yet — tap <strong>+ Edit / Theme</strong> to create yours.</span>';
+      } else {
+        state.profiles.forEach(p => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isActive = p.id === state.activeProfileId;
+          btn.className = `profile-chip${isActive ? ' active' : ''}`;
+          const c1 = resolveJewel(p.theme?.primary, 'ruby').hex;
+          const c2 = resolveJewel(p.theme?.secondary, 'amethyst').hex;
+          const c3 = resolveJewel(p.theme?.highlight, 'citrine').hex;
+          btn.innerHTML = `
+            <span class="chip-dots">
+              <i style="background:${c1}"></i>
+              <i style="background:${c2}"></i>
+              <i style="background:${c3}"></i>
+            </span>
+            <span>${escapeHtml(p.name)}${isActive ? ' ✓' : ''}</span>
+          `;
+          btn.addEventListener('click', () => {
+            state.activeProfileId = p.id;
+            saveState();
+            renderLaunchScreen();
+            updateShiftBanner();
+          });
+          launchProfileChipsEl.appendChild(btn);
+        });
+      }
+
+      // Last event summary & Resume button state
+      const hasLast = hasSavedEventData();
+      launchResumeBtnEl.disabled = !hasLast;
+
+      if (hasLast) {
+        const titleParts = [state.event.number, state.event.name].filter(Boolean).join(' - ');
+        launchLastTitleEl.textContent = titleParts || 'Saved Event in Progress';
+        const totalSec = state.staff.reduce((a, s) => a + (s.seconds || 0), 0);
+        const poolStr = formatMoney(getTotalPoolCents());
+        const openIn = getActiveUserOpenPunch();
+        const details = [
+          state.event.date || null,
+          `${state.staff.length} staff`,
+          `${poolStr} pool`,
+          totalSec > 0 ? secondsToHms(totalSec) : null
+        ].filter(Boolean).join(' • ');
+        launchLastMetaEl.innerHTML = escapeHtml(details) + (openIn ? `<br><strong style="color:var(--emerald);">● ${escapeHtml(openIn.name)} clocked in at ${escapeHtml(openIn.timeDisplay)}</strong>` : '');
+      } else {
+        launchLastTitleEl.textContent = 'No previous event saved';
+        launchLastMetaEl.textContent = 'Start a new event to begin tracking tips, bills, and timecards.';
+      }
+
+      launchClockNoteEl.textContent = prof
+        ? `Starting a new event automatically clocks in ${prof.name} now.`
+        : 'Create & select a profile above to auto clock-in when starting a new event.';
+    }
+
+    function openLaunchScreen() {
+      renderLaunchScreen();
+      launchScreenEl.classList.add('open');
+    }
+
+    function closeLaunchScreen() {
+      launchScreenEl.classList.remove('open');
+    }
+
+    function startNewEventFlow(requireConfirm = false) {
+      const activeProfile = getActiveProfile();
+      if (requireConfirm) {
+        const promptMsg = activeProfile
+          ? `Start a new event? This clears the current event and automatically clocks in ${activeProfile.name} right now.`
+          : 'Start a new event? This clears event details, tips, staff, and punch log.';
+        if (!confirm(promptMsg)) return false;
+      }
+
+      const keepRoles = state.roles;
+      const keepWhole = state.wholeDollars;
+      const keepProfiles = state.profiles;
+      const keepActiveId = state.activeProfileId;
+
+      state = structuredClone(DEFAULT_STATE);
+      state.roles = keepRoles;
+      state.wholeDollars = keepWhole;
+      state.profiles = keepProfiles;
+      state.activeProfileId = keepActiveId;
+
+      state.event.date = new Date().toLocaleDateString('en-US', {
+        month: 'long', day: 'numeric', year: 'numeric'
+      });
+
+      if (activeProfile && activeProfile.name.trim()) {
+        const now = Date.now();
+        const timeDisplay = new Date(now).toLocaleTimeString([], {
+          hour: '2-digit', minute: '2-digit', second: '2-digit'
+        });
+        state.punches.unshift({
+          id: uid(),
+          action: 'IN',
+          name: activeProfile.name.trim(),
+          timeDisplay,
+          source: 'auto',
+          rawTime: null,
+          ts: now,
+          shiftSec: null
+        });
+        saveState();
+        renderAll();
+        showToast(`New event started — clocked in ${activeProfile.name} at ${timeDisplay}`);
+      } else {
+        saveState();
+        renderAll();
+        showToast('New event started.');
+      }
+      return true;
+    }
+
+    function resetWholeFormFlow() {
+      if (!confirm('Reset the whole form? This wipes event details, tips, bill counts, staff, and punch log (profiles & themes stay saved).')) return;
+      const keepRoles = state.roles;
+      const keepWhole = state.wholeDollars;
+      const keepProfiles = state.profiles;
+      const keepActiveId = state.activeProfileId;
+
+      state = structuredClone(DEFAULT_STATE);
+      state.roles = keepRoles;
+      state.wholeDollars = keepWhole;
+      state.profiles = keepProfiles;
+      state.activeProfileId = keepActiveId;
+
+      saveState();
+      renderAll();
+      showToast('Whole form reset.');
+    }
+
+    document.getElementById('launchResumeBtn').addEventListener('click', () => {
+      closeLaunchScreen();
+      renderAll();
+      showToast('Resumed last event.');
+    });
+
+    document.getElementById('launchNewBtn').addEventListener('click', () => {
+      const needsConfirm = hasSavedEventData();
+      if (needsConfirm && !confirm('Start a new event? This replaces your last saved event and clocks in your active profile.')) {
+        return;
+      }
+      startNewEventFlow(false);
+      closeLaunchScreen();
+    });
+
+    document.getElementById('launchManageProfilesBtn').addEventListener('click', openProfileModal);
+    document.getElementById('openLaunchBtn').addEventListener('click', openLaunchScreen);
+    document.getElementById('openLaunchFromBrand').addEventListener('click', openLaunchScreen);
+
+    // Quick Nav buttons
+    document.getElementById('jumpStaffBtn').addEventListener('click', () => {
+      document.getElementById('staffSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    document.getElementById('jumpBreakdownBtn').addEventListener('click', () => {
+      document.getElementById('breakdownSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    document.getElementById('newEventBtn').addEventListener('click', () => startNewEventFlow(true));
+    document.getElementById('resetWholeFormBtn').addEventListener('click', resetWholeFormFlow);
+
+    // =========================================================================
+    // CASH BILL CALCULATOR LOGIC
+    // =========================================================================
+    const billCalcToggleEl = document.getElementById('billCalcToggle');
+    const billCalcPanelEl = document.getElementById('billCalcPanel');
+    const billCalcSummaryTagEl = document.getElementById('billCalcSummaryTag');
+    const billGridEl = document.getElementById('billGrid');
+    const billCoinsInputEl = document.getElementById('billCoinsInput');
+    const billTotalLabelEl = document.getElementById('billTotalLabel');
+
+    function computeBillCalcCents() {
+      let cents = 0;
+      for (const d of BILL_DENOMS) {
+        const qty = Math.max(0, parseInt(state.cashBills[d], 10) || 0);
+        cents += qty * d * 100;
+      }
+      const coins = Math.max(0, parseFloat(state.cashBills.coins) || 0);
+      cents += Math.round(coins * 100);
+      return cents;
+    }
+
+    function countTotalBillNotes() {
+      return BILL_DENOMS.reduce((sum, d) => sum + (Math.max(0, parseInt(state.cashBills[d], 10) || 0)), 0);
+    }
+
+    function syncCashFromBills() {
+      const cents = computeBillCalcCents();
+      state.cashTips = cents > 0 ? (cents / 100).toFixed(2) : '';
+      cashTipsEl.value = state.cashTips;
+      saveState();
+      updateBillCalcDisplay();
+      updateTotalsAndPayouts();
+    }
+
+    function renderBillCalculator() {
+      billGridEl.innerHTML = '';
+      BILL_DENOMS.forEach(denom => {
+        const qty = Math.max(0, parseInt(state.cashBills[denom], 10) || 0);
+        const row = document.createElement('div');
+        row.className = 'bill-row';
+        row.innerHTML = `
+          <span class="bill-denom">$${denom}</span>
+          <div class="bill-stepper">
+            <button type="button" class="bill-step-btn" data-bill-dec="${denom}" aria-label="Minus $${denom}">−</button>
+            <input type="number" min="0" step="1" inputmode="numeric" class="bill-qty" value="${qty}" data-bill-qty="${denom}" />
+            <button type="button" class="bill-step-btn" data-bill-inc="${denom}" aria-label="Plus $${denom}">+</button>
+          </div>
+          <span class="bill-sub" data-bill-sub="${denom}">$${qty * denom}</span>
+        `;
+        billGridEl.appendChild(row);
+      });
+
+      billCoinsInputEl.value = state.cashBills.coins ?? '';
+
+      billGridEl.querySelectorAll('[data-bill-dec]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = Number(btn.dataset.billDec);
+          const cur = Math.max(0, parseInt(state.cashBills[d], 10) || 0);
+          state.cashBills[d] = Math.max(0, cur - 1);
+          const inp = billGridEl.querySelector(`[data-bill-qty="${d}"]`);
+          if (inp) inp.value = state.cashBills[d];
+          syncCashFromBills();
+        });
+      });
+
+      billGridEl.querySelectorAll('[data-bill-inc]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = Number(btn.dataset.billInc);
+          const cur = Math.max(0, parseInt(state.cashBills[d], 10) || 0);
+          state.cashBills[d] = cur + 1;
+          const inp = billGridEl.querySelector(`[data-bill-qty="${d}"]`);
+          if (inp) inp.value = state.cashBills[d];
+          syncCashFromBills();
+        });
+      });
+
+      billGridEl.querySelectorAll('[data-bill-qty]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const d = Number(inp.dataset.billQty);
+          state.cashBills[d] = Math.max(0, parseInt(inp.value, 10) || 0);
+          syncCashFromBills();
+        });
+      });
+
+      updateBillCalcDisplay();
+    }
+
+    function updateBillCalcDisplay() {
+      BILL_DENOMS.forEach(d => {
+        const qty = Math.max(0, parseInt(state.cashBills[d], 10) || 0);
+        const subEl = billGridEl.querySelector(`[data-bill-sub="${d}"]`);
+        if (subEl) subEl.textContent = `$${qty * d}`;
+      });
+      const cents = computeBillCalcCents();
+      const notes = countTotalBillNotes();
+      billTotalLabelEl.textContent = formatMoney(cents);
+
+      const isOpen = billCalcPanelEl.classList.contains('open');
+      if (cents > 0) {
+        billCalcSummaryTagEl.textContent = `${formatMoney(cents)} (${notes} bills) ${isOpen ? '▴' : '▾'}`;
+      } else {
+        billCalcSummaryTagEl.textContent = isOpen ? 'Hide counter ▴' : 'Tap to count bills ▾';
+      }
+    }
+
+    billCalcToggleEl.addEventListener('click', () => {
+      const open = billCalcPanelEl.classList.toggle('open');
+      billCalcToggleEl.classList.toggle('active', open);
+      billCalcToggleEl.setAttribute('aria-expanded', String(open));
+      updateBillCalcDisplay();
+    });
+
+    billCoinsInputEl.addEventListener('input', () => {
+      state.cashBills.coins = billCoinsInputEl.value;
+      syncCashFromBills();
+    });
+
+    document.getElementById('clearBillsBtn').addEventListener('click', () => {
+      state.cashBills = structuredClone(DEFAULT_BILLS);
+      renderBillCalculator();
+      syncCashFromBills();
+      showToast('Cash bills cleared.');
+    });
+
+    // =========================================================================
+    // ACTIVE PROFILE SHIFT BANNER & QUICK CLOCK OUT
     // =========================================================================
     const shiftBannerEl = document.getElementById('shiftBanner');
     const shiftBannerTextEl = document.getElementById('shiftBannerText');
@@ -1391,7 +2161,6 @@
       const prof = getActiveProfile();
       if (!prof || !prof.name.trim()) return null;
       const key = normalizeKey(prof.name);
-      // Punches are stored newest-first; if the latest punch for this user is IN, they're clocked in
       const latest = state.punches.find(p => normalizeKey(p.name) === key);
       return latest && latest.action === 'IN' ? latest : null;
     }
@@ -1423,7 +2192,6 @@
       recordPunch('OUT', prof.name, null, 'live');
       const latestOut = state.punches[0];
       if (latestOut && latestOut.shiftSec !== null) {
-        // Also upsert directly into roster with profile's default role
         const k = normalizeKey(prof.name);
         const existing = state.staff.find(s => normalizeKey(s.name) === k);
         const roleId = state.roles.some(r => r.id === prof.defaultRoleId) ? prof.defaultRoleId : state.roles[0].id;
@@ -1462,20 +2230,17 @@
 
     function openProfileModal() {
       const active = getActiveProfile();
-      if (active) {
-        loadProfileIntoEditor(active);
-      } else {
-        startNewProfileDraft();
-      }
+      if (active) loadProfileIntoEditor(active);
+      else startNewProfileDraft();
       renderProfileModal();
       profileModalEl.classList.add('open');
     }
 
     function closeProfileModal() {
       profileModalEl.classList.remove('open');
-      // Restore active profile's saved theme if draft wasn't saved
       const active = getActiveProfile();
       applyTheme(active ? active.theme : null);
+      if (launchScreenEl.classList.contains('open')) renderLaunchScreen();
     }
 
     function loadProfileIntoEditor(profile) {
@@ -1497,7 +2262,6 @@
     }
 
     function renderProfileModal() {
-      // Role dropdown options
       profRoleSelectEl.innerHTML = state.roles
         .map(r => `<option value="${r.id}">${escapeHtml(r.name)}</option>`)
         .join('');
@@ -1508,7 +2272,6 @@
         profRoleSelectEl.value = state.roles[0].id;
       }
 
-      // Saved Profile Chips
       profileChipsEl.innerHTML = '';
       if (!state.profiles.length) {
         profileChipsEl.innerHTML = '<span class="helper-text">No saved profiles yet. Enter your name and pick a jewel theme below.</span>';
@@ -1536,6 +2299,7 @@
             loadProfileIntoEditor(p);
             renderProfileModal();
             updateShiftBanner();
+            if (launchScreenEl.classList.contains('open')) renderLaunchScreen();
             showToast(`Switched to ${p.name}`);
           });
           profileChipsEl.appendChild(btn);
@@ -1544,7 +2308,6 @@
 
       deleteProfileBtnEl.style.display = draftProfileId ? 'inline-flex' : 'none';
 
-      // Quick Presets
       themePresetsEl.innerHTML = '';
       THEME_PRESETS.forEach(preset => {
         const b = document.createElement('button');
@@ -1574,7 +2337,6 @@
       const currentColorId = draftTheme[activeThemeSlot];
       jewelSwatchGridEl.innerHTML = '';
 
-      // Render strictly the 16 jewel-tone swatches
       JEWEL_PALETTE.forEach(swatch => {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -1640,6 +2402,7 @@
       applyTheme(themeCopy);
       renderProfileModal();
       updateShiftBanner();
+      if (launchScreenEl.classList.contains('open')) renderLaunchScreen();
       showToast(`Saved profile "${name}"`);
     });
 
@@ -1657,11 +2420,12 @@
       else startNewProfileDraft();
       renderProfileModal();
       updateShiftBanner();
+      if (launchScreenEl.classList.contains('open')) renderLaunchScreen();
       showToast('Profile deleted.');
     });
 
     // =========================================================================
-    // MAIN UI RENDERING
+    // MAIN UI & BOTTOM BREAKDOWN RENDERING
     // =========================================================================
     const evNameEl = document.getElementById('evName');
     const evNumberEl = document.getElementById('evNumber');
@@ -1678,6 +2442,14 @@
     const roleSumBadgeEl = document.getElementById('roleSumBadge');
     const staffListEl = document.getElementById('staffList');
     const emptyStateEl = document.getElementById('emptyState');
+
+    // Bottom breakdown refs
+    const breakdownModeBadgeEl = document.getElementById('breakdownModeBadge');
+    const breakdownMetaEl = document.getElementById('breakdownMeta');
+    const roleBreakdownWrapEl = document.getElementById('roleBreakdownWrap');
+    const roleBreakdownBodyEl = document.getElementById('roleBreakdownBody');
+    const staffBreakdownWrapEl = document.getElementById('staffBreakdownWrap');
+    const staffBreakdownBodyEl = document.getElementById('staffBreakdownBody');
 
     function syncStaticInputs() {
       evNameEl.value = state.event.name;
@@ -1714,7 +2486,7 @@
       rolesListEl.querySelectorAll('[data-role-name]').forEach(inp => {
         inp.addEventListener('input', () => {
           const r = state.roles.find(x => x.id === inp.dataset.roleName);
-          if (r) { r.name = inp.value; saveState(); renderStaffRoleDropdowns(); }
+          if (r) { r.name = inp.value; saveState(); renderStaffRoleDropdowns(); updateTotalsAndPayouts(); }
         });
       });
 
@@ -1758,7 +2530,7 @@
     }
 
     function renderStaff() {
-      const payouts = computePayouts();
+      const { payouts } = computeSplitDetails();
       const showRoles = state.tipStyle !== 'hours';
       emptyStateEl.style.display = state.staff.length ? 'none' : 'block';
       staffListEl.innerHTML = '';
@@ -1810,7 +2582,7 @@
       staffListEl.querySelectorAll('[data-staff-name]').forEach(inp => {
         inp.addEventListener('input', () => {
           const emp = state.staff.find(s => s.id === inp.dataset.staffName);
-          if (emp) { emp.name = inp.value; saveState(); }
+          if (emp) { emp.name = inp.value; saveState(); renderBottomBreakdown(); }
         });
       });
 
@@ -1844,11 +2616,82 @@
       updateTotalsAndPayouts();
     }
 
+    function renderBottomBreakdown(splitData = null) {
+      const { payouts, shares, roleSummaries } = splitData || computeSplitDetails();
+      const poolCents = getTotalPoolCents();
+      const totalSec = state.staff.reduce((a, s) => a + (s.seconds || 0), 0);
+      const totalPaidCents = state.staff.reduce((a, s) => a + (payouts.get(s.id) || 0), 0);
+      const roleMap = new Map(state.roles.map(r => [r.id, r.name]));
+
+      const styleLabel = { hours: 'By Hours', role: 'By Role %', role_hours: 'Role % + Hours' }[state.tipStyle];
+      breakdownModeBadgeEl.textContent = `${styleLabel}${state.wholeDollars ? ' • $1' : ''}`;
+
+      if (!state.staff.length) {
+        breakdownMetaEl.textContent = 'Add tips and staff above to view the full event payout breakdown.';
+        roleBreakdownWrapEl.style.display = 'none';
+        staffBreakdownWrapEl.style.display = 'none';
+        return;
+      }
+
+      const evHeading = [state.event.number, state.event.name].filter(Boolean).join(' - ') || 'Current Event';
+      const evSub = [state.event.date, state.event.location].filter(Boolean).join(' • ');
+      const cashVal = parseFloat(state.cashTips) || 0;
+      const cardVal = parseFloat(state.cardTips) || 0;
+      const avgHr = totalSec > 0 ? (poolCents / 100) / (totalSec / 3600) : 0;
+
+      const splitLine = (cashVal > 0 || cardVal > 0)
+        ? `Cash <strong>$${cashVal.toFixed(2)}</strong> + Card <strong>$${cardVal.toFixed(2)}</strong> = <strong>${formatMoney(poolCents)}</strong>`
+        : `Total Pool: <strong>${formatMoney(poolCents)}</strong>`;
+
+      breakdownMetaEl.innerHTML = `
+        <div><strong>${escapeHtml(evHeading)}</strong>${evSub ? ` &nbsp;•&nbsp; ${escapeHtml(evSub)}` : ''}</div>
+        <div>${splitLine} &nbsp;•&nbsp; Avg <strong>$${avgHr.toFixed(2)}/hr</strong></div>
+      `;
+
+      // Role breakdown table when applicable
+      if (state.tipStyle !== 'hours' && roleSummaries.length) {
+        roleBreakdownWrapEl.style.display = 'block';
+        roleBreakdownBodyEl.innerHTML = roleSummaries.map(r => `
+          <tr>
+            <td><strong>${escapeHtml(r.name)}</strong></td>
+            <td class="num">${r.pct.toFixed(1)}%</td>
+            <td class="num">${r.count}</td>
+            <td class="num bd-payout-cell">${formatMoney(r.cents, state.wholeDollars)}</td>
+          </tr>
+        `).join('');
+      } else {
+        roleBreakdownWrapEl.style.display = 'none';
+      }
+
+      // Per-employee breakdown table
+      staffBreakdownWrapEl.style.display = 'block';
+      staffBreakdownBodyEl.innerHTML = state.staff.map(emp => {
+        const cents = payouts.get(emp.id) || 0;
+        const pct = ((shares.get(emp.id) || 0) * 100).toFixed(1);
+        const roleTag = state.tipStyle === 'hours'
+          ? ''
+          : `<span class="bd-role-tag">${escapeHtml(roleMap.get(emp.roleId) || 'Staff')}</span>`;
+        return `
+          <tr>
+            <td><strong>${escapeHtml(emp.name || 'Unnamed')}</strong>${roleTag}</td>
+            <td class="num">${secondsToHms(emp.seconds)}</td>
+            <td class="num">${pct}%</td>
+            <td class="num bd-payout-cell">${formatMoney(cents, state.wholeDollars)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('bdTotalStaff').textContent = `Total (${state.staff.length})`;
+      document.getElementById('bdTotalTime').textContent = secondsToHms(totalSec);
+      document.getElementById('bdTotalPaid').textContent = formatMoney(totalPaidCents, state.wholeDollars);
+    }
+
     function updateTotalsAndPayouts() {
       const poolCents = getTotalPoolCents();
       totalPoolDisplayEl.textContent = formatMoney(poolCents);
 
-      const payouts = computePayouts();
+      const splitData = computeSplitDetails();
+      const { payouts } = splitData;
       let totalSec = 0;
       let totalPaidCents = 0;
 
@@ -1892,12 +2735,15 @@
       } else {
         integrityBadgeEl.style.display = 'none';
       }
+
+      renderBottomBreakdown(splitData);
     }
 
     function renderAll() {
       const prof = getActiveProfile();
       applyTheme(prof ? prof.theme : null);
       syncStaticInputs();
+      renderBillCalculator();
       renderRoles();
       renderStaff();
       renderPunches();
@@ -1905,7 +2751,7 @@
     }
 
     // =========================================================================
-    // INPUT LISTENERS & NEW EVENT AUTO CLOCK-IN
+    // INPUT LISTENERS
     // =========================================================================
     [
       [evNameEl, 'name'],
@@ -1913,12 +2759,26 @@
       [evLocationEl, 'location'],
       [evDateEl, 'date']
     ].forEach(([el, key]) => {
-      el.addEventListener('input', () => { state.event[key] = el.value; saveState(); });
+      el.addEventListener('input', () => { state.event[key] = el.value; saveState(); renderBottomBreakdown(); });
     });
 
-    cashTipsEl.addEventListener('input', () => { state.cashTips = cashTipsEl.value; saveState(); updateTotalsAndPayouts(); });
-    cardTipsEl.addEventListener('input', () => { state.cardTips = cardTipsEl.value; saveState(); updateTotalsAndPayouts(); });
-    wholeDollarEl.addEventListener('change', () => { state.wholeDollars = wholeDollarEl.checked; saveState(); updateTotalsAndPayouts(); });
+    cashTipsEl.addEventListener('input', () => {
+      state.cashTips = cashTipsEl.value;
+      saveState();
+      updateTotalsAndPayouts();
+    });
+
+    cardTipsEl.addEventListener('input', () => {
+      state.cardTips = cardTipsEl.value;
+      saveState();
+      updateTotalsAndPayouts();
+    });
+
+    wholeDollarEl.addEventListener('change', () => {
+      state.wholeDollars = wholeDollarEl.checked;
+      saveState();
+      updateTotalsAndPayouts();
+    });
 
     document.querySelectorAll('#styleSeg button').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1950,53 +2810,14 @@
       if (inputs.length) inputs[inputs.length - 1].focus();
     });
 
-    document.getElementById('resetAllBtn').addEventListener('click', () => {
-      const activeProfile = getActiveProfile();
-      const promptMsg = activeProfile
-        ? `Start a new event? This clears the current event and automatically clocks in ${activeProfile.name} right now.`
-        : 'Start a new event? This clears event details, tips, staff, and punch log.';
-      if (!confirm(promptMsg)) return;
-
-      const keepRoles = state.roles;
-      const keepWhole = state.wholeDollars;
-      const keepProfiles = state.profiles;
-      const keepActiveId = state.activeProfileId;
-
-      state = structuredClone(DEFAULT_STATE);
-      state.roles = keepRoles;
-      state.wholeDollars = keepWhole;
-      state.profiles = keepProfiles;
-      state.activeProfileId = keepActiveId;
-
-      // Auto-fill today's date cleanly
-      state.event.date = new Date().toLocaleDateString('en-US', {
-        month: 'long', day: 'numeric', year: 'numeric'
-      });
-
-      // Automatically clock in the active saved user profile
-      if (activeProfile && activeProfile.name.trim()) {
-        const now = Date.now();
-        const timeDisplay = new Date(now).toLocaleTimeString([], {
-          hour: '2-digit', minute: '2-digit', second: '2-digit'
-        });
-        state.punches.unshift({
-          id: uid(),
-          action: 'IN',
-          name: activeProfile.name.trim(),
-          timeDisplay,
-          source: 'auto',
-          rawTime: null,
-          ts: now,
-          shiftSec: null
-        });
-        saveState();
-        renderAll();
-        showToast(`New event started — clocked in ${activeProfile.name} at ${timeDisplay}`);
-      } else {
-        saveState();
-        renderAll();
-        showToast('New event started. Create a profile to auto clock-in.');
-      }
+    document.getElementById('resetStaffBtn').addEventListener('click', () => {
+      if (!state.staff.length) { showToast('Staff list is already empty.'); return; }
+      if (!confirm(`Clear all ${state.staff.length} staff from the roster? Event details and tip totals will stay intact.`)) return;
+      state.staff = [];
+      state.expectedTotal = null;
+      saveState();
+      renderStaff();
+      showToast('Staff roster cleared.');
     });
 
     document.querySelectorAll('#inputTabs .mode-tab').forEach(btn => {
@@ -2663,7 +3484,7 @@
     // SUMMARY COPY & CSV EXPORT
     // =========================================================================
     function buildSummaryText() {
-      const payouts = computePayouts();
+      const { payouts, shares } = computeSplitDetails();
       const poolCents = getTotalPoolCents();
       const totalSec = state.staff.reduce((a, s) => a + (s.seconds || 0), 0);
       const roleMap = new Map(state.roles.map(r => [r.id, r.name]));
@@ -2686,8 +3507,9 @@
 
       state.staff.forEach(emp => {
         const cents = payouts.get(emp.id) || 0;
+        const pct = ((shares.get(emp.id) || 0) * 100).toFixed(1);
         const roleTag = state.tipStyle === 'hours' ? '' : ` [${roleMap.get(emp.roleId) || 'Staff'}]`;
-        lines.push(`${emp.name || 'Unnamed'}${roleTag} — ${secondsToHms(emp.seconds)} — ${formatMoney(cents, state.wholeDollars)}`);
+        lines.push(`${emp.name || 'Unnamed'}${roleTag} — ${secondsToHms(emp.seconds)} (${pct}%) — ${formatMoney(cents, state.wholeDollars)}`);
       });
 
       return lines.join('\n');
@@ -2712,17 +3534,19 @@
 
     document.getElementById('exportCsvBtn').addEventListener('click', () => {
       if (!state.staff.length) { showToast('Nothing to export.'); return; }
-      const payouts = computePayouts();
+      const { payouts, shares } = computeSplitDetails();
       const roleMap = new Map(state.roles.map(r => [r.id, r.name]));
-      const rows = [['Name', 'Role', 'HH:MM:SS', 'Decimal Hours', 'Payout']];
+      const rows = [['Name', 'Role', 'HH:MM:SS', 'Decimal Hours', 'Share %', 'Payout']];
 
       state.staff.forEach(emp => {
         const cents = payouts.get(emp.id) || 0;
+        const pct = ((shares.get(emp.id) || 0) * 100).toFixed(2);
         rows.push([
           `"${String(emp.name || '').replace(/"/g, '""')}"`,
           `"${String(roleMap.get(emp.roleId) || '').replace(/"/g, '""')}"`,
           secondsToHms(emp.seconds),
           (emp.seconds / 3600).toFixed(4),
+          `${pct}%`,
           (cents / 100).toFixed(2)
         ]);
       });
@@ -2739,7 +3563,7 @@
     });
 
     // =========================================================================
-    // SERVICE WORKER & WEB SHARE TARGET HANDOFF
+    // SERVICE WORKER, WEB SHARE TARGET, & INITIAL LAUNCH SCREEN
     // =========================================================================
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -2747,9 +3571,12 @@
       });
     }
 
-    (async function checkIncomingShare() {
+    renderAll();
+
+    (async function handleStartup() {
       const params = new URLSearchParams(location.search);
       if (params.get('shared') === '1' && 'caches' in window) {
+        // Bypass opening screen so shared screenshots scan immediately
         try {
           const cache = await caches.open('shared-media');
           const res = await cache.match('/latest-timecard');
@@ -2759,14 +3586,15 @@
             await cache.delete('/latest-timecard');
             history.replaceState({}, '', './index.html');
             runTesseractOCR(blob, fname, false);
+            return;
           }
         } catch {
           showToast('Could not read shared screenshot.');
         }
       }
+      // Show opening option screen on normal launch
+      openLaunchScreen();
     })();
-
-    renderAll();
   </script>
 </body>
 </html>
