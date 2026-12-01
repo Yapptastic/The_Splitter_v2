@@ -1111,6 +1111,42 @@
       color: #FCD34D;
       font-size: 0.96rem;
     }
+    .bd-head-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .bd-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-top: 5px;
+    }
+    .bd-mini-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 8px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      border-radius: 7px;
+      border: 1px solid #483A61;
+      background: #282036;
+      color: #EAE3F4;
+      cursor: pointer;
+      line-height: 1.25;
+    }
+    .bd-mini-btn.sms {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(74, 222, 128, 0.42);
+      color: #86EFAC;
+    }
+    .bd-mini-btn.phone-linked {
+      border-color: rgba(253, 230, 138, 0.42);
+      color: #FDE68A;
+    }
 
     /* Profile & Theme Modal */
     .modal-backdrop {
@@ -1283,10 +1319,16 @@
       max-width: 720px;
       margin: 0 auto;
       display: flex;
-      gap: 8px;
+      gap: 6px;
     }
-    .bottom-inner .btn-primary { flex: 1; padding: 12px; font-size: 0.94rem; }
-    .bottom-inner .btn-secondary-soft { padding: 12px 15px; }
+    .bottom-inner button {
+      padding: 11px 9px;
+      font-size: 0.84rem;
+    }
+    .bottom-inner .btn-primary { flex: 1.15; }
+    .bottom-inner .btn-in { flex: 1.05; }
+    .bottom-inner .btn-secondary-soft { flex: 0.95; }
+    .bottom-inner .btn-soft { flex: 0.55; }
 
     /* Toast */
     .toast {
@@ -1610,7 +1652,10 @@
     <section class="card breakdown-card" id="breakdownSection">
       <div class="card-head">
         <h2 class="card-title">💵 Payout Breakdown</h2>
-        <span id="breakdownModeBadge" class="bd-mode-pill">By Hours</span>
+        <div class="bd-head-right">
+          <button type="button" class="bd-mini-btn" id="bulkContactsBtn" title="Match employee phone numbers from your contacts">📒 Contacts</button>
+          <span id="breakdownModeBadge" class="bd-mode-pill">By Hours</span>
+        </div>
       </div>
 
       <!-- High-Contrast 3-Tile Totals Strip -->
@@ -1683,8 +1728,10 @@
   <!-- STICKY BOTTOM SUMMARY BAR -->
   <div class="bottom-bar">
     <div class="bottom-inner">
-      <button type="button" class="btn-primary" id="copySummaryBtn">📋 Copy Payout Summary</button>
-      <button type="button" class="btn-secondary-soft" id="exportCsvBtn">CSV</button>
+      <button type="button" class="btn-primary" id="shareSummaryBtn" title="Share full summary to an existing message thread or app">📤 Share</button>
+      <button type="button" class="btn-in" id="textSummaryBtn" title="Open texting app with full crew payout summary">💬 Text</button>
+      <button type="button" class="btn-secondary-soft" id="copySummaryBtn" title="Copy payout summary to clipboard">📋 Copy</button>
+      <button type="button" class="btn-soft" id="exportCsvBtn" title="Download CSV file">CSV</button>
     </div>
   </div>
 
@@ -1834,7 +1881,7 @@
     // =========================================================================
     // STATE & PERSISTENCE
     // =========================================================================
-    const STORAGE_KEY = 'the_splitter_state_v9';
+    const STORAGE_KEY = 'the_splitter_state_v10';
 
     const DEFAULT_ROLES = [
       { id: 'bartender', name: 'Bartender', pct: 70 },
@@ -1856,7 +1903,8 @@
       expectedTotal: null,
       punches: [],
       profiles: [],
-      activeProfileId: null
+      activeProfileId: null,
+      phoneBook: {}
     };
 
     let state = loadState();
@@ -1870,6 +1918,7 @@
       try {
         const raw =
           localStorage.getItem(STORAGE_KEY) ||
+          localStorage.getItem('the_splitter_state_v9') ||
           localStorage.getItem('the_splitter_state_v8') ||
           localStorage.getItem('the_splitter_state_v7') ||
           localStorage.getItem('the_splitter_state_v6') ||
@@ -1886,7 +1935,8 @@
           staff: Array.isArray(parsed.staff) ? parsed.staff : [],
           punches: Array.isArray(parsed.punches) ? parsed.punches : [],
           profiles: Array.isArray(parsed.profiles) ? parsed.profiles : [],
-          activeProfileId: parsed.activeProfileId || null
+          activeProfileId: parsed.activeProfileId || null,
+          phoneBook: (parsed.phoneBook && typeof parsed.phoneBook === 'object') ? { ...parsed.phoneBook } : {}
         };
       } catch {
         return structuredClone(DEFAULT_STATE);
@@ -2240,12 +2290,14 @@
       const keepWhole = state.wholeDollars;
       const keepProfiles = state.profiles;
       const keepActiveId = state.activeProfileId;
+      const keepPhones = state.phoneBook;
 
       state = structuredClone(DEFAULT_STATE);
       state.roles = keepRoles;
       state.wholeDollars = keepWhole;
       state.profiles = keepProfiles;
       state.activeProfileId = keepActiveId;
+      state.phoneBook = keepPhones;
 
       state.event.date = new Date().toLocaleDateString('en-US', {
         month: 'long', day: 'numeric', year: 'numeric'
@@ -2284,12 +2336,14 @@
       const keepWhole = state.wholeDollars;
       const keepProfiles = state.profiles;
       const keepActiveId = state.activeProfileId;
+      const keepPhones = state.phoneBook;
 
       state = structuredClone(DEFAULT_STATE);
       state.roles = keepRoles;
       state.wholeDollars = keepWhole;
       state.profiles = keepProfiles;
       state.activeProfileId = keepActiveId;
+      state.phoneBook = keepPhones;
 
       saveState();
       renderAll();
@@ -3028,11 +3082,18 @@
           ? ''
           : `<span class="bd-role-tag">${escapeHtml(roleMap.get(emp.roleId) || 'Staff')}</span>`;
         const shiftRange = (emp.startTime && emp.endTime) ? ` (${emp.startTime}–${emp.endTime})` : '';
+        const savedPhone = getSavedPhone(emp.name);
+        const phoneLabel = savedPhone ? `📞 ${shortPhoneTail(savedPhone)}` : '📞 + #';
+        const phoneCls = savedPhone ? ' phone-linked' : '';
         return `
           <tr>
             <td>
               <span class="bd-emp-name">${escapeHtml(emp.name || 'Unnamed')}</span>${roleTag}
               <span class="bd-emp-sub">${secondsToHms(emp.seconds)}${escapeHtml(shiftRange)} • ${pct}%</span>
+              <div class="bd-row-actions">
+                <button type="button" class="bd-mini-btn sms" data-sms-emp="${emp.id}" title="Send private payout text to ${escapeHtml(emp.name || 'employee')}">💬 Text</button>
+                <button type="button" class="bd-mini-btn${phoneCls}" data-phone-emp="${emp.id}" title="${savedPhone ? 'Linked: ' + escapeHtml(savedPhone) + ' (tap to change)' : 'Link phone number from contacts'}">${escapeHtml(phoneLabel)}</button>
+              </div>
             </td>
             <td class="num bd-cash-cell">${formatMoney(cashC, state.wholeDollars)}</td>
             <td class="num bd-credit-cell">${formatMoney(creditC)}</td>
@@ -3056,6 +3117,20 @@
         : '';
 
       staffBreakdownBodyEl.innerHTML = empRowsHtml + warehouseRowHtml;
+
+      staffBreakdownBodyEl.querySelectorAll('[data-sms-emp]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const emp = state.staff.find(s => s.id === btn.dataset.smsEmp);
+          if (emp) textSingleEmployee(emp);
+        });
+      });
+
+      staffBreakdownBodyEl.querySelectorAll('[data-phone-emp]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const emp = state.staff.find(s => s.id === btn.dataset.phoneEmp);
+          if (emp) linkContactForEmployee(emp);
+        });
+      });
 
       document.getElementById('bdTotalStaff').textContent = warehouseCashCents > 0
         ? `Total (${state.staff.length} + Warehouse)`
@@ -4083,6 +4158,268 @@
 
       return lines.join('\n');
     }
+
+    // =========================================================================
+    // DIRECT SMS, NATIVE WEB SHARE SHEET, & ANDROID CONTACT PICKER
+    // =========================================================================
+    function sanitizePhone(raw) {
+      const cleaned = String(raw || '').replace(/[^\d+]/g, '').replace(/(?!^)\+/g, '');
+      const digits = cleaned.replace(/\D/g, '');
+      return digits.length >= 7 ? cleaned : '';
+    }
+
+    function shortPhoneTail(phone) {
+      const digits = String(phone || '').replace(/\D/g, '');
+      return digits.length >= 4 ? `••${digits.slice(-4)}` : phone;
+    }
+
+    function getSavedPhone(name) {
+      const k = normalizeKey(name);
+      return (k && state.phoneBook && state.phoneBook[k]) ? state.phoneBook[k] : '';
+    }
+
+    function setSavedPhone(name, rawPhone) {
+      const k = normalizeKey(name);
+      if (!k) return '';
+      if (!state.phoneBook || typeof state.phoneBook !== 'object') state.phoneBook = {};
+      const clean = sanitizePhone(rawPhone);
+      if (clean) state.phoneBook[k] = clean;
+      else delete state.phoneBook[k];
+      saveState();
+      return clean;
+    }
+
+    function supportsContactPicker() {
+      return ('contacts' in navigator && typeof navigator.contacts.select === 'function');
+    }
+
+    function buildSmsUrl(recipients, body) {
+      const cleanList = [...new Set((recipients || []).map(sanitizePhone).filter(Boolean))];
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const sep = isIOS ? '&' : '?';
+      const encodedBody = encodeURIComponent(body || '');
+      if (!cleanList.length) {
+        return `sms:${sep}body=${encodedBody}`;
+      }
+      return `sms:${cleanList.join(',')}${sep}body=${encodedBody}`;
+    }
+
+    function openSmsComposer(recipients, body) {
+      const url = buildSmsUrl(recipients, body);
+      const a = document.createElement('a');
+      a.href = url;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function buildEmployeeSummaryText(emp, splitData = null) {
+      const { cashPayouts, creditPayouts, totalPayouts, shares } = splitData || computeSplitDetails();
+      const roleMap = new Map(state.roles.map(r => [r.id, r.name]));
+      const cashC = cashPayouts.get(emp.id) || 0;
+      const creditC = creditPayouts.get(emp.id) || 0;
+      const totC = totalPayouts.get(emp.id) || 0;
+      const pct = ((shares.get(emp.id) || 0) * 100).toFixed(1);
+
+      const header = [state.event.number, state.event.name].filter(Boolean).join(' - ') || 'The Splitter — Tip Payout';
+      const roleTag = state.tipStyle === 'hours' ? '' : ` [${roleMap.get(emp.roleId) || 'Staff'}]`;
+      const rangeTag = (emp.startTime && emp.endTime) ? ` (${emp.startTime}–${emp.endTime})` : '';
+
+      const lines = [header];
+      if (state.event.date || state.event.location) {
+        lines.push([state.event.date, state.event.location].filter(Boolean).join(' • '));
+      }
+      lines.push(`${emp.name || 'Team Member'}${roleTag}`);
+      lines.push(`Time: ${secondsToHms(emp.seconds)}${rangeTag} • ${pct}% share`);
+      lines.push(`CASH (In Hand): ${formatMoney(cashC, state.wholeDollars)}`);
+      lines.push(`Credit / Gratuity (Paycheck): ${formatMoney(creditC)}`);
+      lines.push(`Total Tips: ${formatMoney(totC)}`);
+      return lines.join('\n');
+    }
+
+    function textSingleEmployee(emp) {
+      const splitData = computeSplitDetails();
+      const body = buildEmployeeSummaryText(emp, splitData);
+      const phone = getSavedPhone(emp.name);
+      openSmsComposer(phone ? [phone] : [], body);
+      showToast(phone
+        ? `Opening text for ${emp.name} (${shortPhoneTail(phone)})...`
+        : `Opening private text for ${emp.name || 'employee'}...`);
+    }
+
+    function promptManualPhone(emp) {
+      const current = getSavedPhone(emp.name);
+      const entered = prompt(
+        `Phone number for ${emp.name || 'this employee'} (leave blank to remove):`,
+        current
+      );
+      if (entered === null) return;
+      const trimmed = entered.trim();
+      if (!trimmed) {
+        setSavedPhone(emp.name, '');
+        renderBottomBreakdown();
+        showToast(`Removed saved number for ${emp.name}.`);
+        return;
+      }
+      const saved = setSavedPhone(emp.name, trimmed);
+      if (!saved) {
+        showToast('Enter a valid phone number (at least 7 digits).');
+        return;
+      }
+      renderBottomBreakdown();
+      showToast(`Saved ${shortPhoneTail(saved)} for ${emp.name}.`);
+    }
+
+    async function linkContactForEmployee(emp) {
+      if (!emp.name || !emp.name.trim()) {
+        showToast('Enter the employee name first so the number can be saved.');
+        return;
+      }
+
+      const existing = getSavedPhone(emp.name);
+      if (supportsContactPicker()) {
+        if (existing) {
+          const usePicker = confirm(
+            `${emp.name} is linked to ${existing}.\n\nOK = Pick a different contact from your phone\nCancel = Type or clear the number manually`
+          );
+          if (!usePicker) {
+            promptManualPhone(emp);
+            return;
+          }
+        }
+        try {
+          const picked = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+          if (!picked || !picked.length) return;
+          const tels = (picked[0].tel || []).map(sanitizePhone).filter(Boolean);
+          if (!tels.length) {
+            showToast('Selected contact has no phone number.');
+            return;
+          }
+          setSavedPhone(emp.name, tels[0]);
+          renderBottomBreakdown();
+          showToast(`Linked ${emp.name} (${shortPhoneTail(tels[0])}).`);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          // Fall through to manual prompt if Contact Picker fails
+        }
+      }
+
+      promptManualPhone(emp);
+    }
+
+    function nameTokensWithoutQuotes(raw) {
+      const stripped = String(raw || '').replace(/["'“”‘’][^"'“”‘’]+["'“”‘’]/g, ' ');
+      return stripped.toLowerCase().replace(/[^a-z\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
+    }
+
+    function matchContactToRoster(contactName) {
+      const cKey = normalizeKey(contactName);
+      if (!cKey) return null;
+
+      // 1. Exact normalized match
+      const exact = state.staff.find(s => normalizeKey(s.name) === cKey);
+      if (exact) return exact;
+
+      const cTokens = nameTokensWithoutQuotes(contactName);
+      if (!cTokens.length) return null;
+
+      // 2. First + Last token match (handles nicknames like Andrea "Drea" Perez <-> Andrea Perez)
+      if (cTokens.length >= 2) {
+        const cFirst = cTokens[0];
+        const cLast = cTokens[cTokens.length - 1];
+        const flMatch = state.staff.find(s => {
+          const sTokens = nameTokensWithoutQuotes(s.name);
+          return sTokens.length >= 2 && sTokens[0] === cFirst && sTokens[sTokens.length - 1] === cLast;
+        });
+        if (flMatch) return flMatch;
+
+        // Also check nickname + last name (e.g. "Drea Perez" -> Andrea "Drea" Perez)
+        const nickMatch = state.staff.find(s => {
+          const allWords = String(s.name || '').toLowerCase().replace(/[^a-z\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
+          return allWords.includes(cFirst) && allWords[allWords.length - 1] === cLast;
+        });
+        if (nickMatch) return nickMatch;
+      }
+
+      // 3. Unique first-name / nickname match when unambiguous on this roster
+      const firstHits = state.staff.filter(s => {
+        const allWords = String(s.name || '').toLowerCase().replace(/[^a-z\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
+        return allWords.includes(cTokens[0]);
+      });
+      if (firstHits.length === 1) return firstHits[0];
+
+      return null;
+    }
+
+    document.getElementById('bulkContactsBtn').addEventListener('click', async () => {
+      if (!state.staff.length) {
+        showToast('Add staff first before linking contacts.');
+        return;
+      }
+      if (!supportsContactPicker()) {
+        showToast('Contact Picker is Android Chrome only — tap "📞 + #" on any employee to save a number.');
+        return;
+      }
+      try {
+        const picked = await navigator.contacts.select(['name', 'tel'], { multiple: true });
+        if (!picked || !picked.length) return;
+        let matched = 0;
+        for (const c of picked) {
+          const cName = (c.name && c.name[0]) ? c.name[0] : '';
+          const tels = (c.tel || []).map(sanitizePhone).filter(Boolean);
+          if (!tels.length || !cName) continue;
+          const emp = matchContactToRoster(cName);
+          if (emp) {
+            setSavedPhone(emp.name, tels[0]);
+            matched++;
+          }
+        }
+        renderBottomBreakdown();
+        if (matched > 0) {
+          showToast(`Linked ${matched} of ${picked.length} contact(s) to roster.`);
+        } else {
+          showToast('No names matched automatically — tap "📞 + #" on an employee row to assign manually.');
+        }
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          showToast('Could not open contacts — tap "📞 + #" on a row to enter manually.');
+        }
+      }
+    });
+
+    document.getElementById('shareSummaryBtn').addEventListener('click', async () => {
+      if (!state.staff.length) { showToast('Add staff before sharing summary.'); return; }
+      const text = buildSummaryText();
+      const title = [state.event.number, state.event.name].filter(Boolean).join(' - ') || 'The Splitter — Tip Summary';
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, text });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      // Graceful fallback if Web Share isn't supported
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Share sheet unavailable — summary copied to clipboard.');
+      } catch {
+        showToast('Use Copy or Text to send the summary.');
+      }
+    });
+
+    document.getElementById('textSummaryBtn').addEventListener('click', () => {
+      if (!state.staff.length) { showToast('Add staff before texting summary.'); return; }
+      const text = buildSummaryText();
+      const linkedPhones = state.staff.map(s => getSavedPhone(s.name)).filter(Boolean);
+      openSmsComposer(linkedPhones, text);
+      showToast(linkedPhones.length
+        ? `Opening group text for ${linkedPhones.length} linked staff...`
+        : 'Opening texting app with full crew summary...');
+    });
 
     document.getElementById('copySummaryBtn').addEventListener('click', async () => {
       if (!state.staff.length) { showToast('Add staff before copying summary.'); return; }
