@@ -783,38 +783,150 @@
     }
     .kpi.highlight strong { color: var(--emerald); }
 
-    /* Staff Cards (Start Time | End Time | Time Worked Format) */
-    .staff-list { display: flex; flex-direction: column; gap: 10px; }
+    /* Staff Search & Collapse Toolbar */
+    .staff-toolbar {
+      display: none;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .staff-toolbar.visible { display: flex; }
+    .staff-search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+    .staff-search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.86rem;
+      pointer-events: none;
+      opacity: 0.65;
+    }
+    .staff-search-input {
+      width: 100%;
+      background: var(--ivory-inset);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 32px 9px 31px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .staff-search-input:focus {
+      background: #FFFFFF;
+      border-color: var(--secondary);
+      box-shadow: 0 0 0 3px rgba(var(--secondary-rgb), 0.12);
+    }
+    .staff-search-clear {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--ink-muted);
+      padding: 4px 6px;
+      font-size: 0.82rem;
+      display: none;
+    }
+    .staff-search-clear.visible { display: inline-flex; }
+    .staff-search-meta {
+      display: none;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--secondary-dark);
+      margin: -4px 0 9px 2px;
+    }
+    .staff-search-meta.visible { display: block; }
+
+    /* Collapsible Staff Tabs (Calendar + Clock Widgets) */
+    .staff-list { display: flex; flex-direction: column; gap: 8px; }
     .staff-card {
       background: #FFFFFF;
       border: 1px solid var(--border);
       border-left: 4px solid var(--primary);
       border-radius: 12px;
-      padding: 11px 12px;
+      overflow: hidden;
       box-shadow: 0 1px 4px rgba(42, 27, 46, 0.04);
     }
     .staff-card.role-mode { border-left-color: var(--secondary); }
-    .staff-top {
+    .staff-tab-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
-      margin-bottom: 8px;
+      gap: 8px;
+      padding: 10px 11px;
+      cursor: pointer;
+      user-select: none;
+      background: #FFFFFF;
+      transition: background 0.14s ease;
     }
-    .staff-name-input {
-      background: transparent !important;
-      border: 1px solid transparent !important;
-      padding: 3px 4px !important;
-      font-weight: 800;
-      font-size: 0.98rem !important;
-      color: var(--ink);
-      flex: 1;
+    .staff-tab-head:active { background: var(--ivory-inset); }
+    .staff-card.expanded .staff-tab-head {
+      background: var(--ivory-card);
+      border-bottom: 1px solid var(--border);
+    }
+    .staff-tab-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       min-width: 0;
+      flex: 1;
     }
-    .staff-name-input:focus {
-      background: var(--ivory-inset) !important;
-      border-color: var(--primary) !important;
-      box-shadow: none !important;
+    .staff-chevron {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--ivory-inset);
+      color: var(--ink-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 900;
+      flex-shrink: 0;
+      transition: transform 0.18s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .staff-card.expanded .staff-chevron {
+      transform: rotate(90deg);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .staff-card.role-mode.expanded .staff-chevron {
+      background: var(--secondary-soft);
+      color: var(--secondary);
+    }
+    .staff-tab-title-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+    .staff-tab-name {
+      display: block;
+      font-weight: 800;
+      font-size: 0.94rem;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+    .staff-tab-name.unnamed {
+      color: var(--ink-muted);
+      font-style: italic;
+      font-weight: 700;
+    }
+    .staff-tab-sub {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
     }
     .staff-payout-group {
       display: flex;
@@ -825,7 +937,7 @@
     .payout-pill-cash {
       background: var(--emerald);
       color: #FFFFFF;
-      font-size: 0.94rem;
+      font-size: 0.9rem;
       font-weight: 900;
       padding: 4px 9px;
       border-radius: 99px;
@@ -836,56 +948,158 @@
       background: var(--highlight-soft);
       border: 1px solid var(--highlight-border);
       color: var(--ink);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 800;
       padding: 4px 8px;
       border-radius: 99px;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
+    .staff-tab-body {
+      display: none;
+      padding: 11px 12px 10px;
+      background: #FFFFFF;
+    }
+    .staff-card.expanded .staff-tab-body { display: block; }
+    .staff-edit-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 9px;
+    }
+    .staff-name-input {
+      background: var(--ivory-inset) !important;
+      border: 1px solid var(--border) !important;
+      padding: 8px 10px !important;
+      font-weight: 800;
+      font-size: 0.94rem !important;
+      color: var(--ink);
+      flex: 1;
+      min-width: 0;
+    }
+    .staff-name-input:focus {
+      background: #FFFFFF !important;
+      border-color: var(--primary) !important;
+    }
     .staff-role-row {
-      margin-bottom: 8px;
+      margin-bottom: 9px;
     }
     .staff-role-row select {
-      padding: 7px 9px;
-      font-size: 0.84rem;
+      padding: 8px 10px;
+      font-size: 0.85rem;
       background: var(--secondary-soft);
       border-color: var(--secondary-border);
       color: var(--secondary-dark);
       font-weight: 700;
     }
-    .staff-time-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 7px;
+    .clock-widget-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
-    .time-field label {
-      display: block;
-      font-size: 0.66rem;
+    .clock-group {
+      background: var(--ivory-inset);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 9px;
+    }
+    .clock-group-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+    .clock-group-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-soft);
+    }
+    .clock-group-label.in-lbl { color: var(--emerald); }
+    .clock-group-label.out-lbl { color: var(--primary); }
+    .btn-now-mini {
+      background: #FFFFFF;
+      color: var(--ink-soft);
+      border: 1px solid var(--border-strong);
+      border-radius: 99px;
+      padding: 2px 8px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+    .clock-picker-row {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 6px;
+    }
+    .picker-shell {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .picker-shell .picker-ico {
+      position: absolute;
+      left: 8px;
+      font-size: 0.82rem;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .picker-shell input[type="date"],
+    .picker-shell input[type="time"] {
+      width: 100%;
+      background: #FFFFFF;
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 6px 7px 27px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      min-height: 36px;
+      outline: none;
+    }
+    .picker-shell input[type="date"]:focus,
+    .picker-shell input[type="time"]:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(var(--primary-rgb), 0.14);
+    }
+    .worked-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--highlight-soft);
+      border: 1px solid var(--highlight-border);
+      border-radius: 10px;
+      padding: 7px 10px;
+    }
+    .worked-row label {
+      font-size: 0.72rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: var(--ink-muted);
-      margin-bottom: 3px;
+      color: var(--highlight-dark);
+      margin: 0;
+      white-space: nowrap;
     }
-    .time-field input {
-      padding: 7px 8px;
-      font-size: 0.84rem;
-      background: var(--ivory-inset);
-      font-variant-numeric: tabular-nums;
-    }
-    .time-field.worked-field input {
+    .worked-row input {
+      width: 118px;
+      text-align: right;
+      padding: 6px 9px;
+      font-size: 0.88rem;
       font-weight: 800;
-      color: var(--ink);
-      background: var(--highlight-soft);
+      background: #FFFFFF;
       border-color: var(--highlight-border);
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
     }
     .staff-meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-top: 7px;
+      margin-top: 8px;
       font-size: 0.74rem;
       color: var(--ink-muted);
       font-variant-numeric: tabular-nums;
@@ -1642,6 +1856,16 @@
         </div>
       </div>
 
+      <div id="staffToolbar" class="staff-toolbar">
+        <div class="staff-search-wrap">
+          <span class="staff-search-icon" aria-hidden="true">🔍</span>
+          <input id="staffSearchInput" class="staff-search-input" type="search" placeholder="Search staff by name or role..." autocomplete="off" />
+          <button type="button" id="clearStaffSearchBtn" class="staff-search-clear" title="Clear search" aria-label="Clear search">✕</button>
+        </div>
+        <button type="button" id="toggleAllStaffBtn" class="btn-soft btn-sm">Collapse All</button>
+      </div>
+      <div id="staffSearchMeta" class="staff-search-meta"></div>
+
       <div id="emptyState" class="helper-text" style="text-align:center; padding:18px 8px;">
         No staff added yet. Scan a timecard screenshot, paste hours, or tap <strong>+ Add Person</strong>.
       </div>
@@ -1913,6 +2137,9 @@
     let draftProfileId = null;
     let draftTheme = { primary: 'ruby', secondary: 'amethyst', highlight: 'citrine' };
     let shiftTicker = null;
+    let staffSearchQuery = '';
+    const expandedStaffIds = new Set();
+    let staffExpandInitialized = false;
 
     function loadState() {
       try {
@@ -2102,11 +2329,93 @@
       };
     }
 
-    // Compute duration between Start Time and End Time
-    function computeShiftDurationSec(startStr, endStr) {
+    function toLocalIsoDate(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function toLocalInputTime(dateObj = new Date()) {
+      const h = String(dateObj.getHours()).padStart(2, '0');
+      const m = String(dateObj.getMinutes()).padStart(2, '0');
+      return `${h}:${m}`;
+    }
+
+    function addDaysToIsoDate(isoDate, days) {
+      const m = String(isoDate || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return '';
+      const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + days);
+      return toLocalIsoDate(d);
+    }
+
+    function parseEventDateToIso(str) {
+      const raw = String(str || '').trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+      if (raw) {
+        const parsed = new Date(raw);
+        if (!Number.isNaN(parsed.getTime())) {
+          return toLocalIsoDate(parsed);
+        }
+      }
+      return toLocalIsoDate(new Date());
+    }
+
+    function clockStrToInputTime(str) {
+      const parsed = parseClockTime(str);
+      if (!parsed) return '';
+      const h = Math.floor(parsed.secondsOfDay / 3600) % 24;
+      const m = Math.floor((parsed.secondsOfDay % 3600) / 60);
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function formatClockDisplay(str) {
+      const raw = String(str || '').trim();
+      if (!raw) return '';
+      const parsed = parseClockTime(raw);
+      if (!parsed) return raw;
+      const h24 = Math.floor(parsed.secondsOfDay / 3600) % 24;
+      const m = Math.floor((parsed.secondsOfDay % 3600) / 60);
+      const ampm = h24 >= 12 ? 'PM' : 'AM';
+      const h12 = h24 % 12 || 12;
+      return `${h12}:${String(m).padStart(2, '0')} ${ampm}`;
+    }
+
+    function formatShortIsoDate(isoDate) {
+      const m = String(isoDate || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return '';
+      return `${Number(m[2])}/${Number(m[3])}`;
+    }
+
+    function formatShiftRangeLabel(emp) {
+      if (!emp.startTime || !emp.endTime) return '';
+      const sDisp = formatClockDisplay(emp.startTime);
+      const eDisp = formatClockDisplay(emp.endTime);
+      if (emp.startDate && emp.endDate && emp.startDate !== emp.endDate) {
+        return `${formatShortIsoDate(emp.startDate)} ${sDisp}–${formatShortIsoDate(emp.endDate)} ${eDisp}`;
+      }
+      return `${sDisp}–${eDisp}`;
+    }
+
+    // Compute duration between Clock In (date + time) and Clock Out (date + time)
+    function computeShiftDurationSec(startStr, endStr, startDateStr = '', endDateStr = '') {
       const s = parseClockTime(startStr);
       const e = parseClockTime(endStr);
       if (!s || !e) return null;
+
+      const sd = String(startDateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const ed = String(endDateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+
+      if (sd && ed) {
+        const startDaySec = Date.UTC(Number(sd[1]), Number(sd[2]) - 1, Number(sd[3])) / 1000;
+        const endDaySec = Date.UTC(Number(ed[1]), Number(ed[2]) - 1, Number(ed[3])) / 1000;
+        let diff = (endDaySec + e.secondsOfDay) - (startDaySec + s.secondsOfDay);
+        if (diff < 0 && startDateStr === endDateStr) {
+          // Overnight rollover when both dates are on the same day
+          diff += 86400;
+        }
+        return diff >= 0 ? diff : 0;
+      }
 
       let diff = e.secondsOfDay - s.secondsOfDay;
       if (diff < 0) {
@@ -2609,6 +2918,8 @@
         const existing = state.staff.find(s => normalizeKey(s.name) === k);
         const roleId = state.roles.some(r => r.id === prof.defaultRoleId) ? prof.defaultRoleId : state.roles[0].id;
         if (existing) {
+          existing.startDate = latestOut.startIsoDate || existing.startDate || toLocalIsoDate();
+          existing.endDate = latestOut.isoDate || toLocalIsoDate();
           existing.startTime = latestOut.startDisplay || existing.startTime;
           existing.endTime = latestOut.timeDisplay;
           existing.seconds = latestOut.shiftSec;
@@ -2619,6 +2930,8 @@
             name: prof.name,
             roleId,
             seconds: latestOut.shiftSec,
+            startDate: latestOut.startIsoDate || toLocalIsoDate(),
+            endDate: latestOut.isoDate || toLocalIsoDate(),
             startTime: latestOut.startDisplay || '',
             endTime: latestOut.timeDisplay,
             mathOk: true
@@ -2945,55 +3258,176 @@
       });
     }
 
+    const staffToolbarEl = document.getElementById('staffToolbar');
+    const staffSearchInputEl = document.getElementById('staffSearchInput');
+    const clearStaffSearchBtnEl = document.getElementById('clearStaffSearchBtn');
+    const toggleAllStaffBtnEl = document.getElementById('toggleAllStaffBtn');
+    const staffSearchMetaEl = document.getElementById('staffSearchMeta');
+
+    function buildStaffTabSubline(emp, roleMap, showRoles) {
+      const parts = [];
+      parts.push(emp.seconds > 0 ? secondsToHms(emp.seconds) : 'No hours');
+      const range = formatShiftRangeLabel(emp);
+      if (range) parts.push(range);
+      if (showRoles) {
+        const rName = roleMap.get(emp.roleId);
+        if (rName) parts.push(rName);
+      }
+      return parts.join(' • ');
+    }
+
+    function getFilteredStaff() {
+      const q = staffSearchQuery.trim().toLowerCase();
+      if (!q) return state.staff;
+      const roleMap = new Map(state.roles.map(r => [r.id, (r.name || '').toLowerCase()]));
+      const tokens = q.split(/\s+/).filter(Boolean);
+      return state.staff.filter(emp => {
+        const hay = `${emp.name || ''} ${roleMap.get(emp.roleId) || ''} ${emp.startTime || ''} ${emp.endTime || ''}`.toLowerCase();
+        return tokens.every(tok => hay.includes(tok));
+      });
+    }
+
+    function updateToggleAllButton(visibleStaff) {
+      if (!toggleAllStaffBtnEl) return;
+      const list = visibleStaff || getFilteredStaff();
+      const anyCollapsed = list.some(s => !expandedStaffIds.has(s.id));
+      toggleAllStaffBtnEl.textContent = anyCollapsed ? 'Expand All' : 'Collapse All';
+    }
+
     function renderStaff() {
       const { cashPayouts, creditPayouts, totalPayouts } = computeSplitDetails();
       const showRoles = state.tipStyle !== 'hours';
-      emptyStateEl.style.display = state.staff.length ? 'none' : 'block';
+      const roleMap = new Map(state.roles.map(r => [r.id, r.name]));
+
+      // Clean out stale IDs from expandedStaffIds
+      const validIds = new Set(state.staff.map(s => s.id));
+      for (const id of [...expandedStaffIds]) {
+        if (!validIds.has(id)) expandedStaffIds.delete(id);
+      }
+      if (!staffExpandInitialized && state.staff.length) {
+        staffExpandInitialized = true;
+        if (state.staff.length <= 5) {
+          state.staff.forEach(s => expandedStaffIds.add(s.id));
+        }
+      }
+
+      const hasStaff = state.staff.length > 0;
+      staffToolbarEl.classList.toggle('visible', hasStaff);
+      clearStaffSearchBtnEl.classList.toggle('visible', Boolean(staffSearchQuery.trim()));
+
+      const filteredStaff = getFilteredStaff();
+      const isSearching = Boolean(staffSearchQuery.trim());
+      staffSearchMetaEl.classList.toggle('visible', hasStaff && isSearching);
+      if (hasStaff && isSearching) {
+        staffSearchMetaEl.textContent = `Showing ${filteredStaff.length} of ${state.staff.length} staff`;
+      }
+
+      if (!hasStaff) {
+        emptyStateEl.style.display = 'block';
+        emptyStateEl.innerHTML = 'No staff added yet. Scan a timecard screenshot, paste hours, or tap <strong>+ Add Person</strong>.';
+      } else if (!filteredStaff.length) {
+        emptyStateEl.style.display = 'block';
+        emptyStateEl.innerHTML = `No staff matched "<strong>${escapeHtml(staffSearchQuery.trim())}</strong>".`;
+      } else {
+        emptyStateEl.style.display = 'none';
+      }
+
       staffListEl.innerHTML = '';
 
       const roleOptionsHtml = state.roles
         .map(r => `<option value="${r.id}">${escapeHtml(r.name)}</option>`)
         .join('');
 
-      state.staff.forEach((emp, idx) => {
+      filteredStaff.forEach((emp) => {
+        const idx = state.staff.indexOf(emp);
         const cashC = cashPayouts.get(emp.id) || 0;
         const creditC = creditPayouts.get(emp.id) || 0;
         const totC = totalPayouts.get(emp.id) || 0;
         const decHrs = (emp.seconds / 3600).toFixed(2);
+        const isExpanded = expandedStaffIds.has(emp.id);
 
         let auditMark = '';
         if (emp.mathOk === true) auditMark = ' <span class="chk-ok">✓</span>';
         else if (emp.mathOk === false) auditMark = ' <span class="chk-warn">⚠ check</span>';
 
+        const startDateVal = /^\d{4}-\d{2}-\d{2}$/.test(emp.startDate || '') ? emp.startDate : '';
+        const endDateVal = /^\d{4}-\d{2}-\d{2}$/.test(emp.endDate || '') ? emp.endDate : '';
+        const startTimeVal = clockStrToInputTime(emp.startTime);
+        const endTimeVal = clockStrToInputTime(emp.endTime);
+
+        const displayName = (emp.name || '').trim();
+        const subText = buildStaffTabSubline(emp, roleMap, showRoles);
+
         const card = document.createElement('div');
-        card.className = `staff-card${showRoles ? ' role-mode' : ''}`;
+        card.className = `staff-card${showRoles ? ' role-mode' : ''}${isExpanded ? ' expanded' : ''}`;
+        card.dataset.staffCard = emp.id;
         card.innerHTML = `
-          <div class="staff-top">
-            <input class="staff-name-input" type="text" value="${escapeHtml(emp.name)}" data-staff-name="${emp.id}" placeholder="Employee Name" />
+          <div class="staff-tab-head" data-toggle-staff="${emp.id}" role="button" tabindex="0" aria-expanded="${isExpanded}">
+            <div class="staff-tab-left">
+              <span class="staff-chevron" aria-hidden="true">▸</span>
+              <div class="staff-tab-title-wrap">
+                <span class="staff-tab-name${displayName ? '' : ' unnamed'}" data-tab-name="${emp.id}">${escapeHtml(displayName || 'Unnamed Staff')}</span>
+                <span class="staff-tab-sub" data-tab-sub="${emp.id}">${escapeHtml(subText)}${auditMark}</span>
+              </div>
+            </div>
             <div class="staff-payout-group">
               <div class="payout-pill-cash" data-cash-for="${emp.id}" title="Cash payout">${formatMoney(cashC, state.wholeDollars)}</div>
               <div class="payout-pill-total" data-total-for="${emp.id}" title="Combined total">Tot ${formatMoney(totC, false)}</div>
-              <button type="button" class="btn-ghost" data-del-staff="${emp.id}" title="Remove" style="padding:4px 8px;">✕</button>
             </div>
           </div>
-          ${showRoles ? `<div class="staff-role-row"><select data-staff-role="${emp.id}">${roleOptionsHtml}</select></div>` : ''}
-          <div class="staff-time-grid">
-            <div class="time-field">
-              <label>Start Time</label>
-              <input type="text" value="${escapeHtml(emp.startTime || '')}" data-staff-start="${emp.id}" placeholder="4:00 PM" />
+
+          <div class="staff-tab-body">
+            <div class="staff-edit-row">
+              <input class="staff-name-input" type="text" value="${escapeHtml(emp.name)}" data-staff-name="${emp.id}" placeholder="Employee Name" />
+              <button type="button" class="btn-danger-soft btn-sm" data-del-staff="${emp.id}" title="Remove employee" style="padding:8px 10px;">✕</button>
             </div>
-            <div class="time-field">
-              <label>End Time</label>
-              <input type="text" value="${escapeHtml(emp.endTime || '')}" data-staff-end="${emp.id}" placeholder="10:30 PM" />
+            ${showRoles ? `<div class="staff-role-row"><select data-staff-role="${emp.id}">${roleOptionsHtml}</select></div>` : ''}
+
+            <div class="clock-widget-stack">
+              <div class="clock-group">
+                <div class="clock-group-head">
+                  <span class="clock-group-label in-lbl">Clock In (Start)</span>
+                  <button type="button" class="btn-now-mini" data-now-in="${emp.id}">Now</button>
+                </div>
+                <div class="clock-picker-row">
+                  <div class="picker-shell">
+                    <span class="picker-ico" aria-hidden="true">📅</span>
+                    <input type="date" value="${escapeHtml(startDateVal)}" data-staff-start-date="${emp.id}" aria-label="Clock in date" />
+                  </div>
+                  <div class="picker-shell">
+                    <span class="picker-ico" aria-hidden="true">🕒</span>
+                    <input type="time" value="${escapeHtml(startTimeVal)}" data-staff-start="${emp.id}" aria-label="Clock in time" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="clock-group">
+                <div class="clock-group-head">
+                  <span class="clock-group-label out-lbl">Clock Out (End)</span>
+                  <button type="button" class="btn-now-mini" data-now-out="${emp.id}">Now</button>
+                </div>
+                <div class="clock-picker-row">
+                  <div class="picker-shell">
+                    <span class="picker-ico" aria-hidden="true">📅</span>
+                    <input type="date" value="${escapeHtml(endDateVal)}" data-staff-end-date="${emp.id}" aria-label="Clock out date" />
+                  </div>
+                  <div class="picker-shell">
+                    <span class="picker-ico" aria-hidden="true">🕒</span>
+                    <input type="time" value="${escapeHtml(endTimeVal)}" data-staff-end="${emp.id}" aria-label="Clock out time" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="worked-row">
+                <label for="worked_${emp.id}">Time Worked</label>
+                <input id="worked_${emp.id}" type="text" value="${emp.seconds > 0 ? secondsToHms(emp.seconds) : ''}" data-staff-worked="${emp.id}" placeholder="00:00:00" />
+              </div>
             </div>
-            <div class="time-field worked-field">
-              <label>Time Worked</label>
-              <input type="text" value="${emp.seconds > 0 ? secondsToHms(emp.seconds) : ''}" data-staff-worked="${emp.id}" placeholder="00:00:00" />
+
+            <div class="staff-meta">
+              <span data-audit-for="${emp.id}">#${idx + 1}${auditMark}</span>
+              <span data-rate-for="${emp.id}">${decHrs}h • Credit ${formatMoney(creditC)}</span>
             </div>
-          </div>
-          <div class="staff-meta">
-            <span data-audit-for="${emp.id}">#${idx + 1}${auditMark}</span>
-            <span data-rate-for="${emp.id}">${decHrs}h • Credit ${formatMoney(creditC)}</span>
           </div>
         `;
 
@@ -3004,10 +3438,42 @@
         staffListEl.appendChild(card);
       });
 
+      // Toggle collapse/expand on header click or keyboard Enter/Space
+      staffListEl.querySelectorAll('[data-toggle-staff]').forEach(head => {
+        const toggleCard = () => {
+          const id = head.dataset.toggleStaff;
+          const card = head.closest('.staff-card');
+          if (!card) return;
+          const willExpand = !expandedStaffIds.has(id);
+          if (willExpand) expandedStaffIds.add(id);
+          else expandedStaffIds.delete(id);
+          card.classList.toggle('expanded', willExpand);
+          head.setAttribute('aria-expanded', String(willExpand));
+          triggerHaptic('light');
+          updateToggleAllButton();
+        };
+        head.addEventListener('click', toggleCard);
+        head.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleCard();
+          }
+        });
+      });
+
       staffListEl.querySelectorAll('[data-staff-name]').forEach(inp => {
         inp.addEventListener('input', () => {
           const emp = state.staff.find(s => s.id === inp.dataset.staffName);
-          if (emp) { emp.name = inp.value; saveState(); renderBottomBreakdown(); }
+          if (!emp) return;
+          emp.name = inp.value;
+          const lbl = staffListEl.querySelector(`[data-tab-name="${emp.id}"]`);
+          if (lbl) {
+            const trimmed = emp.name.trim();
+            lbl.textContent = trimmed || 'Unnamed Staff';
+            lbl.classList.toggle('unnamed', !trimmed);
+          }
+          saveState();
+          renderBottomBreakdown();
         });
       });
 
@@ -3019,22 +3485,55 @@
       });
 
       const recalcFromStartEnd = (emp) => {
-        const diff = computeShiftDurationSec(emp.startTime, emp.endTime);
+        const diff = computeShiftDurationSec(emp.startTime, emp.endTime, emp.startDate, emp.endDate);
         if (diff !== null) {
           emp.seconds = diff;
-          emp.mathOk = true;
+          emp.mathOk = diff > 0;
           const workedEl = staffListEl.querySelector(`[data-staff-worked="${emp.id}"]`);
-          if (workedEl) workedEl.value = secondsToHms(diff);
+          if (workedEl) workedEl.value = diff > 0 ? secondsToHms(diff) : '';
         }
         saveState();
         updateTotalsAndPayouts();
       };
+
+      staffListEl.querySelectorAll('[data-staff-start-date]').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const emp = state.staff.find(s => s.id === inp.dataset.staffStartDate);
+          if (!emp) return;
+          emp.startDate = inp.value;
+          if (emp.startDate && !emp.endDate && emp.endTime) {
+            emp.endDate = emp.startDate;
+            const endDateEl = staffListEl.querySelector(`[data-staff-end-date="${emp.id}"]`);
+            if (endDateEl) endDateEl.value = emp.endDate;
+          }
+          recalcFromStartEnd(emp);
+        });
+      });
+
+      staffListEl.querySelectorAll('[data-staff-end-date]').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const emp = state.staff.find(s => s.id === inp.dataset.staffEndDate);
+          if (!emp) return;
+          emp.endDate = inp.value;
+          if (emp.endDate && !emp.startDate && emp.startTime) {
+            emp.startDate = emp.endDate;
+            const startDateEl = staffListEl.querySelector(`[data-staff-start-date="${emp.id}"]`);
+            if (startDateEl) startDateEl.value = emp.startDate;
+          }
+          recalcFromStartEnd(emp);
+        });
+      });
 
       staffListEl.querySelectorAll('[data-staff-start]').forEach(inp => {
         inp.addEventListener('change', () => {
           const emp = state.staff.find(s => s.id === inp.dataset.staffStart);
           if (!emp) return;
           emp.startTime = inp.value.trim();
+          if (emp.startTime && !emp.startDate) {
+            emp.startDate = parseEventDateToIso(state.event.date);
+            const startDateEl = staffListEl.querySelector(`[data-staff-start-date="${emp.id}"]`);
+            if (startDateEl) startDateEl.value = emp.startDate;
+          }
           recalcFromStartEnd(emp);
         });
       });
@@ -3044,6 +3543,48 @@
           const emp = state.staff.find(s => s.id === inp.dataset.staffEnd);
           if (!emp) return;
           emp.endTime = inp.value.trim();
+          if (emp.endTime && !emp.endDate) {
+            const baseDate = emp.startDate || parseEventDateToIso(state.event.date);
+            const sParsed = parseClockTime(emp.startTime);
+            const eParsed = parseClockTime(emp.endTime);
+            emp.endDate = (sParsed && eParsed && eParsed.secondsOfDay < sParsed.secondsOfDay)
+              ? addDaysToIsoDate(baseDate, 1)
+              : baseDate;
+            const endDateEl = staffListEl.querySelector(`[data-staff-end-date="${emp.id}"]`);
+            if (endDateEl) endDateEl.value = emp.endDate;
+          }
+          recalcFromStartEnd(emp);
+        });
+      });
+
+      staffListEl.querySelectorAll('[data-now-in]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const emp = state.staff.find(s => s.id === btn.dataset.nowIn);
+          if (!emp) return;
+          const now = new Date();
+          emp.startDate = toLocalIsoDate(now);
+          emp.startTime = toLocalInputTime(now);
+          const sdEl = staffListEl.querySelector(`[data-staff-start-date="${emp.id}"]`);
+          const stEl = staffListEl.querySelector(`[data-staff-start="${emp.id}"]`);
+          if (sdEl) sdEl.value = emp.startDate;
+          if (stEl) stEl.value = emp.startTime;
+          triggerHaptic('light');
+          recalcFromStartEnd(emp);
+        });
+      });
+
+      staffListEl.querySelectorAll('[data-now-out]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const emp = state.staff.find(s => s.id === btn.dataset.nowOut);
+          if (!emp) return;
+          const now = new Date();
+          emp.endDate = toLocalIsoDate(now);
+          emp.endTime = toLocalInputTime(now);
+          const edEl = staffListEl.querySelector(`[data-staff-end-date="${emp.id}"]`);
+          const etEl = staffListEl.querySelector(`[data-staff-end="${emp.id}"]`);
+          if (edEl) edEl.value = emp.endDate;
+          if (etEl) etEl.value = emp.endTime;
+          triggerHaptic('light');
           recalcFromStartEnd(emp);
         });
       });
@@ -3054,7 +3595,7 @@
           if (!emp) return;
           emp.seconds = parseFlexibleTime(inp.value);
           inp.value = emp.seconds > 0 ? secondsToHms(emp.seconds) : '';
-          const diff = computeShiftDurationSec(emp.startTime, emp.endTime);
+          const diff = computeShiftDurationSec(emp.startTime, emp.endTime, emp.startDate, emp.endDate);
           emp.mathOk = diff !== null ? (diff === emp.seconds) : null;
           saveState();
           updateTotalsAndPayouts();
@@ -3063,12 +3604,15 @@
 
       staffListEl.querySelectorAll('[data-del-staff]').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.staff = state.staff.filter(s => s.id !== btn.dataset.delStaff);
+          const delId = btn.dataset.delStaff;
+          expandedStaffIds.delete(delId);
+          state.staff = state.staff.filter(s => s.id !== delId);
           saveState();
           renderAll();
         });
       });
 
+      updateToggleAllButton(filteredStaff);
       updateTotalsAndPayouts();
     }
 
@@ -3142,7 +3686,7 @@
         const roleTag = state.tipStyle === 'hours'
           ? ''
           : `<span class="bd-role-tag">${escapeHtml(roleMap.get(emp.roleId) || 'Staff')}</span>`;
-        const shiftRange = (emp.startTime && emp.endTime) ? ` (${emp.startTime}–${emp.endTime})` : '';
+        const shiftRange = (emp.startTime && emp.endTime) ? ` (${formatShiftRangeLabel(emp)})` : '';
         const hasSavedPhone = Boolean(getSavedPhone(emp.name));
         const phoneLabel = hasSavedPhone ? '📞 Saved' : '📞 Link';
         const phoneCls = hasSavedPhone ? ' phone-linked' : '';
@@ -3230,12 +3774,17 @@
           rateEl.textContent = `${decHrs}h • Credit ${formatMoney(creditC)}`;
         }
 
+        let mark = '';
+        if (emp.mathOk === true) mark = ' <span class="chk-ok">✓</span>';
+        else if (emp.mathOk === false) mark = ' <span class="chk-warn">⚠ check</span>';
+
         const auditEl = staffListEl.querySelector(`[data-audit-for="${emp.id}"]`);
-        if (auditEl) {
-          let mark = '';
-          if (emp.mathOk === true) mark = ' <span class="chk-ok">✓</span>';
-          else if (emp.mathOk === false) mark = ' <span class="chk-warn">⚠ check</span>';
-          auditEl.innerHTML = `#${idx + 1}${mark}`;
+        if (auditEl) auditEl.innerHTML = `#${idx + 1}${mark}`;
+
+        const tabSubEl = staffListEl.querySelector(`[data-tab-sub="${emp.id}"]`);
+        if (tabSubEl) {
+          const roleMapNow = new Map(state.roles.map(r => [r.id, r.name]));
+          tabSubEl.innerHTML = `${escapeHtml(buildStaffTabSubline(emp, roleMapNow, state.tipStyle !== 'hours'))}${mark}`;
         }
       });
 
@@ -3323,20 +3872,57 @@
       renderAll();
     });
 
+    staffSearchInputEl.addEventListener('input', () => {
+      staffSearchQuery = staffSearchInputEl.value;
+      renderStaff();
+    });
+
+    clearStaffSearchBtnEl.addEventListener('click', () => {
+      staffSearchQuery = '';
+      staffSearchInputEl.value = '';
+      renderStaff();
+      staffSearchInputEl.focus();
+    });
+
+    toggleAllStaffBtnEl.addEventListener('click', () => {
+      const visible = getFilteredStaff();
+      if (!visible.length) return;
+      const anyCollapsed = visible.some(s => !expandedStaffIds.has(s.id));
+      if (anyCollapsed) {
+        visible.forEach(s => expandedStaffIds.add(s.id));
+      } else {
+        visible.forEach(s => expandedStaffIds.delete(s.id));
+      }
+      triggerHaptic('light');
+      renderStaff();
+    });
+
     document.getElementById('addStaffBtn').addEventListener('click', () => {
+      const newId = uid();
+      const defaultDate = parseEventDateToIso(state.event.date);
       state.staff.push({
-        id: uid(),
+        id: newId,
         name: '',
         roleId: state.roles[0].id,
         seconds: 0,
+        startDate: defaultDate,
+        endDate: defaultDate,
         startTime: '',
         endTime: '',
         mathOk: null
       });
+      // Clear search filter so the newly added staff tab is immediately visible & expanded
+      staffSearchQuery = '';
+      staffSearchInputEl.value = '';
+      expandedStaffIds.add(newId);
+      staffExpandInitialized = true;
       saveState();
       renderStaff();
-      const inputs = staffListEl.querySelectorAll('.staff-name-input');
-      if (inputs.length) inputs[inputs.length - 1].focus();
+      const nameInp = staffListEl.querySelector(`[data-staff-name="${newId}"]`);
+      if (nameInp) {
+        nameInp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        nameInp.focus();
+      }
     });
 
     document.getElementById('resetStaffBtn').addEventListener('click', () => {
@@ -3344,6 +3930,10 @@
       if (!confirm(`Clear all ${state.staff.length} staff from the roster? Event details and tip totals will stay intact.`)) return;
       state.staff = [];
       state.expectedTotal = null;
+      staffSearchQuery = '';
+      staffSearchInputEl.value = '';
+      expandedStaffIds.clear();
+      staffExpandInitialized = false;
       saveState();
       renderStaff();
       showToast('Staff roster cleared.');
@@ -3674,6 +4264,8 @@
               seconds: hmsToSeconds(durationWord.text),
               y: row.y,
               lastY: row.y,
+              startDate: dateWords[0] ? dateWords[0].text : '',
+              endDate: dateWords[1] ? dateWords[1].text : (dateWords[0] ? dateWords[0].text : ''),
               startTime: '',
               endTime: '',
               mathOk: null
@@ -3935,6 +4527,8 @@
         name: e.name,
         roleId: (e.roleId && state.roles.some(r => r.id === e.roleId)) ? e.roleId : defaultRoleId,
         seconds: e.seconds || 0,
+        startDate: e.startDate || '',
+        endDate: e.endDate || '',
         startTime: e.startTime || '',
         endTime: e.endTime || '',
         mathOk: e.mathOk ?? null
@@ -3955,6 +4549,13 @@
       if (!appendMode) {
         saveImportedPhones(entries);
         state.staff = entries.map(toStaffObj);
+        staffSearchQuery = '';
+        if (staffSearchInputEl) staffSearchInputEl.value = '';
+        expandedStaffIds.clear();
+        staffExpandInitialized = true;
+        if (state.staff.length <= 5) {
+          state.staff.forEach(s => expandedStaffIds.add(s.id));
+        }
         state.expectedTotal = parsedMeta?.expectedTotal ?? null;
         if (parsedMeta) {
           if (parsedMeta.name) state.event.name = parsedMeta.name;
@@ -3990,6 +4591,8 @@
           if (e.seconds > 0 && found.seconds === 0) {
             // If employee was pre-loaded with blank times, fill in scanned actuals
             found.seconds = e.seconds;
+            if (e.startDate) found.startDate = e.startDate;
+            if (e.endDate) found.endDate = e.endDate;
             if (e.startTime) found.startTime = e.startTime;
             if (e.endTime) found.endTime = e.endTime;
             found.mathOk = e.mathOk ?? found.mathOk;
@@ -4325,6 +4928,8 @@
 
       let shiftSec = null;
       let startDisplay = null;
+      let startIsoDate = null;
+      const punchIsoDate = toLocalIsoDate(new Date(effectiveTs));
       if (action === 'OUT') {
         const key = normalizeKey(name);
         const matchIn = state.punches.find(p => p.action === 'IN' && normalizeKey(p.name) === key);
@@ -4333,10 +4938,11 @@
           if (diff < 0) diff += 86400;
           shiftSec = diff;
           startDisplay = matchIn.timeDisplay;
+          startIsoDate = matchIn.isoDate || toLocalIsoDate(new Date(matchIn.ts));
         }
       }
 
-      state.punches.unshift({ id: uid(), action, name, timeDisplay, source, rawTime, ts: effectiveTs, shiftSec, startDisplay });
+      state.punches.unshift({ id: uid(), action, name, timeDisplay, isoDate: punchIsoDate, source, rawTime, ts: effectiveTs, shiftSec, startDisplay, startIsoDate });
       saveState();
       renderPunches();
       updateShiftBanner();
@@ -4394,6 +5000,8 @@
             ? activeProf.defaultRoleId
             : defaultRoleId;
         if (existing) {
+          existing.startDate = p.startIsoDate || existing.startDate || toLocalIsoDate();
+          existing.endDate = p.isoDate || toLocalIsoDate();
           existing.startTime = p.startDisplay || existing.startTime;
           existing.endTime = p.timeDisplay;
           existing.seconds = p.shiftSec;
@@ -4404,6 +5012,8 @@
             name: p.name,
             roleId,
             seconds: p.shiftSec,
+            startDate: p.startIsoDate || toLocalIsoDate(),
+            endDate: p.isoDate || toLocalIsoDate(),
             startTime: p.startDisplay || '',
             endTime: p.timeDisplay,
             mathOk: true
@@ -4444,7 +5054,7 @@
         const totC = totalPayouts.get(emp.id) || 0;
         const pct = ((shares.get(emp.id) || 0) * 100).toFixed(1);
         const roleTag = state.tipStyle === 'hours' ? '' : ` [${roleMap.get(emp.roleId) || 'Staff'}]`;
-        const rangeTag = (emp.startTime && emp.endTime) ? `, ${emp.startTime}-${emp.endTime}` : '';
+        const rangeTag = (emp.startTime && emp.endTime) ? `, ${formatShiftRangeLabel(emp)}` : '';
         lines.push(`${emp.name || 'Unnamed'}${roleTag} (${secondsToHms(emp.seconds)}${rangeTag}, ${pct}%) — CASH: ${formatMoney(cashC, state.wholeDollars)} | Credit: ${formatMoney(creditC)} | Total: ${formatMoney(totC)}`);
       });
 
@@ -4518,7 +5128,7 @@
 
       const header = [state.event.number, state.event.name].filter(Boolean).join(' - ') || 'The Splitter — Tip Payout';
       const roleTag = state.tipStyle === 'hours' ? '' : ` [${roleMap.get(emp.roleId) || 'Staff'}]`;
-      const rangeTag = (emp.startTime && emp.endTime) ? ` (${emp.startTime}–${emp.endTime})` : '';
+      const rangeTag = (emp.startTime && emp.endTime) ? ` (${formatShiftRangeLabel(emp)})` : '';
 
       const lines = [header];
       if (state.event.date || state.event.location) {
