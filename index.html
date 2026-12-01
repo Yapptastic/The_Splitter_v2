@@ -1543,7 +1543,7 @@
           <div class="progress-bar" id="progressBar"></div>
         </div>
         <p class="helper-text" id="ocrMeta" style="margin:8px 0 0;">
-          Select a Peak Beverage Hours screenshot (2-col or 4-col), or share directly from your phone to The Splitter.
+          Scan a Peak Beverage <strong>Staff Assignment</strong> sheet (imports names only, blank times) or a finalized <strong>Hours</strong> sheet (imports names &amp; times), or share directly from Android.
         </p>
       </div>
 
@@ -3263,15 +3263,18 @@
 
       const imgData = ctx.getImageData(0, 0, w, h);
       const d = imgData.data;
-      const contrast = 1.25;
+      const contrast = 1.35;
       for (let i = 0; i < d.length; i += 4) {
-        let gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-        gray = (gray - 128) * contrast + 128;
+        // Min-channel weighting makes coral/red assignment text AND black hours text equally dark on white
+        const minCh = Math.min(d[i], d[i + 1], d[i + 2]);
+        const luma = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        let gray = Math.min(luma, minCh);
+        gray = (gray - 148) * contrast + 148;
         gray = gray < 0 ? 0 : gray > 255 ? 255 : gray;
         d[i] = d[i + 1] = d[i + 2] = gray;
       }
       ctx.putImageData(imgData, 0, 0);
-      return { canvas, height: h };
+      return { canvas, width: w, height: h };
     }
 
     function extractWords(blocks) {
@@ -3351,7 +3354,7 @@
         || /peakbev\.com/i.test(text);
     }
 
-    function parsePeakBeverageRows(rows, medianH = 22) {
+    function parsePeakBeverageRows(rows, medianH = 22, words = [], imgWidth = 1000) {
       const parsedMeta = { number: '', name: '', date: '', location: '', expectedTotal: null };
       const entries = [];
 
@@ -3479,21 +3482,153 @@
         }
       }
 
+      // 3. Staff Assignment Sheet (AM/PM pending times &/or "16h" / "6.5h" totals, NO HH:MM:SS)
+      //    Imports ONLY employee names (plus optional role match); Start Time, End Time, and Time Worked stay blank.
       if (!entries.length) {
-        const decHrRegex = /^(\d+(?:\.\d+)?)h$/i;
-        for (const row of rows) {
-          const hrWords = row.words.filter(w => decHrRegex.test(w.text));
-          if (!hrWords.length) continue;
-          const hrWord = hrWords[hrWords.length - 1];
-          const hrs = parseFloat(hrWord.text);
-          const nameWords = row.words.filter(w => w.x1 < hrWord.x0 && !/^(bar|captain|tender|back|\d{1,2}:\d{2}[ap]m)$/i.test(w.text));
-          const name = cleanNameText(nameWords.map(w => w.text).join(' '));
-          if (isUiNoise(name)) continue;
-          entries.push({ name, seconds: Math.round(hrs * 3600), y: row.y, startTime: '', endTime: '', mathOk: null });
+        const assignmentEntries = parseStaffAssignmentSheet(words, rows, medianH, imgWidth);
+        if (assignmentEntries.length) {
+          parsedMeta.layout = 'staff-assignment';
+          return { parsedMeta, entries: assignmentEntries };
         }
       }
 
       return { parsedMeta, entries };
+    }
+
+    function matchRoleIdFromText(roleText) {
+      const norm = String(roleText || '').toLowerCase().replace(/[^a-z]/g, '');
+      if (!norm) return null;
+      const findBy = (rx) => state.roles.find(r => rx.test(r.name.toLowerCase().replace(/[^a-z]/g, '')));
+      if (norm.includes('captain') || norm.includes('lead')) return findBy(/captain|lead/)?.id || null;
+      if (norm.includes('back')) return findBy(/back/)?.id || null;
+      if (norm.includes('tender') || norm.includes('bar')) return findBy(/tender|bartend/)?.id || null;
+      return null;
+    }
+
+    function parseStaffAssignmentSheet(words, rows, medianH = 22, imgWidth = 1000) {
+      const ampmRegex = /^\d{1,2}:\d{2}\s*[ap]m$/i;
+      const decHrRegex = /^\d+(?:\.\d+)?h$/i;
+      const roleWordRegex = /^(bar|captain|tender|back|bartender|barback|lead|server|runner|manager|setup|concessions|staff)$/i;
+
+      // 1. Locate top cutoff beneath Chrome URL bar / table column headers
+      let minContentY = 0;
+      for (const r of rows) {
+        if (/peakbev\.com|\(pending\)|\(actual\)|assigned\s+staff|^name\s+role/i.test(r.text)) {
+          const rowBottom = Math.max(...r.words.map(w => w.y1));
+          if (rowBottom > minContentY) minContentY = rowBottom + 2;
+        }
+      }
+
+      // 2. Locate anchor Y center for each staff row via AM/PM time or pending hours (e.g. "9:00am", "6.5h")
+      const anchorYs = [];
+      const timeXs = [];
+      for (const r of rows) {
+        if (r.y <= minContentY) continue;
+        if (/\bsave\b|\bcancel\b|\bproduct status\b|\bfinance status\b/i.test(r.text)) break;
+        const anchorWords = r.words.filter(w => ampmRegex.test(w.text) || decHrRegex.test(w.text));
+        if (!anchorWords.length) continue;
+
+        const cy = anchorWords.reduce((s, w) => s + w.cy, 0) / anchorWords.length;
+        anchorYs.push(cy);
+        timeXs.push(Math.min(...anchorWords.map(w => w.x0)));
+      }
+
+      if (!anchorYs.length) return [];
+
+      // Merge any duplicate anchors sitting inside the same staff row
+      anchorYs.sort((a, b) => a - b);
+      const mergedAnchors = [];
+      const minAnchorSep = Math.max(26, medianH * 1.4);
+      for (const y of anchorYs) {
+        const last = mergedAnchors[mergedAnchors.length - 1];
+        if (last !== undefined && Math.abs(y - last) < minAnchorSep) {
+          mergedAnchors[mergedAnchors.length - 1] = (last + y) / 2;
+        } else {
+          mergedAnchors.push(y);
+        }
+      }
+
+      // Compute typical vertical pitch between consecutive staff rows
+      let rowPitch = Math.max(90, medianH * 4.5);
+      if (mergedAnchors.length >= 2) {
+        const diffs = [];
+        for (let i = 1; i < mergedAnchors.length; i++) {
+          diffs.push(mergedAnchors[i] - mergedAnchors[i - 1]);
+        }
+        diffs.sort((a, b) => a - b);
+        rowPitch = diffs[Math.floor(diffs.length / 2)];
+      }
+      const maxHalfBand = Math.max(36, rowPitch * 0.52);
+
+      // 3. Determine horizontal boundary between Name column and Role/Time columns
+      timeXs.sort((a, b) => a - b);
+      const timeColX = timeXs[Math.floor(timeXs.length * 0.25)] || (imgWidth * 0.28);
+
+      const candidateRoleXs = words
+        .filter(w =>
+          w.y0 > minContentY &&
+          w.x0 > imgWidth * 0.08 &&
+          w.x0 < timeColX - 2 &&
+          roleWordRegex.test(w.text)
+        )
+        .map(w => w.x0)
+        .sort((a, b) => a - b);
+
+      const nameColMaxX = candidateRoleXs.length
+        ? candidateRoleXs[Math.floor(candidateRoleXs.length * 0.25)] - 6
+        : timeColX - 6;
+
+      // 4. Bucket Name-column words (and Role-column words) to their nearest staff anchor
+      const buckets = mergedAnchors.map(y => ({ y, nameWords: [], roleWords: [] }));
+
+      for (const w of words) {
+        if (w.y0 <= minContentY) continue;
+        if (w.x0 >= timeColX - 2) continue; // Ignore times, hours, and right-edge Edit/Delete links
+        if (ampmRegex.test(w.text) || decHrRegex.test(w.text)) continue;
+
+        let bestIdx = -1;
+        let bestDist = Infinity;
+        for (let i = 0; i < buckets.length; i++) {
+          const d = Math.abs(w.cy - buckets[i].y);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = i;
+          }
+        }
+        if (bestIdx === -1 || bestDist > maxHalfBand) continue;
+
+        if (w.x0 < nameColMaxX) {
+          buckets[bestIdx].nameWords.push(w);
+        } else if (roleWordRegex.test(w.text)) {
+          buckets[bestIdx].roleWords.push(w);
+        }
+      }
+
+      // 5. Stitch multi-line wrapped names cleanly; OMIT startTime, endTime, and seconds
+      const lineTol = Math.max(6, medianH * 0.55);
+      const entries = [];
+      for (const b of buckets) {
+        if (!b.nameWords.length) continue;
+        b.nameWords.sort((a, c) => (Math.abs(a.cy - c.cy) <= lineTol ? a.x0 - c.x0 : a.cy - c.cy));
+        const rawName = b.nameWords.map(w => w.text).join(' ');
+        const name = cleanNameText(rawName);
+        if (isUiNoise(name)) continue;
+
+        b.roleWords.sort((a, c) => (Math.abs(a.cy - c.cy) <= lineTol ? a.x0 - c.x0 : a.cy - c.cy));
+        const roleId = matchRoleIdFromText(b.roleWords.map(w => w.text).join(' '));
+
+        entries.push({
+          name,
+          roleId,
+          seconds: 0,      // Omitted intentionally
+          startTime: '',   // Omitted intentionally
+          endTime: '',     // Omitted intentionally
+          mathOk: null,
+          y: Math.round(b.y)
+        });
+      }
+
+      return entries;
     }
 
     function applyImportedEntries(entries, parsedMeta, appendMode) {
@@ -3501,8 +3636,8 @@
       const toStaffObj = (e) => ({
         id: uid(),
         name: e.name,
-        roleId: defaultRoleId,
-        seconds: e.seconds,
+        roleId: (e.roleId && state.roles.some(r => r.id === e.roleId)) ? e.roleId : defaultRoleId,
+        seconds: e.seconds || 0,
         startTime: e.startTime || '',
         endTime: e.endTime || '',
         mathOk: e.mathOk ?? null
@@ -3529,19 +3664,30 @@
         if (!state.event.location && parsedMeta.location) state.event.location = parsedMeta.location;
         if (parsedMeta.expectedTotal !== null) state.expectedTotal = parsedMeta.expectedTotal;
       }
-      const existing = new Set(state.staff.map(s => normalizeKey(s.name)));
-      let added = 0;
+      const existingByKey = new Map(state.staff.map(s => [normalizeKey(s.name), s]));
+      let changed = 0;
       for (const e of entries) {
         const k = normalizeKey(e.name);
-        if (!existing.has(k)) {
-          state.staff.push(toStaffObj(e));
-          existing.add(k);
-          added++;
+        const found = existingByKey.get(k);
+        if (!found) {
+          const obj = toStaffObj(e);
+          state.staff.push(obj);
+          existingByKey.set(k, obj);
+          changed++;
+        } else if (e.seconds > 0 && found.seconds === 0) {
+          // If employee was pre-loaded from assignment sheet with blank times, fill in scanned actuals
+          found.seconds = e.seconds;
+          if (e.startTime) found.startTime = e.startTime;
+          if (e.endTime) found.endTime = e.endTime;
+          found.mathOk = e.mathOk ?? found.mathOk;
+          changed++;
+        } else if (e.roleId && state.roles.some(r => r.id === e.roleId) && found.roleId === defaultRoleId) {
+          found.roleId = e.roleId;
         }
       }
       saveState();
       renderAll();
-      return added;
+      return changed;
     }
 
     async function runTesseractOCR(blob, sourceLabel, appendMode = false) {
@@ -3552,12 +3698,12 @@
 
       try {
         const worker = await getWorker();
-        const { canvas, height } = await preprocessImage(blob);
+        const { canvas, width, height } = await preprocessImage(blob);
         const ret = await worker.recognize(canvas, {}, { blocks: true });
 
         const words = extractWords(ret.data.blocks);
         const { rows, medianH } = groupWordsIntoRows(words, height);
-        const { parsedMeta, entries } = parsePeakBeverageRows(rows, medianH);
+        const { parsedMeta, entries } = parsePeakBeverageRows(rows, medianH, words, width);
 
         const countChanged = applyImportedEntries(entries, parsedMeta, appendMode);
         const secs = ((performance.now() - t0) / 1000).toFixed(1);
@@ -3565,10 +3711,17 @@
         progressBarEl.style.width = '100%';
         setTimeout(() => { progressWrapEl.style.display = 'none'; }, 500);
 
-        ocrMetaEl.textContent = appendMode
-          ? `Added ${countChanged} new staff from ${sourceLabel} (${secs}s).`
-          : `Loaded ${entries.length} staff from ${sourceLabel} (${secs}s).`;
-        showToast(appendMode ? `Added ${countChanged} staff` : `Loaded ${entries.length} staff`);
+        const isNamesOnly = parsedMeta.layout === 'staff-assignment';
+        ocrMetaEl.textContent = isNamesOnly
+          ? (appendMode
+              ? `Added ${countChanged} staff names from assignment sheet (${secs}s — times omitted).`
+              : `Loaded ${entries.length} staff names from assignment sheet (${secs}s — times omitted).`)
+          : (appendMode
+              ? `Updated/added ${countChanged} staff from ${sourceLabel} (${secs}s).`
+              : `Loaded ${entries.length} staff from ${sourceLabel} (${secs}s).`);
+        showToast(isNamesOnly
+          ? (appendMode ? `Added ${countChanged} names` : `Loaded ${entries.length} staff names`)
+          : (appendMode ? `Synced ${countChanged} staff` : `Loaded ${entries.length} staff`));
       } catch (err) {
         progressWrapEl.style.display = 'none';
         ocrMetaEl.textContent = `Could not scan image: ${err.message || err}`;
