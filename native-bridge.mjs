@@ -1,10 +1,19 @@
-import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
+import { Capacitor, registerPlugin, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { Share } from '@capacitor/share';
 import { Preferences } from '@capacitor/preferences';
 import { Contacts } from '@capacitor-community/contacts';
 
 const isNative = Capacitor.isNativePlatform();
+const NativeOcr = registerPlugin('NativeOcr');
+
+function resolveAppUrl(relPath) {
+  try {
+    return new URL(relPath, window.location.href).href;
+  } catch {
+    return relPath;
+  }
+}
 
 function extractContactName(contact) {
   if (!contact) return '';
@@ -42,14 +51,21 @@ async function ensureContactsPermission() {
 const SplitterNative = {
   isNative,
   platform: Capacitor.getPlatform(),
+  hasNativeOcr: isNative && Capacitor.isPluginAvailable('NativeOcr'),
 
-  // Local offline Tesseract.js v7 paths bundled directly inside the APK
+  // Absolute URLs so worker.min.js never resolves ./ocr/core as /ocr/ocr/core (404)
   offlineOcr: {
-    workerPath: './ocr/worker.min.js',
-    corePath: './ocr/core',
-    langPath: './ocr/lang',
+    workerPath: resolveAppUrl('./ocr/worker.min.js'),
+    corePath: resolveAppUrl('./ocr/core'),
+    langPath: resolveAppUrl('./ocr/lang'),
     workerBlobURL: false,
     gzip: true
+  },
+
+  // Fast on-device Android ML Kit Text Recognition (~0.2s, 100% offline)
+  async recognizeNative(base64Data) {
+    if (!isNative) return null;
+    return await NativeOcr.recognize({ base64: base64Data });
   },
 
   async initSystemBars() {
@@ -59,7 +75,7 @@ const SplitterNative = {
         await SystemBars.setStyle({ style: SystemBarsStyle.Dark });
       }
     } catch {
-      // Safe fallback if SystemBars is unavailable on older Android APIs
+      // Safe fallback on older Android APIs
     }
   },
 

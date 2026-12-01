@@ -3377,8 +3377,19 @@
         ? 'Loading built-in offline scanner...'
         : 'Preparing scanner (cached offline after first use)...';
 
+      const absUrl = (p) => {
+        try { return new URL(p, window.location.href).href; } catch { return p; }
+      };
+
+      const resolvedOffline = useBundledOffline ? {
+        ...nat.offlineOcr,
+        workerPath: absUrl(nat.offlineOcr.workerPath || './ocr/worker.min.js'),
+        corePath: absUrl(nat.offlineOcr.corePath || './ocr/core'),
+        langPath: absUrl(nat.offlineOcr.langPath || './ocr/lang')
+      } : {};
+
       const workerOpts = {
-        ...(useBundledOffline ? nat.offlineOcr : {}),
+        ...resolvedOffline,
         logger: (m) => {
           if (typeof m.progress === 'number') {
             progressBarEl.style.width = `${Math.max(10, Math.round(m.progress * 100))}%`;
@@ -3393,19 +3404,70 @@
       return workerPromise;
     }
 
+    async function decodeImageBlob(blob) {
+      if (typeof createImageBitmap === 'function') {
+        try {
+          const bmp = await createImageBitmap(blob);
+          return {
+            source: bmp,
+            width: bmp.width,
+            height: bmp.height,
+            cleanup: () => { try { bmp.close(); } catch {} }
+          };
+        } catch {
+          // Fall through to HTMLImageElement decoder
+        }
+      }
+      return await new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => {
+          resolve({
+            source: img,
+            width: img.naturalWidth || img.width,
+            height: img.naturalHeight || img.height,
+            cleanup: () => URL.revokeObjectURL(url)
+          });
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error('Could not decode selected image'));
+        };
+        img.src = url;
+      });
+    }
+
+    async function encodeForNativeOcr(blob) {
+      const img = await decodeImageBlob(blob);
+      const maxWidth = 1280;
+      const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+      const w = Math.round(img.width * scale);
+      const h = Math.round(img.height * scale);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img.source, 0, 0, w, h);
+      img.cleanup();
+
+      const base64 = canvas.toDataURL('image/jpeg', 0.88);
+      return { base64, width: w, height: h };
+    }
+
     async function preprocessImage(blob) {
-      const bitmap = await createImageBitmap(blob);
-      const maxWidth = 1800;
-      const scale = bitmap.width > maxWidth ? maxWidth / bitmap.width : 1;
-      const w = Math.round(bitmap.width * scale);
-      const h = Math.round(bitmap.height * scale);
+      const img = await decodeImageBlob(blob);
+      const maxWidth = 1100;
+      const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+      const w = Math.round(img.width * scale);
+      const h = Math.round(img.height * scale);
 
       const canvas = document.createElement('canvas');
       canvas.width = w;
       canvas.height = h;
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
-      ctx.drawImage(bitmap, 0, 0, w, h);
-      bitmap.close();
+      ctx.drawImage(img.source, 0, 0, w, h);
+      img.cleanup();
 
       const imgData = ctx.getImageData(0, 0, w, h);
       const d = imgData.data;
@@ -3473,11 +3535,44 @@
       }
 
       rows.sort((a, b) => a.avgY - b.avgY);
+      const coalesceRowWords = (rowWords) => {
+        if (rowWords.length < 2) return rowWords;
+        const out = [rowWords[0]];
+        for (let i = 1; i < rowWords.length; i++) {
+          const prev = out[out.length - 1];
+          const cur = rowWords[i];
+          const gap = cur.x0 - prev.x1;
+          const combined = prev.text + cur.text;
+          const isTemporalMerge =
+            gap <= Math.max(6, medianH * 0.35) && (
+              /^\d{1,2}:\d{2}(?::\d{2})?$/.test(combined) ||
+              /^\d{1,2}:\d{2}[ap]m$/i.test(combined) ||
+              /^\d{4}-\d{2}-\d{2}$/.test(combined) ||
+              /^\d+(?:\.\d+)?h$/i.test(combined)
+            );
+          if (isTemporalMerge) {
+            out[out.length - 1] = {
+              text: combined,
+              x0: prev.x0,
+              y0: Math.min(prev.y0, cur.y0),
+              x1: Math.max(prev.x1, cur.x1),
+              y1: Math.max(prev.y1, cur.y1),
+              cy: (prev.cy + cur.cy) / 2,
+              h: Math.max(prev.h, cur.h)
+            };
+          } else {
+            out.push(cur);
+          }
+        }
+        return out;
+      };
+
       return {
         medianH,
         rows: rows.map(r => {
           r.words.sort((a, b) => a.x0 - b.x0);
-          return { y: Math.round(r.avgY), words: r.words, text: r.words.map(w => w.text).join(' ') };
+          const merged = coalesceRowWords(r.words);
+          return { y: Math.round(r.avgY), words: merged, text: merged.map(w => w.text).join(' ') };
         })
       };
     }
@@ -3920,16 +4015,47 @@
       ocrMetaEl.textContent = 'Reading timecard screenshot...';
 
       try {
-        const worker = await getWorker();
-        const { canvas, width, height } = await preprocessImage(blob);
-        const ret = await worker.recognize(canvas, {}, { blocks: true });
+        let words = null;
+        let width = 0;
+        let height = 0;
+        let engineUsed = 'Tesseract';
+        const nat = getNative();
 
-        const words = extractWords(ret.data.blocks);
+        // 1. Fast Path: On-device Native Android ML Kit OCR (~0.2s, 100% offline)
+        if (nat && typeof nat.recognizeNative === 'function') {
+          try {
+            progressBarEl.style.width = '35%';
+            ocrMetaEl.textContent = 'Scanning with native Android ML Kit...';
+            const encoded = await encodeForNativeOcr(blob);
+            progressBarEl.style.width = '65%';
+            const res = await nat.recognizeNative(encoded.base64);
+            if (res && Array.isArray(res.words) && res.words.length) {
+              words = res.words;
+              width = res.width || encoded.width;
+              height = res.height || encoded.height;
+              engineUsed = 'ML Kit';
+            }
+          } catch (nativeErr) {
+            words = null;
+            ocrMetaEl.textContent = `Native OCR fallback (${nativeErr?.message || 'not installed'}) — using offline scanner...`;
+          }
+        }
+
+        // 2. Fallback Path: Tesseract.js v7 (Web PWA or if native engine returned empty)
+        if (!words) {
+          const worker = await getWorker();
+          const prep = await preprocessImage(blob);
+          width = prep.width;
+          height = prep.height;
+          const ret = await worker.recognize(prep.canvas, {}, { blocks: true });
+          words = extractWords(ret.data.blocks);
+        }
+
         const { rows, medianH } = groupWordsIntoRows(words, height, width);
         const { parsedMeta, entries } = parsePeakBeverageRows(rows, medianH, words, width);
 
         const countChanged = applyImportedEntries(entries, parsedMeta, appendMode);
-        const secs = ((performance.now() - t0) / 1000).toFixed(1);
+        const secs = `${((performance.now() - t0) / 1000).toFixed(1)}s • ${engineUsed}`;
 
         progressBarEl.style.width = '100%';
         setTimeout(() => { progressWrapEl.style.display = 'none'; }, 500);
@@ -3939,20 +4065,20 @@
         const isNamesOnly = parsedMeta.layout === 'staff-assignment';
         if (isContactsList) {
           ocrMetaEl.textContent = appendMode
-            ? `Synced ${countChanged} staff from contact list (${secs}s — numbers saved silently for texting).`
-            : `Loaded ${entries.length} staff from contact list (${secs}s — numbers saved silently for texting).`;
+            ? `Synced ${countChanged} staff from contact list (${secs} — numbers saved silently for texting).`
+            : `Loaded ${entries.length} staff from contact list (${secs} — numbers saved silently for texting).`;
           showToast(appendMode
             ? `Synced ${countChanged} staff for texting`
             : `Loaded ${entries.length} staff (ready to text)`);
         } else if (isNamesOnly) {
           ocrMetaEl.textContent = appendMode
-            ? `Added ${countChanged} staff names from assignment sheet (${secs}s — times omitted).`
-            : `Loaded ${entries.length} staff names from assignment sheet (${secs}s — times omitted).`;
+            ? `Added ${countChanged} staff names from assignment sheet (${secs} — times omitted).`
+            : `Loaded ${entries.length} staff names from assignment sheet (${secs} — times omitted).`;
           showToast(appendMode ? `Added ${countChanged} names` : `Loaded ${entries.length} staff names`);
         } else {
           ocrMetaEl.textContent = appendMode
-            ? `Updated/added ${countChanged} staff from ${sourceLabel} (${secs}s).`
-            : `Loaded ${entries.length} staff from ${sourceLabel} (${secs}s).`;
+            ? `Updated/added ${countChanged} staff from ${sourceLabel} (${secs}).`
+            : `Loaded ${entries.length} staff from ${sourceLabel} (${secs}).`;
           showToast(appendMode ? `Synced ${countChanged} staff` : `Loaded ${entries.length} staff`);
         }
       } catch (err) {

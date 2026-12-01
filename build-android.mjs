@@ -47,7 +47,7 @@ async function prepareWebBundle() {
     }
   }
 
-  console.log('4) Bundling offline Tesseract.js v7 engine, WASM cores, and English model...');
+  console.log('4) Bundling offline Tesseract.js v7 fallback (preferring fast English model)...');
   const tessDist = path.join(ROOT, 'node_modules', 'tesseract.js', 'dist');
   for (const f of ['tesseract.min.js', 'worker.min.js']) {
     const src = path.join(tessDist, f);
@@ -74,19 +74,34 @@ async function prepareWebBundle() {
   console.log(`   Copied ${copiedCoreCount} WASM core file(s) into www/ocr/core/`);
 
   const langDest = path.join(OCR_LANG_DIR, 'eng.traineddata.gz');
-  const localLang = findFileRecursive(
-    path.join(ROOT, 'node_modules', '@tesseract.js-data', 'eng'),
-    'eng.traineddata.gz'
-  );
-  if (localLang) {
-    fs.copyFileSync(localLang, langDest);
-    console.log(`   Copied local English OCR model from ${path.relative(ROOT, localLang)}`);
-  } else {
-    console.log('   Local @tesseract.js-data/eng model not found; fetching eng.traineddata.gz...');
-    const res = await fetch('https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int/eng.traineddata.gz');
-    if (!res.ok) throw new Error(`Failed to fetch eng.traineddata.gz (${res.status})`);
-    const buf = Buffer.from(await res.arrayBuffer());
-    fs.writeFileSync(langDest, buf);
+  let fetchedFast = false;
+  try {
+    const fastRes = await fetch('https://tessdata.projectnaptha.com/4.0.0_fast/eng.traineddata.gz');
+    if (fastRes.ok) {
+      const buf = Buffer.from(await fastRes.arrayBuffer());
+      if (buf.length > 500000) {
+        fs.writeFileSync(langDest, buf);
+        fetchedFast = true;
+        console.log(`   Bundled fast English OCR model (${(buf.length / 1048576).toFixed(2)} MB)`);
+      }
+    }
+  } catch {
+    // Fall back to local npm model below
+  }
+
+  if (!fetchedFast) {
+    const localLang = findFileRecursive(
+      path.join(ROOT, 'node_modules', '@tesseract.js-data', 'eng'),
+      'eng.traineddata.gz'
+    );
+    if (localLang) {
+      fs.copyFileSync(localLang, langDest);
+      console.log(`   Copied local English OCR model from ${path.relative(ROOT, localLang)}`);
+    } else {
+      const res = await fetch('https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int/eng.traineddata.gz');
+      if (!res.ok) throw new Error(`Failed to fetch eng.traineddata.gz (${res.status})`);
+      fs.writeFileSync(langDest, Buffer.from(await res.arrayBuffer()));
+    }
   }
 
   console.log('5) Writing www/index.html with local native-bridge + offline Tesseract scripts...');
@@ -104,30 +119,22 @@ async function prepareWebBundle() {
 }
 
 function patchAndroidNativeProject() {
+  const capCfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'capacitor.config.json'), 'utf8'));
+  const appId = capCfg.appId || 'com.yapptastic.thesplitter';
+  const pkgPath = path.join(ROOT, 'android', 'app', 'src', 'main', 'java', ...appId.split('.'));
+
+  // 1. Patch AndroidManifest.xml (Contacts, Haptics, SMS queries)
   const manifestPath = path.join(ROOT, 'android', 'app', 'src', 'main', 'AndroidManifest.xml');
   if (!fs.existsSync(manifestPath)) {
-    console.warn(`AndroidManifest.xml not found at ${manifestPath}; skipping post-cap patch.`);
-    return;
+    throw new Error(`AndroidManifest.xml not found at ${manifestPath}`);
   }
-
   let xml = fs.readFileSync(manifestPath, 'utf8');
-
-  const permissions = [
-    'android.permission.READ_CONTACTS',
-    'android.permission.VIBRATE'
-  ];
-
-  for (const perm of permissions) {
+  for (const perm of ['android.permission.READ_CONTACTS', 'android.permission.VIBRATE']) {
     if (!xml.includes(perm)) {
-      xml = xml.replace(
-        '<application',
-        `<uses-permission android:name="${perm}" />\n    <application`
-      );
+      xml = xml.replace('<application', `<uses-permission android:name="${perm}" />\n    <application`);
       console.log(`Added permission: ${perm}`);
     }
   }
-
-  // Allow sms:/smsto: intents to resolve cleanly on Android 11+ (API 30-36)
   if (!xml.includes('android:scheme="smsto"')) {
     const queriesBlock = [
       '    <queries>',
@@ -145,9 +152,165 @@ function patchAndroidNativeProject() {
     xml = xml.replace('</manifest>', `${queriesBlock}</manifest>`);
     console.log('Added <queries> for SMS deep links.');
   }
-
   fs.writeFileSync(manifestPath, xml, 'utf8');
-  console.log('Patched AndroidManifest.xml cleanly.');
+
+  // 2. Add Google ML Kit bundled Latin Text Recognition (100% offline, ~0.2s) to app/build.gradle
+  const appGradlePath = path.join(ROOT, 'android', 'app', 'build.gradle');
+  if (!fs.existsSync(appGradlePath)) {
+    throw new Error(`android/app/build.gradle not found at ${appGradlePath}`);
+  }
+  let gradle = fs.readFileSync(appGradlePath, 'utf8');
+  if (!gradle.includes('com.google.mlkit:text-recognition')) {
+    if (gradle.includes("implementation project(':capacitor-android')")) {
+      gradle = gradle.replace(
+        "implementation project(':capacitor-android')",
+        "implementation project(':capacitor-android')\n    implementation 'com.google.mlkit:text-recognition:16.0.1'"
+      );
+    } else if (/dependencies\s*\{/.test(gradle)) {
+      gradle = gradle.replace(
+        /dependencies\s*\{/,
+        "dependencies {\n    implementation 'com.google.mlkit:text-recognition:16.0.1'"
+      );
+    } else {
+      throw new Error('Could not find dependencies block in android/app/build.gradle');
+    }
+    fs.writeFileSync(appGradlePath, gradle, 'utf8');
+    console.log('Added com.google.mlkit:text-recognition:16.0.1 to android/app/build.gradle');
+  }
+
+  // 3. Write NativeOcrPlugin.java (on-device ML Kit OCR running bitmap decode off the UI thread)
+  fs.mkdirSync(pkgPath, { recursive: true });
+  const nativeOcrJava = `package ${appId};
+
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Rect;
+import android.util.Base64;
+import com.getcapacitor.JSArray;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.text.Text;
+import com.google.mlkit.vision.text.TextRecognition;
+import com.google.mlkit.vision.text.TextRecognizer;
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+@CapacitorPlugin(name = "NativeOcr")
+public class NativeOcrPlugin extends Plugin {
+    private TextRecognizer recognizer;
+    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+
+    private synchronized TextRecognizer getRecognizer() {
+        if (recognizer == null) {
+            recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
+        }
+        return recognizer;
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        if (recognizer != null) {
+            recognizer.close();
+            recognizer = null;
+        }
+        executor.shutdownNow();
+        super.handleOnDestroy();
+    }
+
+    @PluginMethod
+    public void recognize(PluginCall call) {
+        final String rawBase64 = call.getString("base64");
+        if (rawBase64 == null || rawBase64.isEmpty()) {
+            call.reject("Missing base64 image payload");
+            return;
+        }
+
+        executor.execute(() -> {
+            String base64 = rawBase64;
+            int commaIdx = base64.indexOf(',');
+            if (commaIdx >= 0) {
+                base64 = base64.substring(commaIdx + 1);
+            }
+
+            final Bitmap bitmap;
+            try {
+                byte[] decoded = Base64.decode(base64, Base64.DEFAULT);
+                bitmap = BitmapFactory.decodeByteArray(decoded, 0, decoded.length);
+            } catch (Exception e) {
+                call.reject("Failed to decode image: " + e.getMessage());
+                return;
+            }
+
+            if (bitmap == null) {
+                call.reject("Decoded bitmap is null");
+                return;
+            }
+
+            final int width = bitmap.getWidth();
+            final int height = bitmap.getHeight();
+            InputImage image = InputImage.fromBitmap(bitmap, 0);
+
+            getRecognizer()
+                .process(image)
+                .addOnSuccessListener(visionText -> {
+                    JSArray words = new JSArray();
+                    for (Text.TextBlock block : visionText.getTextBlocks()) {
+                        for (Text.Line line : block.getLines()) {
+                            for (Text.Element element : line.getElements()) {
+                                String txt = element.getText();
+                                Rect box = element.getBoundingBox();
+                                if (txt == null || txt.trim().isEmpty() || box == null) continue;
+                                JSObject w = new JSObject();
+                                w.put("text", txt.trim());
+                                w.put("x0", box.left);
+                                w.put("y0", box.top);
+                                w.put("x1", box.right);
+                                w.put("y1", box.bottom);
+                                w.put("cy", (box.top + box.bottom) / 2.0);
+                                w.put("h", Math.max(1, box.bottom - box.top));
+                                words.put(w);
+                            }
+                        }
+                    }
+                    bitmap.recycle();
+                    JSObject ret = new JSObject();
+                    ret.put("words", words);
+                    ret.put("width", width);
+                    ret.put("height", height);
+                    call.resolve(ret);
+                })
+                .addOnFailureListener(e -> {
+                    bitmap.recycle();
+                    call.reject("Native OCR failed: " + e.getMessage());
+                });
+        });
+    }
+}
+`;
+  fs.writeFileSync(path.join(pkgPath, 'NativeOcrPlugin.java'), nativeOcrJava, 'utf8');
+  console.log('Wrote NativeOcrPlugin.java');
+
+  // 4. Register NativeOcrPlugin inside MainActivity.java
+  const mainActivityJava = `package ${appId};
+
+import android.os.Bundle;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(NativeOcrPlugin.class);
+        super.onCreate(savedInstanceState);
+    }
+}
+`;
+  fs.writeFileSync(path.join(pkgPath, 'MainActivity.java'), mainActivityJava, 'utf8');
+  console.log('Registered NativeOcrPlugin in MainActivity.java');
 }
 
 if (process.argv.includes('--post-cap')) {
