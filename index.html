@@ -1585,13 +1585,13 @@
           <div class="progress-bar" id="progressBar"></div>
         </div>
         <p class="helper-text" id="ocrMeta" style="margin:8px 0 0;">
-          Scan a Peak Beverage <strong>Staff Assignment</strong> sheet (imports names only, blank times) or a finalized <strong>Hours</strong> sheet (imports names &amp; times), or share directly from Android.
+          Scan a <strong>Staff</strong> phone list (imports names &amp; saves numbers silently for texting), a <strong>Staff Assignment</strong> sheet (names only), or a finalized <strong>Hours</strong> sheet (names &amp; times).
         </p>
       </div>
 
       <!-- TAB 2: PASTE TEXT -->
       <div class="tab-pane" id="pane-paste">
-        <textarea id="pasteInput" placeholder="Paste Peak Beverage Hours rows or Name + Time lines:&#10;Victoria VanBever	06:07:21&#10;Joe Drago	09:02:54"></textarea>
+        <textarea id="pasteInput" placeholder="Paste a Staff phone list, Peak Beverage Hours rows, or Name + Time lines:&#10;• Erin Wade 720-475-6862&#10;Victoria VanBever	06:07:21"></textarea>
         <div class="row-actions" style="margin-top:9px;">
           <button type="button" class="btn-primary btn-sm" id="parseReplaceBtn">Import Roster</button>
           <button type="button" class="btn-secondary-soft btn-sm" id="parseAppendBtn">+ Append</button>
@@ -3082,9 +3082,9 @@
           ? ''
           : `<span class="bd-role-tag">${escapeHtml(roleMap.get(emp.roleId) || 'Staff')}</span>`;
         const shiftRange = (emp.startTime && emp.endTime) ? ` (${emp.startTime}–${emp.endTime})` : '';
-        const savedPhone = getSavedPhone(emp.name);
-        const phoneLabel = savedPhone ? `📞 ${shortPhoneTail(savedPhone)}` : '📞 + #';
-        const phoneCls = savedPhone ? ' phone-linked' : '';
+        const hasSavedPhone = Boolean(getSavedPhone(emp.name));
+        const phoneLabel = hasSavedPhone ? '📞 Saved' : '📞 Link';
+        const phoneCls = hasSavedPhone ? ' phone-linked' : '';
         return `
           <tr>
             <td>
@@ -3092,7 +3092,7 @@
               <span class="bd-emp-sub">${secondsToHms(emp.seconds)}${escapeHtml(shiftRange)} • ${pct}%</span>
               <div class="bd-row-actions">
                 <button type="button" class="bd-mini-btn sms" data-sms-emp="${emp.id}" title="Send private payout text to ${escapeHtml(emp.name || 'employee')}">💬 Text</button>
-                <button type="button" class="bd-mini-btn${phoneCls}" data-phone-emp="${emp.id}" title="${savedPhone ? 'Linked: ' + escapeHtml(savedPhone) + ' (tap to change)' : 'Link phone number from contacts'}">${escapeHtml(phoneLabel)}</button>
+                <button type="button" class="bd-mini-btn${phoneCls}" data-phone-emp="${emp.id}" title="${hasSavedPhone ? 'Contact saved privately for texting (tap to update)' : 'Link contact privately for texting'}">${phoneLabel}</button>
               </div>
             </td>
             <td class="num bd-cash-cell">${formatMoney(cashC, state.wholeDollars)}</td>
@@ -3370,8 +3370,9 @@
       return words;
     }
 
-    function groupWordsIntoRows(words, imgHeight) {
-      const topCut = imgHeight * 0.04;
+    function groupWordsIntoRows(words, imgHeight, imgWidth = 0) {
+      const isTallPhoneShot = !imgWidth || imgHeight > imgWidth * 1.4;
+      const topCut = isTallPhoneShot ? imgHeight * 0.04 : 0;
       const filtered = words.filter(w => w.y0 > topCut);
       if (!filtered.length) return { rows: [], medianH: 22 };
 
@@ -3410,15 +3411,32 @@
       };
     }
 
+    const PHONE_EXTRACT_REGEX = /(?:\+?1[\s.\-–—]*)?(?:\(\d{3}\)|\d{3})[\s.\-–—]*\d{3}[\s.\-–—]*\d{4}\b/;
+
+    function stripLeadingBullet(raw) {
+      let s = String(raw || '').trim();
+      let prev;
+      do {
+        prev = s;
+        s = s
+          .replace(/^[•·◦●▪■*\-–—+.,:;°@©®¢»>«|_=~`0-9]+\s*/, '')
+          .replace(/^[eoac]\s+(?=[A-Z])/, '')
+          .trim();
+      } while (s !== prev);
+      return s;
+    }
+
     function cleanNameText(raw) {
-      return raw
-        .replace(/[|•·_=~`]/g, ' ')
+      const noPhone = String(raw || '').replace(new RegExp(PHONE_EXTRACT_REGEX.source, 'g'), ' ');
+      const cleaned = noPhone
+        .replace(/[|•·◦●▪■_=~`]/g, ' ')
         .replace(/[“”]/g, '"')
         .replace(/[‘’]/g, "'")
         .replace(/\b\d{4}-\d{2}-\d{2}\b/g, '')
         .replace(/\b\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm)?\b/gi, '')
         .replace(/\s+/g, ' ')
         .trim();
+      return stripLeadingBullet(cleaned);
     }
 
     function isUiNoise(text) {
@@ -3557,7 +3575,17 @@
         }
       }
 
-      // 3. Staff Assignment Sheet (AM/PM pending times &/or "16h" / "6.5h" totals, NO HH:MM:SS)
+      // 3. Staff Contact List (e.g. "• Mikel \"Kylie\" Collette 303-718-3695")
+      //    Imports employee names with blank times and saves phone numbers silently for texting (never displayed).
+      if (!entries.length) {
+        const contactEntries = parseStaffContactRows(rows);
+        if (contactEntries.length) {
+          parsedMeta.layout = 'staff-contacts';
+          return { parsedMeta, entries: contactEntries };
+        }
+      }
+
+      // 4. Staff Assignment Sheet (AM/PM pending times &/or "16h" / "6.5h" totals, NO HH:MM:SS)
       //    Imports ONLY employee names (plus optional role match); Start Time, End Time, and Time Worked stay blank.
       if (!entries.length) {
         const assignmentEntries = parseStaffAssignmentSheet(words, rows, medianH, imgWidth);
@@ -3568,6 +3596,34 @@
       }
 
       return { parsedMeta, entries };
+    }
+
+    function parseStaffContactRows(rows) {
+      const entries = [];
+      for (const row of rows) {
+        const t = String(row.text || '').trim();
+        if (!t) continue;
+        const m = t.match(PHONE_EXTRACT_REGEX);
+        if (!m) continue;
+
+        const phone = sanitizePhone(m[0]);
+        if (!phone) continue;
+
+        const beforePhone = t.slice(0, m.index);
+        const name = cleanNameText(beforePhone);
+        if (isUiNoise(name)) continue;
+
+        entries.push({
+          name,
+          phone,
+          seconds: 0,      // Blank until hours are logged or scanned
+          startTime: '',
+          endTime: '',
+          mathOk: null,
+          y: row.y
+        });
+      }
+      return entries;
     }
 
     function matchRoleIdFromText(roleText) {
@@ -3718,7 +3774,20 @@
         mathOk: e.mathOk ?? null
       });
 
+      // Always save any imported phone numbers silently into phoneBook (never displayed in UI)
+      const saveImportedPhones = (list) => {
+        if (!state.phoneBook || typeof state.phoneBook !== 'object') state.phoneBook = {};
+        for (const e of list) {
+          if (e.phone) {
+            const k = normalizeKey(e.name);
+            const clean = sanitizePhone(e.phone);
+            if (k && clean) state.phoneBook[k] = clean;
+          }
+        }
+      };
+
       if (!appendMode) {
+        saveImportedPhones(entries);
         state.staff = entries.map(toStaffObj);
         state.expectedTotal = parsedMeta?.expectedTotal ?? null;
         if (parsedMeta) {
@@ -3739,6 +3808,7 @@
         if (!state.event.location && parsedMeta.location) state.event.location = parsedMeta.location;
         if (parsedMeta.expectedTotal !== null) state.expectedTotal = parsedMeta.expectedTotal;
       }
+      saveImportedPhones(entries);
       const existingByKey = new Map(state.staff.map(s => [normalizeKey(s.name), s]));
       let changed = 0;
       for (const e of entries) {
@@ -3749,15 +3819,22 @@
           state.staff.push(obj);
           existingByKey.set(k, obj);
           changed++;
-        } else if (e.seconds > 0 && found.seconds === 0) {
-          // If employee was pre-loaded from assignment sheet with blank times, fill in scanned actuals
-          found.seconds = e.seconds;
-          if (e.startTime) found.startTime = e.startTime;
-          if (e.endTime) found.endTime = e.endTime;
-          found.mathOk = e.mathOk ?? found.mathOk;
-          changed++;
-        } else if (e.roleId && state.roles.some(r => r.id === e.roleId) && found.roleId === defaultRoleId) {
-          found.roleId = e.roleId;
+        } else {
+          let updated = false;
+          if (e.seconds > 0 && found.seconds === 0) {
+            // If employee was pre-loaded with blank times, fill in scanned actuals
+            found.seconds = e.seconds;
+            if (e.startTime) found.startTime = e.startTime;
+            if (e.endTime) found.endTime = e.endTime;
+            found.mathOk = e.mathOk ?? found.mathOk;
+            updated = true;
+          }
+          if (e.roleId && state.roles.some(r => r.id === e.roleId) && found.roleId === defaultRoleId) {
+            found.roleId = e.roleId;
+            updated = true;
+          }
+          if (e.phone) updated = true;
+          if (updated) changed++;
         }
       }
       saveState();
@@ -3777,7 +3854,7 @@
         const ret = await worker.recognize(canvas, {}, { blocks: true });
 
         const words = extractWords(ret.data.blocks);
-        const { rows, medianH } = groupWordsIntoRows(words, height);
+        const { rows, medianH } = groupWordsIntoRows(words, height, width);
         const { parsedMeta, entries } = parsePeakBeverageRows(rows, medianH, words, width);
 
         const countChanged = applyImportedEntries(entries, parsedMeta, appendMode);
@@ -3786,17 +3863,26 @@
         progressBarEl.style.width = '100%';
         setTimeout(() => { progressWrapEl.style.display = 'none'; }, 500);
 
+        const isContactsList = parsedMeta.layout === 'staff-contacts';
         const isNamesOnly = parsedMeta.layout === 'staff-assignment';
-        ocrMetaEl.textContent = isNamesOnly
-          ? (appendMode
-              ? `Added ${countChanged} staff names from assignment sheet (${secs}s — times omitted).`
-              : `Loaded ${entries.length} staff names from assignment sheet (${secs}s — times omitted).`)
-          : (appendMode
-              ? `Updated/added ${countChanged} staff from ${sourceLabel} (${secs}s).`
-              : `Loaded ${entries.length} staff from ${sourceLabel} (${secs}s).`);
-        showToast(isNamesOnly
-          ? (appendMode ? `Added ${countChanged} names` : `Loaded ${entries.length} staff names`)
-          : (appendMode ? `Synced ${countChanged} staff` : `Loaded ${entries.length} staff`));
+        if (isContactsList) {
+          ocrMetaEl.textContent = appendMode
+            ? `Synced ${countChanged} staff from contact list (${secs}s — numbers saved silently for texting).`
+            : `Loaded ${entries.length} staff from contact list (${secs}s — numbers saved silently for texting).`;
+          showToast(appendMode
+            ? `Synced ${countChanged} staff for texting`
+            : `Loaded ${entries.length} staff (ready to text)`);
+        } else if (isNamesOnly) {
+          ocrMetaEl.textContent = appendMode
+            ? `Added ${countChanged} staff names from assignment sheet (${secs}s — times omitted).`
+            : `Loaded ${entries.length} staff names from assignment sheet (${secs}s — times omitted).`;
+          showToast(appendMode ? `Added ${countChanged} names` : `Loaded ${entries.length} staff names`);
+        } else {
+          ocrMetaEl.textContent = appendMode
+            ? `Updated/added ${countChanged} staff from ${sourceLabel} (${secs}s).`
+            : `Loaded ${entries.length} staff from ${sourceLabel} (${secs}s).`;
+          showToast(appendMode ? `Synced ${countChanged} staff` : `Loaded ${entries.length} staff`);
+        }
       } catch (err) {
         progressWrapEl.style.display = 'none';
         ocrMetaEl.textContent = `Could not scan image: ${err.message || err}`;
@@ -3834,6 +3920,16 @@
           }
           continue;
         }
+        // Match Staff phone list lines (e.g. "• Mikel \"Kylie\" Collette 303-718-3695")
+        const phoneMatch = line.match(PHONE_EXTRACT_REGEX);
+        if (phoneMatch) {
+          const phone = sanitizePhone(phoneMatch[0]);
+          const name = cleanNameText(line.slice(0, phoneMatch.index));
+          if (phone && !isUiNoise(name)) {
+            entries.push({ name, phone, seconds: 0, startTime: '', endTime: '' });
+          }
+          continue;
+        }
         const decMatch = line.match(/^(.+?)[\t,\s]+(\d+(?:\.\d+)?)h?$/i);
         if (decMatch) {
           const name = cleanNameText(decMatch[1]);
@@ -3848,16 +3944,18 @@
 
     document.getElementById('parseReplaceBtn').addEventListener('click', () => {
       const entries = parsePastedText(document.getElementById('pasteInput').value);
-      if (!entries.length) { showToast('No valid Name + Time rows found.'); return; }
+      if (!entries.length) { showToast('No valid staff rows found.'); return; }
+      const hasPhones = entries.some(e => e.phone);
       applyImportedEntries(entries, null, false);
-      showToast(`Imported ${entries.length} staff.`);
+      showToast(hasPhones ? `Imported ${entries.length} staff (ready to text).` : `Imported ${entries.length} staff.`);
     });
 
     document.getElementById('parseAppendBtn').addEventListener('click', () => {
       const entries = parsePastedText(document.getElementById('pasteInput').value);
-      if (!entries.length) { showToast('No valid Name + Time rows found.'); return; }
-      const added = applyImportedEntries(entries, null, true);
-      showToast(`Added ${added} new staff.`);
+      if (!entries.length) { showToast('No valid staff rows found.'); return; }
+      const hasPhones = entries.some(e => e.phone);
+      const changed = applyImportedEntries(entries, null, true);
+      showToast(hasPhones ? `Synced ${changed} staff (ready to text).` : `Added ${changed} new staff.`);
     });
 
     document.getElementById('pasteClipBtn').addEventListener('click', async () => {
@@ -4168,10 +4266,7 @@
       return digits.length >= 7 ? cleaned : '';
     }
 
-    function shortPhoneTail(phone) {
-      const digits = String(phone || '').replace(/\D/g, '');
-      return digits.length >= 4 ? `••${digits.slice(-4)}` : phone;
-    }
+
 
     function getSavedPhone(name) {
       const k = normalizeKey(name);
@@ -4244,23 +4339,23 @@
       const body = buildEmployeeSummaryText(emp, splitData);
       const phone = getSavedPhone(emp.name);
       openSmsComposer(phone ? [phone] : [], body);
-      showToast(phone
-        ? `Opening text for ${emp.name} (${shortPhoneTail(phone)})...`
-        : `Opening private text for ${emp.name || 'employee'}...`);
+      showToast(`Opening text for ${emp.name || 'employee'}...`);
     }
 
     function promptManualPhone(emp) {
-      const current = getSavedPhone(emp.name);
+      const hasExisting = Boolean(getSavedPhone(emp.name));
       const entered = prompt(
-        `Phone number for ${emp.name || 'this employee'} (leave blank to remove):`,
-        current
+        hasExisting
+          ? `A contact number is already saved for ${emp.name || 'this employee'}. Enter a new number to replace it, or leave blank to remove:`
+          : `Enter phone number for ${emp.name || 'this employee'} (saved privately for texting):`,
+        ''
       );
       if (entered === null) return;
       const trimmed = entered.trim();
       if (!trimmed) {
         setSavedPhone(emp.name, '');
         renderBottomBreakdown();
-        showToast(`Removed saved number for ${emp.name}.`);
+        showToast(`Removed saved contact for ${emp.name}.`);
         return;
       }
       const saved = setSavedPhone(emp.name, trimmed);
@@ -4269,20 +4364,20 @@
         return;
       }
       renderBottomBreakdown();
-      showToast(`Saved ${shortPhoneTail(saved)} for ${emp.name}.`);
+      showToast(`Saved contact privately for ${emp.name}.`);
     }
 
     async function linkContactForEmployee(emp) {
       if (!emp.name || !emp.name.trim()) {
-        showToast('Enter the employee name first so the number can be saved.');
+        showToast('Enter the employee name first so the contact can be saved.');
         return;
       }
 
-      const existing = getSavedPhone(emp.name);
+      const hasExisting = Boolean(getSavedPhone(emp.name));
       if (supportsContactPicker()) {
-        if (existing) {
+        if (hasExisting) {
           const usePicker = confirm(
-            `${emp.name} is linked to ${existing}.\n\nOK = Pick a different contact from your phone\nCancel = Type or clear the number manually`
+            `${emp.name} already has a saved contact number.\n\nOK = Pick a different contact from your phone\nCancel = Type or clear the number manually`
           );
           if (!usePicker) {
             promptManualPhone(emp);
@@ -4299,7 +4394,7 @@
           }
           setSavedPhone(emp.name, tels[0]);
           renderBottomBreakdown();
-          showToast(`Linked ${emp.name} (${shortPhoneTail(tels[0])}).`);
+          showToast(`Saved contact privately for ${emp.name}.`);
           return;
         } catch (err) {
           if (err && err.name === 'AbortError') return;
@@ -4360,7 +4455,7 @@
         return;
       }
       if (!supportsContactPicker()) {
-        showToast('Contact Picker is Android Chrome only — tap "📞 + #" on any employee to save a number.');
+        showToast('Contact Picker is Android Chrome only — tap "📞 Link" on any employee to save a contact.');
         return;
       }
       try {
@@ -4381,11 +4476,11 @@
         if (matched > 0) {
           showToast(`Linked ${matched} of ${picked.length} contact(s) to roster.`);
         } else {
-          showToast('No names matched automatically — tap "📞 + #" on an employee row to assign manually.');
+          showToast('No names matched automatically — tap "📞 Link" on an employee row to assign manually.');
         }
       } catch (err) {
         if (err && err.name !== 'AbortError') {
-          showToast('Could not open contacts — tap "📞 + #" on a row to enter manually.');
+          showToast('Could not open contacts — tap "📞 Link" on a row to enter manually.');
         }
       }
     });
