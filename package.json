@@ -1,0 +1,24 @@
+{
+  "name": "the-splitter",
+  "version": "2.0.0",
+  "private": true,
+  "description": "The Splitter \u2014 Native Android Field Tip Calculator powered by Capacitor 8 and offline Tesseract v7 OCR.",
+  "scripts": {
+    "build:android": "node build-android.mjs",
+    "postcap:android": "node build-android.mjs --post-cap"
+  },
+  "dependencies": {
+    "@capacitor-community/contacts": "^8.0.0",
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/haptics": "^8.0.0",
+    "@capacitor/preferences": "^8.0.0",
+    "@capacitor/share": "^8.0.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0",
+    "esbuild": "^0.25.0"
+  }
+}

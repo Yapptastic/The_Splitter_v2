@@ -1,0 +1,16 @@
+{
+  "appId": "com.yapptastic.thesplitter",
+  "appName": "The Splitter",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#FAF6F0"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css"
+    }
+  }
+}

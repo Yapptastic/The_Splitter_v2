@@ -88,7 +88,7 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: calc(16px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
+      padding: calc(16px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 14px calc(16px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
       overflow-y: auto;
     }
     .launch-screen.open { display: flex; }
@@ -187,7 +187,7 @@
     .app-header {
       background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 58%, var(--secondary-dark) 100%);
       color: #FFFDF9;
-      padding: calc(13px + env(safe-area-inset-top)) 14px 14px;
+      padding: calc(13px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 14px 14px;
       box-shadow: 0 4px 16px rgba(var(--primary-rgb), 0.25);
       margin-bottom: 12px;
     }
@@ -1311,7 +1311,7 @@
       background: rgba(255, 253, 249, 0.94);
       backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
-      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      padding: 10px 12px calc(10px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
       box-shadow: 0 -4px 16px rgba(42, 27, 46, 0.07);
       z-index: 50;
     }
@@ -1943,8 +1943,64 @@
       }
     }
 
+    function getNative() {
+      return (window.SplitterNative && window.SplitterNative.isNative) ? window.SplitterNative : null;
+    }
+
+    function triggerHaptic(type = 'light') {
+      const nat = getNative();
+      if (nat && nat.haptics && typeof nat.haptics[type] === 'function') {
+        nat.haptics[type]();
+      }
+    }
+
+    function parseStatePayload(raw) {
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return {
+        ...structuredClone(DEFAULT_STATE),
+        ...parsed,
+        event: { ...DEFAULT_STATE.event, ...(parsed.event || {}) },
+        cashBills: { ...structuredClone(DEFAULT_BILLS), ...(parsed.cashBills || {}) },
+        roles: Array.isArray(parsed.roles) && parsed.roles.length ? parsed.roles : structuredClone(DEFAULT_ROLES),
+        staff: Array.isArray(parsed.staff) ? parsed.staff : [],
+        punches: Array.isArray(parsed.punches) ? parsed.punches : [],
+        profiles: Array.isArray(parsed.profiles) ? parsed.profiles : [],
+        activeProfileId: parsed.activeProfileId || null,
+        phoneBook: (parsed.phoneBook && typeof parsed.phoneBook === 'object') ? { ...parsed.phoneBook } : {}
+      };
+    }
+
     function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      try {
+        const serialized = JSON.stringify(state);
+        localStorage.setItem(STORAGE_KEY, serialized);
+        const nat = getNative();
+        if (nat && typeof nat.storageSet === 'function') {
+          nat.storageSet(STORAGE_KEY, serialized);
+        }
+      } catch {}
+    }
+
+    async function hydrateNativeStorage() {
+      const nat = getNative();
+      if (!nat || typeof nat.storageGet !== 'function') return;
+      try {
+        const nativeRaw = await nat.storageGet(STORAGE_KEY);
+        if (nativeRaw) {
+          const hydrated = parseStatePayload(nativeRaw);
+          if (hydrated) {
+            state = hydrated;
+            try { localStorage.setItem(STORAGE_KEY, nativeRaw); } catch {}
+            return;
+          }
+        }
+        // Seed native SharedPreferences from existing localStorage if first native launch
+        const localRaw = localStorage.getItem(STORAGE_KEY);
+        if (localRaw) {
+          await nat.storageSet(STORAGE_KEY, localRaw);
+        }
+      } catch {}
     }
 
     function uid() {
@@ -2331,6 +2387,7 @@
     }
 
     function resetWholeFormFlow() {
+      triggerHaptic('warning');
       if (!confirm('Reset the whole form? This wipes event details, tips, bill counts, staff, and punch log (profiles & themes stay saved).')) return;
       const keepRoles = state.roles;
       const keepWhole = state.wholeDollars;
@@ -2439,6 +2496,7 @@
           state.cashBills[d] = Math.max(0, cur - 1);
           const inp = billGridEl.querySelector(`[data-bill-qty="${d}"]`);
           if (inp) inp.value = state.cashBills[d];
+          triggerHaptic('light');
           syncCashFromBills();
         });
       });
@@ -2450,6 +2508,7 @@
           state.cashBills[d] = cur + 1;
           const inp = billGridEl.querySelector(`[data-bill-qty="${d}"]`);
           if (inp) inp.value = state.cashBills[d];
+          triggerHaptic('light');
           syncCashFromBills();
         });
       });
@@ -2540,6 +2599,7 @@
     }
 
     document.getElementById('quickClockOutBtn').addEventListener('click', () => {
+      triggerHaptic('medium');
       const prof = getActiveProfile();
       if (!prof) return;
       recordPunch('OUT', prof.name, null, 'live');
@@ -2759,6 +2819,7 @@
       renderProfileModal();
       updateShiftBanner();
       if (launchScreenEl.classList.contains('open')) renderLaunchScreen();
+      triggerHaptic('success');
       showToast(`Saved profile "${name}"`);
     });
 
@@ -3249,6 +3310,7 @@
 
     document.querySelectorAll('#styleSeg button').forEach(btn => {
       btn.addEventListener('click', () => {
+        triggerHaptic('light');
         state.tipStyle = btn.dataset.style;
         saveState();
         renderAll();
@@ -3289,6 +3351,7 @@
 
     document.querySelectorAll('#inputTabs .mode-tab').forEach(btn => {
       btn.addEventListener('click', () => {
+        triggerHaptic('light');
         document.querySelectorAll('#inputTabs .mode-tab').forEach(b => b.classList.remove('active'));
         document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
         btn.classList.add('active');
@@ -3307,15 +3370,23 @@
       if (workerPromise) return workerPromise;
       progressWrapEl.style.display = 'block';
       progressBarEl.style.width = '12%';
-      ocrMetaEl.textContent = 'Preparing scanner (cached offline after first use)...';
 
-      workerPromise = Tesseract.createWorker('eng', 1, {
+      const nat = getNative();
+      const useBundledOffline = Boolean(nat && nat.offlineOcr);
+      ocrMetaEl.textContent = useBundledOffline
+        ? 'Loading built-in offline scanner...'
+        : 'Preparing scanner (cached offline after first use)...';
+
+      const workerOpts = {
+        ...(useBundledOffline ? nat.offlineOcr : {}),
         logger: (m) => {
           if (typeof m.progress === 'number') {
             progressBarEl.style.width = `${Math.max(10, Math.round(m.progress * 100))}%`;
           }
         }
-      }).catch((err) => {
+      };
+
+      workerPromise = Tesseract.createWorker('eng', 1, workerOpts).catch((err) => {
         workerPromise = null;
         throw err;
       });
@@ -3862,6 +3933,7 @@
 
         progressBarEl.style.width = '100%';
         setTimeout(() => { progressWrapEl.style.display = 'none'; }, 500);
+        triggerHaptic('success');
 
         const isContactsList = parsedMeta.layout === 'staff-contacts';
         const isNamesOnly = parsedMeta.layout === 'staff-assignment';
@@ -4374,6 +4446,42 @@
       }
 
       const hasExisting = Boolean(getSavedPhone(emp.name));
+      const nat = getNative();
+
+      // 1. Native Android Contact Picker via @capacitor-community/contacts
+      if (nat && typeof nat.pickContact === 'function') {
+        if (hasExisting) {
+          const usePicker = confirm(
+            `${emp.name} already has a saved contact number.\n\nOK = Pick a different contact from your phone\nCancel = Type or clear the number manually`
+          );
+          if (!usePicker) {
+            promptManualPhone(emp);
+            return;
+          }
+        }
+        try {
+          const picked = await nat.pickContact();
+          if (!picked) return;
+          const tels = (picked.phones || []).map(sanitizePhone).filter(Boolean);
+          if (!tels.length) {
+            showToast('Selected contact has no phone number.');
+            return;
+          }
+          setSavedPhone(emp.name, tels[0]);
+          renderBottomBreakdown();
+          triggerHaptic('success');
+          showToast(`Saved contact privately for ${emp.name}.`);
+          return;
+        } catch (err) {
+          if (err && err.code === 'PERMISSION_DENIED') {
+            showToast('Contacts permission denied — enter number manually instead.');
+          } else {
+            return;
+          }
+        }
+      }
+
+      // 2. Web Contact Picker fallback (Android Chrome PWA)
       if (supportsContactPicker()) {
         if (hasExisting) {
           const usePicker = confirm(
@@ -4398,7 +4506,6 @@
           return;
         } catch (err) {
           if (err && err.name === 'AbortError') return;
-          // Fall through to manual prompt if Contact Picker fails
         }
       }
 
@@ -4454,6 +4561,41 @@
         showToast('Add staff first before linking contacts.');
         return;
       }
+      triggerHaptic('light');
+      const nat = getNative();
+
+      // 1. Native Android Contacts auto-match via @capacitor-community/contacts
+      if (nat && typeof nat.getAllContacts === 'function') {
+        try {
+          const allContacts = await nat.getAllContacts();
+          let matched = 0;
+          for (const c of allContacts) {
+            const tels = (c.phones || []).map(sanitizePhone).filter(Boolean);
+            if (!tels.length || !c.name) continue;
+            const emp = matchContactToRoster(c.name);
+            if (emp) {
+              setSavedPhone(emp.name, tels[0]);
+              matched++;
+            }
+          }
+          renderBottomBreakdown();
+          if (matched > 0) {
+            triggerHaptic('success');
+            showToast(`Matched & saved ${matched} contact(s) privately for texting.`);
+          } else {
+            showToast('No roster names matched automatically — tap "📞 Link" on a row to pick manually.');
+          }
+          return;
+        } catch (err) {
+          if (err && err.code === 'PERMISSION_DENIED') {
+            showToast('Contacts permission denied — tap "📞 Link" to enter manually.');
+          } else {
+            showToast('Could not read contacts — tap "📞 Link" on a row to assign manually.');
+          }
+          return;
+        }
+      }
+
       if (!supportsContactPicker()) {
         showToast('Contact Picker is Android Chrome only — tap "📞 Link" on any employee to save a contact.');
         return;
@@ -4487,8 +4629,18 @@
 
     document.getElementById('shareSummaryBtn').addEventListener('click', async () => {
       if (!state.staff.length) { showToast('Add staff before sharing summary.'); return; }
+      triggerHaptic('medium');
       const text = buildSummaryText();
       const title = [state.event.number, state.event.name].filter(Boolean).join(' - ') || 'The Splitter — Tip Summary';
+      const nat = getNative();
+      if (nat && typeof nat.share === 'function') {
+        try {
+          await nat.share({ title, text, dialogTitle: 'Share Payout Summary' });
+          return;
+        } catch (err) {
+          if (err && /cancel/i.test(String(err.message || ''))) return;
+        }
+      }
       if (navigator.share) {
         try {
           await navigator.share({ title, text });
@@ -4508,6 +4660,7 @@
 
     document.getElementById('textSummaryBtn').addEventListener('click', () => {
       if (!state.staff.length) { showToast('Add staff before texting summary.'); return; }
+      triggerHaptic('medium');
       const text = buildSummaryText();
       const linkedPhones = state.staff.map(s => getSavedPhone(s.name)).filter(Boolean);
       openSmsComposer(linkedPhones, text);
@@ -4518,6 +4671,7 @@
 
     document.getElementById('copySummaryBtn').addEventListener('click', async () => {
       if (!state.staff.length) { showToast('Add staff before copying summary.'); return; }
+      triggerHaptic('medium');
       const text = buildSummaryText();
       try {
         await navigator.clipboard.writeText(text);
@@ -4587,7 +4741,7 @@
     // =========================================================================
     // SERVICE WORKER, WEB SHARE TARGET, & INITIAL LAUNCH SCREEN
     // =========================================================================
-    if ('serviceWorker' in navigator) {
+    if ('serviceWorker' in navigator && !getNative()) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
@@ -4596,6 +4750,11 @@
     renderAll();
 
     (async function handleStartup() {
+      await hydrateNativeStorage();
+      renderAll();
+      const nat = getNative();
+      if (nat && typeof nat.initSystemBars === 'function') nat.initSystemBars();
+
       const params = new URLSearchParams(location.search);
       if (params.get('shared') === '1' && 'caches' in window) {
         try {
