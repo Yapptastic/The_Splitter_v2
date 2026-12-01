@@ -13,11 +13,25 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Verify required Capacitor build files
+        run: |
+          missing=0
+          for f in index.html package.json capacitor.config.json native-bridge.mjs build-android.mjs; do
+            if [ ! -f "$f" ]; then
+              echo "::error::Missing required file in repo root: $f"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "Files currently in repo root:"
+            ls -la
+            exit 1
+          fi
+
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
 
       - name: Set up Java 21 (Capacitor 8)
         uses: actions/setup-java@v4
@@ -26,7 +40,7 @@ jobs:
           java-version: '21'
 
       - name: Install npm dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund
 
       - name: Bundle web app, native plugins, & offline OCR assets
         run: npm run build:android
@@ -42,9 +56,14 @@ jobs:
 
       - name: Stamp custom launcher icon from icon-512.png
         run: |
+          python3 -c "import PIL" 2>/dev/null || python3 -m pip install --break-system-packages --quiet pillow || true
           python3 - << 'EOF'
           import os
-          from PIL import Image
+          try:
+              from PIL import Image
+          except ImportError:
+              print("Pillow unavailable; keeping default Android launcher icon.")
+              raise SystemExit(0)
 
           src_path = "icon-512.png" if os.path.exists("icon-512.png") else "icon-192.png"
           if not os.path.exists(src_path):
@@ -54,7 +73,6 @@ jobs:
           img = Image.open(src_path).convert("RGBA")
           res_dir = os.path.join("android", "app", "src", "main", "res")
 
-          # Legacy + round icons
           legacy_sizes = {
               "mipmap-mdpi": 48,
               "mipmap-hdpi": 72,
@@ -62,7 +80,6 @@ jobs:
               "mipmap-xxhdpi": 144,
               "mipmap-xxxhdpi": 192,
           }
-          # Adaptive foreground icons (108dp canvas with icon centered in safe zone)
           fg_sizes = {
               "mipmap-mdpi": 108,
               "mipmap-hdpi": 162,
@@ -98,6 +115,12 @@ jobs:
 
       - name: Sync Capacitor plugins to Android
         run: npx cap sync android
+
+      - name: Accept Android SDK licenses
+        run: |
+          if [ -n "$ANDROID_HOME" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          fi
 
       - name: Build sideloadable Android APK
         working-directory: android
