@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" id="metaThemeColor" content="#9B1B30" />
-  <meta name="color-scheme" content="light only" />
+  <meta name="color-scheme" content="light dark" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>The Splitter</title>
@@ -14,12 +14,14 @@
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@7/dist/tesseract.min.js"></script>
   <style>
     :root {
-      color-scheme: light only;
+      color-scheme: light;
 
-      /* Warm Ivory Foundation */
+      /* Warm Ivory Foundation (Light Mode) */
       --ivory-bg: #FAF6F0;
       --ivory-card: #FFFDF9;
       --ivory-inset: #F5EFE6;
+      --surface-elevated: #FFFFFF;
+      --surface-glass: rgba(255, 253, 249, 0.94);
       --border: #E5D9C8;
       --border-strong: #D4C3AD;
 
@@ -33,6 +35,7 @@
       --primary-dark: #781324;
       --primary-soft: #FCEEF0;
       --primary-border: #EAB8C0;
+      --primary-ink: #9B1B30;
       --primary-rgb: 155, 27, 48;
 
       /* Jewel Theme Slot 2: Secondary (Default: Amethyst) */
@@ -40,6 +43,7 @@
       --secondary-dark: #522E7E;
       --secondary-soft: #F3ECFA;
       --secondary-border: #D5C0EC;
+      --secondary-ink: #522E7E;
       --secondary-rgb: 107, 63, 160;
 
       /* Jewel Theme Slot 3: Highlight (Default: Citrine) */
@@ -47,19 +51,54 @@
       --highlight-dark: #8A5408;
       --highlight-soft: #FEF6E4;
       --highlight-border: #EED091;
+      --highlight-ink: #8A5408;
+      --highlight-spark: #FDE047;
       --highlight-rgb: 185, 115, 11;
 
       /* Semantic Status */
       --emerald: #1D7A4C;
       --emerald-soft: #E9F7F0;
+      --emerald-border: #A7DFC1;
+      --emerald-ink: #145333;
       --warn: #B45309;
       --warn-soft: #FEF3C7;
       --danger: #B4232C;
       --danger-soft: #FCECEC;
+      --danger-border: #F2B8BC;
 
       --radius: 14px;
       --shadow-sm: 0 2px 8px rgba(42, 27, 46, 0.05);
       --shadow-md: 0 10px 30px rgba(42, 27, 46, 0.14);
+    }
+
+    /* Rich Obsidian-Plum Dark Mode */
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+
+      --ivory-bg: #110C16;
+      --ivory-card: #1A1422;
+      --ivory-inset: #231B2E;
+      --surface-elevated: #282035;
+      --surface-glass: rgba(24, 18, 32, 0.94);
+      --border: #362B47;
+      --border-strong: #4B3D61;
+
+      --ink: #F6F0FA;
+      --ink-soft: #CFC3DC;
+      --ink-muted: #9D8EB0;
+
+      --emerald: #34D399;
+      --emerald-soft: #0D2D20;
+      --emerald-border: #1E6346;
+      --emerald-ink: #A7F3D0;
+      --warn: #FBBF24;
+      --warn-soft: #35260C;
+      --danger: #FB7185;
+      --danger-soft: #3B151D;
+      --danger-border: #7F2636;
+
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.36);
+      --shadow-md: 0 12px 34px rgba(0, 0, 0, 0.56);
     }
 
     * {
@@ -78,31 +117,292 @@
     }
 
     /* =========================================================================
-       OPENING LAUNCH / OPTION SCREEN
+       OPENING LAUNCH / OPTION SCREEN (DYNAMIC JEWEL GRADIENT & TRANSITIONS)
        ========================================================================= */
+    @keyframes launchGradientFlow {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes orbFloatA {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50%      { transform: translate3d(26px, -22px, 0) scale(1.12); }
+    }
+    @keyframes orbFloatB {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50%      { transform: translate3d(-24px, 20px, 0) scale(1.08); }
+    }
+    @keyframes launchBackdropIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes launchBackdropOut {
+      from { opacity: 1; }
+      to   { opacity: 0; }
+    }
+    @keyframes launchCardIn {
+      0%   { opacity: 0; transform: translate3d(0, 34px, 0) scale(0.94); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes launchCardOut {
+      0%   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      100% { opacity: 0; transform: translate3d(0, -42px, 0) scale(1.05); }
+    }
+    @keyframes eventPageReveal {
+      0%   { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.985); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
     .launch-screen {
       position: fixed;
       inset: 0;
-      background: linear-gradient(160deg, var(--ivory-bg) 0%, var(--primary-soft) 55%, var(--highlight-soft) 100%);
+      background: linear-gradient(
+        130deg,
+        var(--primary-dark) 0%,
+        var(--primary) 26%,
+        var(--secondary) 54%,
+        var(--highlight) 82%,
+        var(--primary-dark) 100%
+      );
+      background-size: 320% 320%;
+      animation: launchGradientFlow 11s ease-in-out infinite;
       z-index: 150;
       display: none;
       align-items: center;
       justify-content: center;
       padding: calc(16px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 14px calc(16px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
       overflow-y: auto;
+      isolation: isolate;
     }
-    .launch-screen.open { display: flex; }
+    .launch-screen::before,
+    .launch-screen::after {
+      content: "";
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(52px);
+      z-index: 0;
+    }
+    .launch-screen::before {
+      width: 280px;
+      height: 280px;
+      top: -60px;
+      left: -60px;
+      background: rgba(var(--highlight-rgb), 0.45);
+      animation: orbFloatA 9s ease-in-out infinite;
+    }
+    .launch-screen::after {
+      width: 300px;
+      height: 300px;
+      bottom: -80px;
+      right: -70px;
+      background: rgba(var(--secondary-rgb), 0.45);
+      animation: orbFloatB 11s ease-in-out infinite;
+    }
+    .launch-screen.open {
+      display: flex;
+    }
+    .launch-screen.entering {
+      animation: launchGradientFlow 11s ease-in-out infinite, launchBackdropIn 0.34s ease-out both;
+    }
+    .launch-screen.entering .launch-card {
+      animation: launchCardIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .launch-screen.exiting {
+      display: flex;
+      pointer-events: none;
+      animation: launchGradientFlow 11s ease-in-out infinite, launchBackdropOut 0.36s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    .launch-screen.exiting .launch-card {
+      animation: launchCardOut 0.34s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    body.page-entering .app-header,
+    body.page-entering .quick-nav,
+    body.page-entering .shift-banner,
+    body.page-entering main.container,
+    body.page-entering .bottom-bar {
+      animation: eventPageReveal 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    body.page-entering .quick-nav { animation-delay: 0.04s; }
+    body.page-entering main.container { animation-delay: 0.07s; }
 
     .launch-card {
+      position: relative;
+      z-index: 1;
       width: 100%;
       max-width: 460px;
       background: var(--ivory-card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
+      border: 1px solid rgba(255, 253, 249, 0.28);
+      border-radius: 22px;
       overflow: hidden;
-      box-shadow: var(--shadow-md);
+      box-shadow: 0 22px 54px rgba(16, 8, 22, 0.42);
       margin: auto;
     }
+    .launch-prefs-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 11px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .appearance-seg {
+      display: inline-grid;
+      grid-template-columns: repeat(3, auto);
+      gap: 3px;
+      background: var(--ivory-inset);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+    }
+    .appearance-seg button {
+      background: transparent;
+      color: var(--ink-soft);
+      border: none;
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+    .appearance-seg button.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 1px 5px rgba(var(--primary-rgb), 0.3);
+    }
+
+    /* =========================================================================
+       BUTTON SPARKLES, SCAN WHOOSH, REJECT SHAKE, & FIREWORKS OVERLAYS
+       ========================================================================= */
+    @keyframes btnSparkleGlow {
+      0%   { box-shadow: 0 0 0 0 rgba(var(--highlight-rgb), 0.75); }
+      60%  { box-shadow: 0 0 0 9px rgba(var(--highlight-rgb), 0); }
+      100% { box-shadow: 0 0 0 0 rgba(var(--highlight-rgb), 0); }
+    }
+    .sparkle-flash {
+      animation: btnSparkleGlow 0.46s ease-out;
+    }
+    .sparkle-particle {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: var(--sp-size, 11px);
+      height: var(--sp-size, 11px);
+      pointer-events: none;
+      z-index: 420;
+      background: radial-gradient(circle, #FFFDF5 0%, var(--highlight-spark) 42%, var(--highlight) 100%);
+      clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+      filter: drop-shadow(0 0 6px rgba(var(--highlight-rgb), 0.95));
+      will-change: transform, opacity;
+      animation: sparkleBurst var(--sp-dur, 520ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes sparkleBurst {
+      0% {
+        opacity: 1;
+        transform: translate3d(var(--sp-x), var(--sp-y), 0) translate(-50%, -50%) scale(0.35) rotate(0deg);
+      }
+      45% {
+        opacity: 1;
+        transform: translate3d(calc(var(--sp-x) + var(--sp-dx) * 0.7), calc(var(--sp-y) + var(--sp-dy) * 0.7), 0) translate(-50%, -50%) scale(1.2) rotate(var(--sp-rot));
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(calc(var(--sp-x) + var(--sp-dx)), calc(var(--sp-y) + var(--sp-dy)), 0) translate(-50%, -50%) scale(0.12) rotate(calc(var(--sp-rot) * 1.6));
+      }
+    }
+
+    /* Scan Accepted Whoosh Sweep & Staff Landing Pulse */
+    .whoosh-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 360;
+      overflow: hidden;
+      display: none;
+    }
+    .whoosh-layer.active { display: block; }
+    .whoosh-streak {
+      position: absolute;
+      left: -30%;
+      width: 160%;
+      height: 150px;
+      top: 12%;
+      background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(var(--highlight-rgb), 0.22) 25%,
+        rgba(74, 222, 128, 0.42) 50%,
+        rgba(var(--primary-rgb), 0.25) 75%,
+        transparent 100%
+      );
+      filter: blur(16px);
+      transform: skewY(-6deg);
+      animation: scanWhooshSweep 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .whoosh-badge {
+      position: absolute;
+      left: 50%;
+      top: 38%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(135deg, var(--emerald) 0%, var(--highlight) 100%);
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: 1rem;
+      letter-spacing: 0.03em;
+      padding: 10px 18px;
+      border-radius: 99px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
+      white-space: nowrap;
+      animation: whooshBadgeFly 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes scanWhooshSweep {
+      0%   { opacity: 0; transform: translate3d(-15%, -140px, 0) skewY(-8deg) scaleX(0.8); }
+      25%  { opacity: 1; }
+      100% { opacity: 0; transform: translate3d(18%, 68vh, 0) skewY(-4deg) scaleX(1.15); }
+    }
+    @keyframes whooshBadgeFly {
+      0%   { opacity: 0; transform: translate(-50%, -25px) scale(0.7); }
+      28%  { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+      75%  { opacity: 1; transform: translate(-50%, -18px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, 60px) scale(0.86); }
+    }
+    @keyframes staffWhooshLand {
+      0%   { transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.45); }
+      45%  { transform: scale(1.015); box-shadow: 0 0 0 10px rgba(34, 197, 94, 0.12); }
+      100% { transform: scale(1); box-shadow: var(--shadow-sm); }
+    }
+    .staff-whoosh-land {
+      animation: staffWhooshLand 0.65s ease-out;
+    }
+
+    /* Scan Rejected Foghorn Shake */
+    @keyframes scanRejectShake {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-9px); }
+      30% { transform: translateX(8px); }
+      45% { transform: translateX(-7px); }
+      60% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+    .scan-reject-shake {
+      animation: scanRejectShake 0.55s ease-in-out;
+      border-color: var(--danger) !important;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.25) !important;
+    }
+
+    /* Full-Screen Fireworks Background Canvas */
+    #fxFireworksCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 260;
+      display: none;
+    }
+    #fxFireworksCanvas.active { display: block; }
     .launch-hero {
       background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 58%, var(--secondary-dark) 100%);
       color: #FFFDF9;
@@ -296,7 +596,7 @@
     }
     .shift-banner-inner {
       background: var(--emerald-soft);
-      border: 1px solid #A7DFC1;
+      border: 1px solid var(--emerald-border);
       border-radius: 12px;
       padding: 9px 12px;
       display: flex;
@@ -304,7 +604,7 @@
       align-items: center;
       gap: 10px;
       font-size: 0.82rem;
-      color: #145333;
+      color: var(--emerald-ink);
     }
     .shift-pulse {
       display: inline-block;
@@ -347,13 +647,13 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: var(--primary);
+      color: var(--primary-ink);
       display: flex;
       align-items: center;
       gap: 6px;
     }
-    .card-title.secondary { color: var(--secondary); }
-    .card-title.highlight { color: var(--highlight-dark); }
+    .card-title.secondary { color: var(--secondary-ink); }
+    .card-title.highlight { color: var(--highlight-ink); }
 
     /* Form Grids & Inputs */
     .grid-2 {
@@ -380,7 +680,7 @@
       transition: border-color 0.15s ease, background 0.15s ease;
     }
     input:focus, select:focus, textarea:focus {
-      background: #FFFFFF;
+      background: var(--surface-elevated);
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.12);
     }
@@ -412,7 +712,7 @@
       background: var(--highlight-soft);
       border-style: solid;
       border-color: var(--highlight-border);
-      color: var(--highlight-dark);
+      color: var(--highlight-ink);
     }
     .bill-calc-panel {
       display: none;
@@ -432,7 +732,7 @@
       .bill-grid { grid-template-columns: 1fr; }
     }
     .bill-row {
-      background: #FFFFFF;
+      background: var(--surface-elevated);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 7px 8px;
@@ -502,12 +802,12 @@
       width: 82px;
       padding: 6px 8px;
       font-size: 0.85rem;
-      background: #FFFFFF;
+      background: var(--surface-elevated);
     }
 
     /* Highlight Summary Banner */
     .highlight-banner {
-      background: linear-gradient(135deg, var(--highlight-soft) 0%, #FFFDF9 100%);
+      background: linear-gradient(135deg, var(--highlight-soft) 0%, var(--ivory-card) 100%);
       border: 1px solid var(--highlight-border);
       border-radius: 12px;
       padding: 12px 14px;
@@ -522,7 +822,7 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: var(--highlight-dark);
+      color: var(--highlight-ink);
     }
     .highlight-banner .big-val {
       font-size: 1.55rem;
@@ -532,9 +832,9 @@
       line-height: 1.1;
     }
     .highlight-banner .sub-pill {
-      background: #FFFDF9;
+      background: var(--ivory-card);
       border: 1px solid var(--highlight-border);
-      color: var(--highlight-dark);
+      color: var(--highlight-ink);
       font-weight: 700;
       font-size: 0.82rem;
       padding: 6px 10px;
@@ -577,7 +877,7 @@
     }
     .seg button {
       background: transparent;
-      color: var(--secondary-dark);
+      color: var(--secondary-ink);
       border: none;
       border-radius: 8px;
       padding: 9px 6px;
@@ -607,7 +907,7 @@
       margin-bottom: 7px;
     }
     .role-row:last-child { margin-bottom: 0; }
-    .role-row input { background: #FFFFFF; padding: 8px 10px; font-size: 0.88rem; }
+    .role-row input { background: var(--surface-elevated); padding: 8px 10px; font-size: 0.88rem; }
     .pct-wrap { position: relative; }
     .pct-wrap input { padding-right: 24px; text-align: right; font-weight: 700; }
     .pct-wrap::after {
@@ -649,13 +949,13 @@
     .btn-secondary:hover { background: var(--secondary-dark); }
 
     .btn-soft { background: var(--ivory-inset); color: var(--ink); border: 1px solid var(--border-strong); }
-    .btn-secondary-soft { background: var(--secondary-soft); color: var(--secondary-dark); border: 1px solid var(--secondary-border); }
-    .btn-highlight-soft { background: var(--highlight-soft); color: var(--highlight-dark); border: 1px solid var(--highlight-border); }
+    .btn-secondary-soft { background: var(--secondary-soft); color: var(--secondary-ink); border: 1px solid var(--secondary-border); }
+    .btn-highlight-soft { background: var(--highlight-soft); color: var(--highlight-ink); border: 1px solid var(--highlight-border); }
     .btn-ghost { background: transparent; color: var(--ink-muted); border: 1px solid var(--border); padding: 6px 9px; font-size: 0.8rem; }
-    .btn-danger-soft { background: var(--danger-soft); color: var(--danger); border: 1px solid #F2B8BC; }
+    .btn-danger-soft { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
 
-    .btn-in { background: var(--emerald-soft); color: var(--emerald); border: 1px solid #A7DFC1; }
-    .btn-out { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+    .btn-in { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
+    .btn-out { background: var(--primary-soft); color: var(--primary-ink); border: 1px solid var(--primary-border); }
     .listening { background: var(--danger) !important; color: #FFFFFF !important; border-color: var(--danger) !important; }
     .btn-sm { padding: 7px 11px; font-size: 0.8rem; }
 
@@ -693,7 +993,7 @@
     }
     .mode-tab.active {
       background: var(--primary-soft);
-      color: var(--primary);
+      color: var(--primary-ink);
       border-color: var(--primary-border);
     }
     .tab-pane { display: none; }
@@ -763,7 +1063,7 @@
     }
     .kpi.highlight {
       background: var(--emerald-soft);
-      border-color: #9ED8B8;
+      border-color: var(--emerald-border);
     }
     .kpi span {
       display: block;
@@ -816,7 +1116,7 @@
       outline: none;
     }
     .staff-search-input:focus {
-      background: #FFFFFF;
+      background: var(--surface-elevated);
       border-color: var(--secondary);
       box-shadow: 0 0 0 3px rgba(var(--secondary-rgb), 0.12);
     }
@@ -837,7 +1137,7 @@
       display: none;
       font-size: 0.76rem;
       font-weight: 700;
-      color: var(--secondary-dark);
+      color: var(--secondary-ink);
       margin: -4px 0 9px 2px;
     }
     .staff-search-meta.visible { display: block; }
@@ -845,7 +1145,7 @@
     /* Collapsible Staff Tabs (Calendar + Clock Widgets) */
     .staff-list { display: flex; flex-direction: column; gap: 8px; }
     .staff-card {
-      background: #FFFFFF;
+      background: var(--surface-elevated);
       border: 1px solid var(--border);
       border-left: 4px solid var(--primary);
       border-radius: 12px;
@@ -861,7 +1161,7 @@
       padding: 10px 11px;
       cursor: pointer;
       user-select: none;
-      background: #FFFFFF;
+      background: var(--surface-elevated);
       transition: background 0.14s ease;
     }
     .staff-tab-head:active { background: var(--ivory-inset); }
@@ -893,11 +1193,11 @@
     .staff-card.expanded .staff-chevron {
       transform: rotate(90deg);
       background: var(--primary-soft);
-      color: var(--primary);
+      color: var(--primary-ink);
     }
     .staff-card.role-mode.expanded .staff-chevron {
       background: var(--secondary-soft);
-      color: var(--secondary);
+      color: var(--secondary-ink);
     }
     .staff-tab-title-wrap {
       min-width: 0;
@@ -958,7 +1258,7 @@
     .staff-tab-body {
       display: none;
       padding: 11px 12px 10px;
-      background: #FFFFFF;
+      background: var(--surface-elevated);
     }
     .staff-card.expanded .staff-tab-body { display: block; }
     .staff-edit-row {
@@ -978,7 +1278,7 @@
       min-width: 0;
     }
     .staff-name-input:focus {
-      background: #FFFFFF !important;
+      background: var(--surface-elevated) !important;
       border-color: var(--primary) !important;
     }
     .staff-role-row {
@@ -989,7 +1289,7 @@
       font-size: 0.85rem;
       background: var(--secondary-soft);
       border-color: var(--secondary-border);
-      color: var(--secondary-dark);
+      color: var(--secondary-ink);
       font-weight: 700;
     }
     .clock-widget-stack {
@@ -1019,7 +1319,7 @@
     .clock-group-label.in-lbl { color: var(--emerald); }
     .clock-group-label.out-lbl { color: var(--primary); }
     .btn-now-mini {
-      background: #FFFFFF;
+      background: var(--surface-elevated);
       color: var(--ink-soft);
       border: 1px solid var(--border-strong);
       border-radius: 99px;
@@ -1048,7 +1348,7 @@
     .picker-shell input[type="date"],
     .picker-shell input[type="time"] {
       width: 100%;
-      background: #FFFFFF;
+      background: var(--surface-elevated);
       color: var(--ink);
       border: 1px solid var(--border-strong);
       border-radius: 8px;
@@ -1079,7 +1379,7 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: var(--highlight-dark);
+      color: var(--highlight-ink);
       margin: 0;
       white-space: nowrap;
     }
@@ -1089,7 +1389,7 @@
       padding: 6px 9px;
       font-size: 0.88rem;
       font-weight: 800;
-      background: #FFFFFF;
+      background: var(--surface-elevated);
       border-color: var(--highlight-border);
       color: var(--ink);
       font-variant-numeric: tabular-nums;
@@ -1459,7 +1759,7 @@
     }
     .slot-tab.active {
       border-color: var(--ink);
-      background: #FFFFFF;
+      background: var(--surface-elevated);
       box-shadow: 0 2px 8px rgba(42, 27, 46, 0.08);
     }
     .slot-preview {
@@ -1472,6 +1772,9 @@
       grid-template-columns: repeat(4, 1fr);
       gap: 7px;
       margin: 8px 0 12px;
+      max-height: 256px;
+      overflow-y: auto;
+      padding: 2px;
     }
     .swatch-btn {
       background: var(--ivory-inset);
@@ -1489,8 +1792,8 @@
     }
     .swatch-btn.selected {
       border-color: var(--ink);
-      background: #FFFFFF;
-      box-shadow: 0 0 0 2px rgba(42, 27, 46, 0.16);
+      background: var(--surface-elevated);
+      box-shadow: 0 0 0 2px rgba(var(--primary-rgb), 0.35);
     }
     .swatch-gem {
       width: 26px;
@@ -1522,7 +1825,7 @@
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(255, 253, 249, 0.94);
+      background: var(--surface-glass);
       backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
       padding: 10px 12px calc(10px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
@@ -1568,6 +1871,11 @@
 </head>
 <body>
 
+  <canvas id="fxFireworksCanvas" aria-hidden="true"></canvas>
+  <div id="whooshLayer" class="whoosh-layer" aria-hidden="true">
+    <div class="whoosh-streak"></div>
+    <div class="whoosh-badge" id="whooshBadge">🦆 Scan Accepted!</div>
+  </div>
   <div id="toast" class="toast"></div>
 
   <!-- =========================================================================
@@ -1612,6 +1920,15 @@
         <p class="launch-clock-note" id="launchClockNote">
           Starting a new event automatically clocks in your active profile.
         </p>
+
+        <div class="launch-prefs-row">
+          <div class="appearance-seg" data-appearance-group role="group" aria-label="Appearance mode">
+            <button type="button" data-appearance="system" class="active">Auto</button>
+            <button type="button" data-appearance="light">Light</button>
+            <button type="button" data-appearance="dark">Dark</button>
+          </div>
+          <button type="button" class="btn-soft btn-sm" data-sound-toggle style="padding:5px 10px; font-size:0.75rem;">🔊 Sound On</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1877,6 +2194,7 @@
       <div class="card-head">
         <h2 class="card-title">💵 Payout Breakdown</h2>
         <div class="bd-head-right">
+          <button type="button" class="bd-mini-btn" id="celebrateBtn" title="Play triumphant horns &amp; fireworks">🎉 Celebrate</button>
           <button type="button" class="bd-mini-btn" id="bulkContactsBtn" title="Match employee phone numbers from your contacts">📒 Contacts</button>
           <span id="breakdownModeBadge" class="bd-mode-pill">By Hours</span>
         </div>
@@ -1987,8 +2305,20 @@
         Starting a <strong>New Event</strong> automatically clocks in the active profile at the current time.
       </p>
 
+      <div class="field" style="margin-bottom:12px;">
+        <label>Appearance &amp; Sound FX</label>
+        <div class="row-actions" style="justify-content:space-between;">
+          <div class="appearance-seg" data-appearance-group role="group" aria-label="Appearance mode">
+            <button type="button" data-appearance="system" class="active">Auto</button>
+            <button type="button" data-appearance="light">Light</button>
+            <button type="button" data-appearance="dark">Dark</button>
+          </div>
+          <button type="button" class="btn-soft btn-sm" data-sound-toggle style="padding:6px 11px; font-size:0.76rem;">🔊 Sound On</button>
+        </div>
+      </div>
+
       <div class="field">
-        <label>Jewel Tone Theme (16-Color Palette)</label>
+        <label>Jewel Tone Theme (32-Color Palette)</label>
         <div class="preset-row" id="themePresets"></div>
         <div class="slot-tabs" id="themeSlotTabs">
           <button type="button" class="slot-tab active" data-slot="primary">
@@ -2019,32 +2349,55 @@
 
   <script>
     // =========================================================================
-    // CURATED 16-COLOR JEWEL TONE PALETTE (STRICT MAX 16)
+    // CURATED 32-COLOR JEWEL TONE PALETTE
     // =========================================================================
     const JEWEL_PALETTE = [
-      { id: 'ruby',        name: 'Ruby',        hex: '#9B1B30' },
-      { id: 'garnet',      name: 'Garnet',      hex: '#7A1C24' },
-      { id: 'burgundy',    name: 'Spinel',      hex: '#5E1932' },
-      { id: 'rhodolite',   name: 'Rhodolite',   hex: '#A62664' },
-      { id: 'amethyst',    name: 'Amethyst',    hex: '#6B3FA0' },
-      { id: 'onyx_plum',   name: 'Onyx Plum',   hex: '#3D223C' },
-      { id: 'tanzanite',   name: 'Tanzanite',   hex: '#3B3B98' },
-      { id: 'cobalt',      name: 'Cobalt',      hex: '#1D3C78' },
-      { id: 'sapphire',    name: 'Sapphire',    hex: '#1B4D89' },
-      { id: 'tourmaline',  name: 'Tourmaline',  hex: '#0F6B72' },
-      { id: 'emerald',     name: 'Emerald',     hex: '#146C43' },
-      { id: 'jade',        name: 'Jade',        hex: '#2A7B5F' },
-      { id: 'peridot',     name: 'Peridot',     hex: '#5C7A1F' },
-      { id: 'citrine',     name: 'Citrine',     hex: '#B9730B' },
-      { id: 'topaz',       name: 'Topaz',       hex: '#C26D1F' },
-      { id: 'amber',       name: 'Amber',       hex: '#9E5410' }
+      // Reds, Garnets & Pinks (8)
+      { id: 'ruby',         name: 'Ruby',         hex: '#9B1B30' },
+      { id: 'crimson',      name: 'Crimson',      hex: '#B31B3C' },
+      { id: 'garnet',       name: 'Garnet',       hex: '#7A1C24' },
+      { id: 'carmine',      name: 'Carmine',      hex: '#8F1D40' },
+      { id: 'burgundy',     name: 'Spinel',       hex: '#5E1932' },
+      { id: 'rhodolite',    name: 'Rhodolite',    hex: '#A62664' },
+      { id: 'rubellite',    name: 'Rubellite',    hex: '#B82E6F' },
+      { id: 'mulberry',     name: 'Mulberry',     hex: '#7B245B' },
+      // Purples & Violets (6)
+      { id: 'orchid',       name: 'Orchid',       hex: '#8B359E' },
+      { id: 'amethyst',     name: 'Amethyst',     hex: '#6B3FA0' },
+      { id: 'royal_violet', name: 'Royal Violet', hex: '#59288F' },
+      { id: 'onyx_plum',    name: 'Onyx Plum',    hex: '#3D223C' },
+      { id: 'iolite',       name: 'Iolite',       hex: '#4A4396' },
+      { id: 'tanzanite',    name: 'Tanzanite',    hex: '#3B3B98' },
+      // Blues & Teals (8)
+      { id: 'indigo',       name: 'Indigo',       hex: '#28337A' },
+      { id: 'cobalt',       name: 'Cobalt',       hex: '#1D3C78' },
+      { id: 'sapphire',     name: 'Sapphire',     hex: '#1B4D89' },
+      { id: 'lapis',        name: 'Lapis',        hex: '#1F5DA0' },
+      { id: 'zircon',       name: 'Blue Zircon',  hex: '#11688A' },
+      { id: 'peacock',      name: 'Peacock',      hex: '#0D5E73' },
+      { id: 'tourmaline',   name: 'Tourmaline',   hex: '#0F6B72' },
+      { id: 'deep_teal',    name: 'Deep Teal',    hex: '#0D6E61' },
+      // Greens (5)
+      { id: 'emerald',      name: 'Emerald',      hex: '#146C43' },
+      { id: 'malachite',    name: 'Malachite',    hex: '#0E7A4B' },
+      { id: 'jade',         name: 'Jade',         hex: '#2A7B5F' },
+      { id: 'viridian',     name: 'Viridian',     hex: '#1F6B4E' },
+      { id: 'peridot',      name: 'Peridot',      hex: '#5C7A1F' },
+      // Golds, Ambers & Warm Gems (5)
+      { id: 'olive_gold',   name: 'Chrysoberyl',  hex: '#8C7414' },
+      { id: 'citrine',      name: 'Citrine',      hex: '#B9730B' },
+      { id: 'sunstone',     name: 'Sunstone',     hex: '#C85A17' },
+      { id: 'topaz',        name: 'Topaz',        hex: '#C26D1F' },
+      { id: 'amber',        name: 'Amber',        hex: '#9E5410' }
     ];
 
     const THEME_PRESETS = [
       { label: 'Classic Ruby',       primary: 'ruby',       secondary: 'amethyst',   highlight: 'citrine' },
       { label: 'Emerald & Topaz',    primary: 'emerald',    secondary: 'tourmaline', highlight: 'topaz' },
       { label: 'Sapphire & Citrine', primary: 'sapphire',   secondary: 'tanzanite',  highlight: 'citrine' },
-      { label: 'Amethyst & Spinel',  primary: 'amethyst',   secondary: 'burgundy',   highlight: 'amber' }
+      { label: 'Amethyst & Spinel',  primary: 'amethyst',   secondary: 'burgundy',   highlight: 'amber' },
+      { label: 'Peacock & Sunstone', primary: 'peacock',    secondary: 'lapis',      highlight: 'sunstone' },
+      { label: 'Orchid & Malachite', primary: 'orchid',     secondary: 'iolite',     highlight: 'malachite' }
     ];
 
     const BILL_DENOMS = [100, 50, 20, 10, 5, 1];
@@ -2072,34 +2425,81 @@
       return JEWEL_MAP.get(id) || JEWEL_MAP.get(fallbackId) || JEWEL_PALETTE[0];
     }
 
+    const darkMediaQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    let lastAppliedThemeObj = null;
+
+    function resolveEffectiveDark(modeOverride = null) {
+      const mode = modeOverride || (typeof state !== 'undefined' && state.appearanceMode) || 'system';
+      if (mode === 'dark') return true;
+      if (mode === 'light') return false;
+      return Boolean(darkMediaQuery && darkMediaQuery.matches);
+    }
+
+    function syncAppearanceButtons() {
+      const mode = (typeof state !== 'undefined' && state.appearanceMode) || 'system';
+      document.querySelectorAll('[data-appearance-group] button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.appearance === mode);
+      });
+    }
+
+    function syncSoundButtons() {
+      const enabled = (typeof state === 'undefined') ? true : (state.soundEnabled !== false);
+      document.querySelectorAll('[data-sound-toggle]').forEach(btn => {
+        btn.textContent = enabled ? '🔊 Sound On' : '🔇 Muted';
+      });
+    }
+
     function applyTheme(themeObj) {
+      lastAppliedThemeObj = themeObj || lastAppliedThemeObj;
       const t = themeObj || { primary: 'ruby', secondary: 'amethyst', highlight: 'citrine' };
       const p = resolveJewel(t.primary, 'ruby');
       const s = resolveJewel(t.secondary, 'amethyst');
       const h = resolveJewel(t.highlight, 'citrine');
+      const isDark = resolveEffectiveDark();
+
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
 
       const root = document.documentElement.style;
       const setSlot = (slot, hex) => {
         const rgb = hexToRgb(hex);
         root.setProperty(`--${slot}`, hex);
-        root.setProperty(`--${slot}-dark`, mixHex(hex, '#1A0F1D', 0.24));
-        root.setProperty(`--${slot}-soft`, mixHex(hex, '#FFFDF9', 0.90));
-        root.setProperty(`--${slot}-border`, mixHex(hex, '#FFFDF9', 0.64));
+        root.setProperty(`--${slot}-dark`, mixHex(hex, '#100816', isDark ? 0.36 : 0.24));
+        if (isDark) {
+          root.setProperty(`--${slot}-soft`, mixHex(hex, '#1A1324', 0.78));
+          root.setProperty(`--${slot}-border`, mixHex(hex, '#2A2038', 0.44));
+          root.setProperty(`--${slot}-ink`, mixHex(hex, '#FFFDF9', 0.62));
+        } else {
+          root.setProperty(`--${slot}-soft`, mixHex(hex, '#FFFDF9', 0.90));
+          root.setProperty(`--${slot}-border`, mixHex(hex, '#FFFDF9', 0.64));
+          root.setProperty(`--${slot}-ink`, slot === 'primary' ? hex : mixHex(hex, '#1A0F1D', 0.24));
+        }
         root.setProperty(`--${slot}-rgb`, rgb.join(', '));
       };
 
       setSlot('primary', p.hex);
       setSlot('secondary', s.hex);
       setSlot('highlight', h.hex);
+      root.setProperty('--highlight-spark', mixHex(h.hex, '#FFFBEB', 0.58));
 
       const metaTheme = document.getElementById('metaThemeColor');
-      if (metaTheme) metaTheme.setAttribute('content', p.hex);
+      if (metaTheme) metaTheme.setAttribute('content', isDark ? mixHex(p.hex, '#110C16', 0.45) : p.hex);
 
       const pDark = mixHex(p.hex, '#1A0F1D', 0.24);
       const hBright = mixHex(h.hex, '#FFE28A', 0.35);
       document.querySelectorAll('.svg-logo-frame').forEach(el => { el.setAttribute('fill', p.hex); el.setAttribute('stroke', hBright); });
       document.querySelectorAll('.svg-logo-inner, .svg-logo-notch').forEach(el => el.setAttribute('fill', pDark));
       document.querySelectorAll('.svg-logo-band, .svg-logo-blade').forEach(el => el.setAttribute('fill', hBright));
+
+      syncAppearanceButtons();
+      syncSoundButtons();
+    }
+
+    if (darkMediaQuery && typeof darkMediaQuery.addEventListener === 'function') {
+      darkMediaQuery.addEventListener('change', () => {
+        if (state && state.appearanceMode === 'system') {
+          applyTheme(lastAppliedThemeObj || (getActiveProfile()?.theme || null));
+        }
+      });
     }
 
     // =========================================================================
@@ -2128,7 +2528,9 @@
       punches: [],
       profiles: [],
       activeProfileId: null,
-      phoneBook: {}
+      phoneBook: {},
+      appearanceMode: 'system',
+      soundEnabled: true
     };
 
     let state = loadState();
@@ -2163,7 +2565,9 @@
           punches: Array.isArray(parsed.punches) ? parsed.punches : [],
           profiles: Array.isArray(parsed.profiles) ? parsed.profiles : [],
           activeProfileId: parsed.activeProfileId || null,
-          phoneBook: (parsed.phoneBook && typeof parsed.phoneBook === 'object') ? { ...parsed.phoneBook } : {}
+          phoneBook: (parsed.phoneBook && typeof parsed.phoneBook === 'object') ? { ...parsed.phoneBook } : {},
+          appearanceMode: ['system', 'light', 'dark'].includes(parsed.appearanceMode) ? parsed.appearanceMode : 'system',
+          soundEnabled: parsed.soundEnabled !== false
         };
       } catch {
         return structuredClone(DEFAULT_STATE);
@@ -2194,7 +2598,9 @@
         punches: Array.isArray(parsed.punches) ? parsed.punches : [],
         profiles: Array.isArray(parsed.profiles) ? parsed.profiles : [],
         activeProfileId: parsed.activeProfileId || null,
-        phoneBook: (parsed.phoneBook && typeof parsed.phoneBook === 'object') ? { ...parsed.phoneBook } : {}
+        phoneBook: (parsed.phoneBook && typeof parsed.phoneBook === 'object') ? { ...parsed.phoneBook } : {},
+        appearanceMode: ['system', 'light', 'dark'].includes(parsed.appearanceMode) ? parsed.appearanceMode : 'system',
+        soundEnabled: parsed.soundEnabled !== false
       };
     }
 
@@ -2248,6 +2654,401 @@
         state.staff.length > 0 ||
         state.punches.length > 0
       );
+    }
+
+    // =========================================================================
+    // AUDIO FX ENGINE (100% OFFLINE WEB AUDIO API: QUACK, FOGHORN, HORNS)
+    // =========================================================================
+    const SoundFX = (() => {
+      let ctx = null;
+
+      function getCtx() {
+        if (state && state.soundEnabled === false) return null;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!ctx) ctx = new AudioCtx();
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      // 1. Duck Quack + Airy Whoosh (Scan Accepted)
+      function playQuack() {
+        const c = getCtx();
+        if (!c) return;
+        const now = c.currentTime;
+
+        const makeQuack = (t0, dur, pitchMult = 1.0) => {
+          const osc = c.createOscillator();
+          const osc2 = c.createOscillator();
+          const f1 = c.createBiquadFilter();
+          const f2 = c.createBiquadFilter();
+          const gain = c.createGain();
+
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(340 * pitchMult, t0);
+          osc.frequency.exponentialRampToValueAtTime(515 * pitchMult, t0 + dur * 0.28);
+          osc.frequency.exponentialRampToValueAtTime(265 * pitchMult, t0 + dur);
+
+          osc2.type = 'triangle';
+          osc2.frequency.setValueAtTime(680 * pitchMult, t0);
+          osc2.frequency.exponentialRampToValueAtTime(980 * pitchMult, t0 + dur * 0.25);
+          osc2.frequency.exponentialRampToValueAtTime(510 * pitchMult, t0 + dur);
+
+          // Nasal duck vocal formant bandpass sweep
+          f1.type = 'bandpass';
+          f1.Q.setValueAtTime(4.8, t0);
+          f1.frequency.setValueAtTime(860 * pitchMult, t0);
+          f1.frequency.exponentialRampToValueAtTime(1650 * pitchMult, t0 + dur * 0.24);
+          f1.frequency.exponentialRampToValueAtTime(760 * pitchMult, t0 + dur);
+
+          f2.type = 'peaking';
+          f2.frequency.setValueAtTime(2200, t0);
+          f2.Q.setValueAtTime(3.0, t0);
+          f2.gain.setValueAtTime(7, t0);
+
+          gain.gain.setValueAtTime(0.001, t0);
+          gain.gain.linearRampToValueAtTime(0.42, t0 + 0.022);
+          gain.gain.setValueAtTime(0.36, t0 + dur * 0.55);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+
+          osc.connect(f1);
+          osc2.connect(f1);
+          f1.connect(f2);
+          f2.connect(gain);
+          gain.connect(c.destination);
+
+          osc.start(t0);
+          osc2.start(t0);
+          osc.stop(t0 + dur + 0.02);
+          osc2.stop(t0 + dur + 0.02);
+        };
+
+        // Subtle airy whoosh noise layered underneath
+        const bufLen = Math.floor(c.sampleRate * 0.45);
+        const noiseBuf = c.createBuffer(1, bufLen, c.sampleRate);
+        const data = noiseBuf.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1);
+        const noise = c.createBufferSource();
+        noise.buffer = noiseBuf;
+        const wf = c.createBiquadFilter();
+        wf.type = 'bandpass';
+        wf.Q.setValueAtTime(1.6, now);
+        wf.frequency.setValueAtTime(380, now);
+        wf.frequency.exponentialRampToValueAtTime(2400, now + 0.22);
+        wf.frequency.exponentialRampToValueAtTime(450, now + 0.44);
+        const wg = c.createGain();
+        wg.gain.setValueAtTime(0.001, now);
+        wg.gain.linearRampToValueAtTime(0.16, now + 0.14);
+        wg.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        noise.connect(wf);
+        wf.connect(wg);
+        wg.connect(c.destination);
+        noise.start(now);
+        noise.stop(now + 0.46);
+
+        // Classic double-quack ("quack-quack!")
+        makeQuack(now + 0.03, 0.15, 1.0);
+        makeQuack(now + 0.21, 0.19, 1.08);
+      }
+
+      // 2. Deep Ship Foghorn (Scan Rejected)
+      function playFoghorn() {
+        const c = getCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        const dur = 1.35;
+
+        const master = c.createGain();
+        master.gain.setValueAtTime(0.001, now);
+        master.gain.linearRampToValueAtTime(0.45, now + 0.11);
+        master.gain.setValueAtTime(0.40, now + dur * 0.68);
+        master.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        const lp = c.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.Q.setValueAtTime(2.4, now);
+        lp.frequency.setValueAtTime(520, now);
+        lp.frequency.exponentialRampToValueAtTime(230, now + dur);
+
+        const lfo = c.createOscillator();
+        const lfoGain = c.createGain();
+        lfo.frequency.setValueAtTime(4.2, now);
+        lfoGain.gain.setValueAtTime(1.6, now);
+        lfo.connect(lfoGain);
+
+        const voices = [
+          { type: 'sawtooth', freq: 65.41, gain: 0.48 },  // C2
+          { type: 'sawtooth', freq: 66.20, gain: 0.36 },  // detuned brass thickness
+          { type: 'square',   freq: 98.00, gain: 0.22 },  // G2 foghorn fifth
+          { type: 'triangle', freq: 32.70, gain: 0.45 }   // C1 sub rumble
+        ];
+
+        voices.forEach(v => {
+          const osc = c.createOscillator();
+          const g = c.createGain();
+          osc.type = v.type;
+          osc.frequency.setValueAtTime(v.freq * 1.03, now);
+          osc.frequency.exponentialRampToValueAtTime(v.freq, now + 0.14);
+          osc.frequency.exponentialRampToValueAtTime(v.freq * 0.94, now + dur);
+          lfoGain.connect(osc.frequency);
+          g.gain.setValueAtTime(v.gain, now);
+          osc.connect(g);
+          g.connect(lp);
+          osc.start(now);
+          osc.stop(now + dur + 0.04);
+        });
+
+        lp.connect(master);
+        master.connect(c.destination);
+        lfo.start(now);
+        lfo.stop(now + dur + 0.04);
+      }
+
+      // 3. Triumphant Brass Fanfare Horns (Payout Celebration & Fireworks)
+      function playTriumphantHorns() {
+        const c = getCtx();
+        if (!c) return;
+        const now = c.currentTime;
+
+        const playBrassNote = (freq, startOffset, dur, vol = 0.24) => {
+          const t0 = now + startOffset;
+          const lp = c.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.Q.setValueAtTime(1.8, t0);
+          lp.frequency.setValueAtTime(600, t0);
+          lp.frequency.exponentialRampToValueAtTime(2900, t0 + 0.07);
+          lp.frequency.exponentialRampToValueAtTime(1650, t0 + dur);
+
+          const env = c.createGain();
+          env.gain.setValueAtTime(0.001, t0);
+          env.gain.linearRampToValueAtTime(vol, t0 + 0.035);
+          env.gain.setValueAtTime(vol * 0.88, t0 + dur * 0.72);
+          env.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+
+          [-4, 0, 4.5].forEach(detuneCents => {
+            const osc = c.createOscillator();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq, t0);
+            osc.detune.setValueAtTime(detuneCents, t0);
+            osc.connect(lp);
+            osc.start(t0);
+            osc.stop(t0 + dur + 0.04);
+          });
+
+          lp.connect(env);
+          env.connect(c.destination);
+        };
+
+        // Heroic trumpet/horn fanfare: C5 - G4 - C5 - E5 - G5 - [C Major Triumph Chord!]
+        playBrassNote(523.25, 0.00, 0.14, 0.19); // C5
+        playBrassNote(392.00, 0.13, 0.12, 0.16); // G4
+        playBrassNote(523.25, 0.24, 0.15, 0.20); // C5
+        playBrassNote(659.25, 0.38, 0.16, 0.21); // E5
+        playBrassNote(783.99, 0.53, 0.24, 0.22); // G5
+
+        // Big resonant C-major brass chord finale
+        playBrassNote(261.63, 0.76, 1.05, 0.17); // C4
+        playBrassNote(392.00, 0.76, 1.05, 0.15); // G4
+        playBrassNote(523.25, 0.76, 1.05, 0.18); // C5
+        playBrassNote(659.25, 0.76, 1.05, 0.17); // E5
+        playBrassNote(783.99, 0.76, 1.05, 0.16); // G5
+        playBrassNote(1046.5, 0.76, 1.05, 0.14); // C6
+      }
+
+      return { playQuack, playFoghorn, playTriumphantHorns };
+    })();
+
+    // =========================================================================
+    // VISUAL FX: BUTTON SPARKLES, SCAN WHOOSH, & FIREWORKS CANVAS
+    // =========================================================================
+    function spawnButtonSparkles(btnEl, clientX, clientY) {
+      if (!btnEl) return;
+      btnEl.classList.remove('sparkle-flash');
+      void btnEl.offsetWidth;
+      btnEl.classList.add('sparkle-flash');
+
+      const rect = btnEl.getBoundingClientRect();
+      const ox = (typeof clientX === 'number' && clientX > 0) ? clientX : (rect.left + rect.width / 2);
+      const oy = (typeof clientY === 'number' && clientY > 0) ? clientY : (rect.top + rect.height / 2);
+
+      const count = 9;
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement('span');
+        p.className = 'sparkle-particle';
+        const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.5 - 0.25);
+        const dist = 22 + Math.random() * 34;
+        const size = 8 + Math.random() * 7;
+        const dur = 420 + Math.round(Math.random() * 180);
+        const rot = Math.round((Math.random() > 0.5 ? 1 : -1) * (90 + Math.random() * 110));
+
+        p.style.setProperty('--sp-x', `${ox}px`);
+        p.style.setProperty('--sp-y', `${oy}px`);
+        p.style.setProperty('--sp-dx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
+        p.style.setProperty('--sp-dy', `${(Math.sin(angle) * dist - 8).toFixed(1)}px`);
+        p.style.setProperty('--sp-size', `${size.toFixed(1)}px`);
+        p.style.setProperty('--sp-dur', `${dur}ms`);
+        p.style.setProperty('--sp-rot', `${rot}deg`);
+
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), dur + 40);
+      }
+    }
+
+    document.addEventListener('pointerdown', (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('button, label.btn') : null;
+      if (!btn || btn.disabled) return;
+      spawnButtonSparkles(btn, e.clientX, e.clientY);
+    }, { passive: true });
+
+    let whooshTimer = null;
+    function playScanAcceptedFx(labelText = '🦆 Scan Accepted!') {
+      SoundFX.playQuack();
+      const layer = document.getElementById('whooshLayer');
+      const badge = document.getElementById('whooshBadge');
+      if (layer && badge) {
+        badge.textContent = labelText;
+        layer.classList.remove('active');
+        void layer.offsetWidth;
+        layer.classList.add('active');
+        clearTimeout(whooshTimer);
+        whooshTimer = setTimeout(() => layer.classList.remove('active'), 820);
+      }
+      const staffSec = document.getElementById('staffSection');
+      if (staffSec) {
+        staffSec.classList.remove('staff-whoosh-land');
+        void staffSec.offsetWidth;
+        staffSec.classList.add('staff-whoosh-land');
+        setTimeout(() => staffSec.classList.remove('staff-whoosh-land'), 700);
+      }
+    }
+
+    function playScanRejectedFx() {
+      SoundFX.playFoghorn();
+      triggerHaptic('warning');
+      const importSec = document.getElementById('importSection');
+      if (importSec) {
+        importSec.classList.remove('scan-reject-shake');
+        void importSec.offsetWidth;
+        importSec.classList.add('scan-reject-shake');
+        setTimeout(() => importSec.classList.remove('scan-reject-shake'), 620);
+      }
+    }
+
+    // Jewel-Toned Fireworks Canvas Overlay + Triumphant Horns
+    let fwRafId = null;
+    let fwTimeoutIds = [];
+
+    function launchFireworksAndHorns() {
+      SoundFX.playTriumphantHorns();
+      triggerHaptic('success');
+
+      const canvas = document.getElementById('fxFireworksCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      // Clear any previous animation timers
+      if (fwRafId) cancelAnimationFrame(fwRafId);
+      fwTimeoutIds.forEach(t => clearTimeout(t));
+      fwTimeoutIds = [];
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      canvas.width = Math.round(vw * dpr);
+      canvas.height = Math.round(vh * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      canvas.classList.add('active');
+
+      const cs = getComputedStyle(document.documentElement);
+      const colors = [
+        cs.getPropertyValue('--primary').trim() || '#9B1B30',
+        cs.getPropertyValue('--secondary').trim() || '#6B3FA0',
+        cs.getPropertyValue('--highlight').trim() || '#B9730B',
+        '#4ADE80',
+        '#FDE047',
+        '#FFFDF9'
+      ];
+
+      const particles = [];
+      const addBurst = (bx, by, count = 44) => {
+        const primaryCol = colors[Math.floor(Math.random() * colors.length)];
+        const accentCol = colors[Math.floor(Math.random() * colors.length)];
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.25 - 0.125);
+          const speed = 2.0 + Math.random() * 5.6;
+          particles.push({
+            x: bx,
+            y: by,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.7,
+            alpha: 1,
+            decay: 0.013 + Math.random() * 0.012,
+            size: 2.2 + Math.random() * 2.8,
+            color: i % 3 === 0 ? accentCol : primaryCol,
+            twinkle: Math.random() * Math.PI * 2
+          });
+        }
+      };
+
+      // Staggered multi-burst fireworks choreography synced to the brass fanfare
+      const bursts = [
+        { delay: 0,    x: vw * 0.26, y: vh * 0.26, n: 46 },
+        { delay: 220,  x: vw * 0.74, y: vh * 0.22, n: 46 },
+        { delay: 480,  x: vw * 0.50, y: vh * 0.32, n: 58 },
+        { delay: 760,  x: vw * 0.30, y: vh * 0.44, n: 50 },
+        { delay: 980,  x: vw * 0.72, y: vh * 0.40, n: 52 },
+        { delay: 1260, x: vw * 0.52, y: vh * 0.20, n: 64 }
+      ];
+      bursts.forEach(b => {
+        fwTimeoutIds.push(setTimeout(() => addBurst(b.x, b.y, b.n), b.delay));
+      });
+
+      const startTime = performance.now();
+      const maxDuration = 3400;
+
+      const step = () => {
+        ctx.clearRect(0, 0, vw, vh);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.985;
+          p.vy = p.vy * 0.985 + 0.085; // gravity
+          p.alpha -= p.decay;
+          p.twinkle += 0.35;
+
+          if (p.alpha <= 0.01) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          const flicker = 0.72 + 0.28 * Math.sin(p.twinkle);
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha * flicker);
+          ctx.fillStyle = p.color;
+          ctx.shadowColor = p.color;
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        if (particles.length > 0 || (performance.now() - startTime) < 1450) {
+          if ((performance.now() - startTime) < maxDuration) {
+            fwRafId = requestAnimationFrame(step);
+            return;
+          }
+        }
+        ctx.clearRect(0, 0, vw, vh);
+        canvas.classList.remove('active');
+        fwRafId = null;
+      };
+
+      fwRafId = requestAnimationFrame(step);
     }
 
     let toastTimer = null;
@@ -2633,13 +3434,30 @@
         : 'Create & select a profile above to auto clock-in when starting a new event.';
     }
 
+    let launchTransitionTimer = null;
+
     function openLaunchScreen() {
+      clearTimeout(launchTransitionTimer);
       renderLaunchScreen();
-      launchScreenEl.classList.add('open');
+      launchScreenEl.classList.remove('exiting');
+      launchScreenEl.classList.add('open', 'entering');
+      launchTransitionTimer = setTimeout(() => {
+        launchScreenEl.classList.remove('entering');
+      }, 460);
     }
 
     function closeLaunchScreen() {
-      launchScreenEl.classList.remove('open');
+      clearTimeout(launchTransitionTimer);
+      if (!launchScreenEl.classList.contains('open')) return;
+      launchScreenEl.classList.remove('entering');
+      launchScreenEl.classList.add('exiting');
+      document.body.classList.remove('page-entering');
+      void document.body.offsetWidth;
+      document.body.classList.add('page-entering');
+      launchTransitionTimer = setTimeout(() => {
+        launchScreenEl.classList.remove('open', 'exiting');
+        document.body.classList.remove('page-entering');
+      }, 380);
     }
 
     function startNewEventFlow(requireConfirm = false) {
@@ -2656,6 +3474,8 @@
       const keepProfiles = state.profiles;
       const keepActiveId = state.activeProfileId;
       const keepPhones = state.phoneBook;
+      const keepAppearance = state.appearanceMode;
+      const keepSound = state.soundEnabled;
 
       state = structuredClone(DEFAULT_STATE);
       state.roles = keepRoles;
@@ -2663,6 +3483,8 @@
       state.profiles = keepProfiles;
       state.activeProfileId = keepActiveId;
       state.phoneBook = keepPhones;
+      state.appearanceMode = keepAppearance;
+      state.soundEnabled = keepSound;
 
       state.event.date = new Date().toLocaleDateString('en-US', {
         month: 'long', day: 'numeric', year: 'numeric'
@@ -2703,6 +3525,8 @@
       const keepProfiles = state.profiles;
       const keepActiveId = state.activeProfileId;
       const keepPhones = state.phoneBook;
+      const keepAppearance = state.appearanceMode;
+      const keepSound = state.soundEnabled;
 
       state = structuredClone(DEFAULT_STATE);
       state.roles = keepRoles;
@@ -2710,6 +3534,8 @@
       state.profiles = keepProfiles;
       state.activeProfileId = keepActiveId;
       state.phoneBook = keepPhones;
+      state.appearanceMode = keepAppearance;
+      state.soundEnabled = keepSound;
 
       saveState();
       renderAll();
@@ -2729,6 +3555,34 @@
       }
       startNewEventFlow(false);
       closeLaunchScreen();
+    });
+
+    document.querySelectorAll('[data-appearance-group] button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.appearance;
+        if (!['system', 'light', 'dark'].includes(mode)) return;
+        state.appearanceMode = mode;
+        saveState();
+        applyTheme(lastAppliedThemeObj || (getActiveProfile()?.theme || null));
+        triggerHaptic('light');
+        const label = { system: 'Device Default', light: 'Light Mode', dark: 'Dark Mode' }[mode];
+        showToast(`Theme: ${label}`);
+      });
+    });
+
+    document.querySelectorAll('[data-sound-toggle]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.soundEnabled = state.soundEnabled === false;
+        saveState();
+        syncSoundButtons();
+        triggerHaptic('light');
+        showToast(state.soundEnabled ? 'Sound effects enabled.' : 'Sound effects muted.');
+      });
+    });
+
+    document.getElementById('celebrateBtn').addEventListener('click', () => {
+      launchFireworksAndHorns();
+      showToast('🎉 Payout split complete!');
     });
 
     document.getElementById('launchManageProfilesBtn').addEventListener('click', openProfileModal);
@@ -4656,9 +5510,18 @@
 
         const { rows, medianH } = groupWordsIntoRows(words, height, width);
         const { parsedMeta, entries } = parsePeakBeverageRows(rows, medianH, words, width);
+        const secs = `${((performance.now() - t0) / 1000).toFixed(1)}s • ${engineUsed}`;
+
+        // Reject scan cleanly if no valid staff rows were detected
+        if (!entries || !entries.length) {
+          progressWrapEl.style.display = 'none';
+          ocrMetaEl.textContent = `Scan rejected (${secs}) — no readable staff rows found in ${sourceLabel}.`;
+          showToast('Scan rejected — try a clearer timecard or staff screenshot.');
+          playScanRejectedFx();
+          return;
+        }
 
         const countChanged = applyImportedEntries(entries, parsedMeta, appendMode);
-        const secs = `${((performance.now() - t0) / 1000).toFixed(1)}s • ${engineUsed}`;
 
         progressBarEl.style.width = '100%';
         setTimeout(() => { progressWrapEl.style.display = 'none'; }, 500);
@@ -4670,23 +5533,29 @@
           ocrMetaEl.textContent = appendMode
             ? `Synced ${countChanged} staff from contact list (${secs} — numbers saved silently for texting).`
             : `Loaded ${entries.length} staff from contact list (${secs} — numbers saved silently for texting).`;
-          showToast(appendMode
+          const toastMsg = appendMode
             ? `Synced ${countChanged} staff for texting`
-            : `Loaded ${entries.length} staff (ready to text)`);
+            : `Loaded ${entries.length} staff (ready to text)`;
+          showToast(toastMsg);
+          playScanAcceptedFx(`🦆 ${entries.length} Contacts Loaded!`);
         } else if (isNamesOnly) {
           ocrMetaEl.textContent = appendMode
             ? `Added ${countChanged} staff names from assignment sheet (${secs} — times omitted).`
             : `Loaded ${entries.length} staff names from assignment sheet (${secs} — times omitted).`;
           showToast(appendMode ? `Added ${countChanged} names` : `Loaded ${entries.length} staff names`);
+          playScanAcceptedFx(`🦆 ${entries.length} Staff Imported!`);
         } else {
           ocrMetaEl.textContent = appendMode
             ? `Updated/added ${countChanged} staff from ${sourceLabel} (${secs}).`
             : `Loaded ${entries.length} staff from ${sourceLabel} (${secs}).`;
           showToast(appendMode ? `Synced ${countChanged} staff` : `Loaded ${entries.length} staff`);
+          playScanAcceptedFx(`🦆 ${entries.length} Timecards Scanned!`);
         }
       } catch (err) {
         progressWrapEl.style.display = 'none';
-        ocrMetaEl.textContent = `Could not scan image: ${err.message || err}`;
+        ocrMetaEl.textContent = `Scan rejected: ${err.message || err}`;
+        showToast('Scan rejected — could not read image.');
+        playScanRejectedFx();
       }
     }
 
@@ -5369,6 +6238,7 @@
       const text = buildSummaryText();
       const title = [state.event.number, state.event.name].filter(Boolean).join(' - ') || 'The Splitter — Tip Summary';
       const nat = getNative();
+      if (getPoolCents().totalCents > 0) launchFireworksAndHorns();
       if (nat && typeof nat.share === 'function') {
         try {
           await nat.share({ title, text, dialogTitle: 'Share Payout Summary' });
@@ -5398,6 +6268,7 @@
       if (!state.staff.length) { showToast('Add staff before texting summary.'); return; }
       triggerHaptic('medium');
       const text = buildSummaryText();
+      if (getPoolCents().totalCents > 0) launchFireworksAndHorns();
       const linkedPhones = state.staff.map(s => getSavedPhone(s.name)).filter(Boolean);
       openSmsComposer(linkedPhones, text);
       showToast(linkedPhones.length
@@ -5411,6 +6282,7 @@
       const text = buildSummaryText();
       try {
         await navigator.clipboard.writeText(text);
+        if (getPoolCents().totalCents > 0) launchFireworksAndHorns();
         showToast('Payout summary copied!');
       } catch {
         const ta = document.createElement('textarea');
@@ -5471,6 +6343,7 @@
       a.download = `${slug}.csv`;
       a.click();
       URL.revokeObjectURL(url);
+      if (getPoolCents().totalCents > 0) launchFireworksAndHorns();
       showToast('CSV downloaded.');
     });
 
