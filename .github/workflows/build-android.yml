@@ -1,10 +1,8 @@
-name: Build Android APK
+name: Build Android APK (The Splitter)
 
 on:
   push:
-    branches:
-      - main
-      - master
+    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
@@ -15,15 +13,27 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Verify required files
-        run: test -f index.html && test -f package.json && test -f capacitor.config.json && test -f native-bridge.mjs && test -f build-android.mjs
+      - name: Verify required Capacitor build files
+        run: |
+          missing=0
+          for f in index.html package.json capacitor.config.json native-bridge.mjs build-android.mjs; do
+            if [ ! -f "$f" ]; then
+              echo "::error::Missing required file in repo root: $f"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "Files currently in repo root:"
+            ls -la
+            exit 1
+          fi
 
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: '22'
 
-      - name: Set up Java 21
+      - name: Set up Java 21 (Capacitor 8)
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
@@ -32,32 +42,98 @@ jobs:
       - name: Install npm dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Bundle web app and offline OCR
+      - name: Bundle web app, native plugins, & offline OCR assets
         run: npm run build:android
 
-      - name: Add Android platform
-        run: test -d android || npx cap add android
+      - name: Add Android platform if missing
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
 
-      - name: Patch AndroidManifest
+      - name: Patch AndroidManifest permissions & SMS queries
         run: npm run postcap:android
 
-      - name: Stamp custom app icon
-        run: python3 -m pip install --break-system-packages -q pillow || true; python3 -c "import os; from PIL import Image; src='icon-512.png' if os.path.exists('icon-512.png') else 'icon-192.png'; img=Image.open(src).convert('RGBA'); res='android/app/src/main/res'; [(os.makedirs(f'{res}/{k}',exist_ok=True),img.resize((v,v),Image.Resampling.LANCZOS).save(f'{res}/{k}/ic_launcher.png'),img.resize((v,v),Image.Resampling.LANCZOS).save(f'{res}/{k}/ic_launcher_round.png')) for k,v in {'mipmap-mdpi':48,'mipmap-hdpi':72,'mipmap-xhdpi':96,'mipmap-xxhdpi':144,'mipmap-xxxhdpi':192}.items()]; [(c:=Image.new('RGBA',(v,v),(0,0,0,0)),s:=int(v*0.72),p:=(v-s)//2,c.paste(img.resize((s,s),Image.Resampling.LANCZOS),(p,p)),c.save(f'{res}/{k}/ic_launcher_foreground.png')) for k,v in {'mipmap-mdpi':108,'mipmap-hdpi':162,'mipmap-xhdpi':216,'mipmap-xxhdpi':324,'mipmap-xxxhdpi':432}.items()]; os.makedirs(f'{res}/values',exist_ok=True); open(f'{res}/values/ic_launcher_background.xml','w').write('<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources><color name=\"ic_launcher_background\">'+chr(35)+'FAF6F0</color></resources>\n')" || true
+      - name: Stamp custom launcher icon from icon-512.png
+        run: |
+          python3 -c "import PIL" 2>/dev/null || python3 -m pip install --break-system-packages --quiet pillow || true
+          python3 - << 'EOF'
+          import os
+          try:
+              from PIL import Image
+          except ImportError:
+              print("Pillow unavailable; keeping default Android launcher icon.")
+              raise SystemExit(0)
 
-      - name: Sync Capacitor to Android
+          src_path = "icon-512.png" if os.path.exists("icon-512.png") else "icon-192.png"
+          if not os.path.exists(src_path):
+              print("No icon PNG found; keeping default icon.")
+              raise SystemExit(0)
+
+          img = Image.open(src_path).convert("RGBA")
+          res_dir = os.path.join("android", "app", "src", "main", "res")
+
+          legacy_sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          fg_sizes = {
+              "mipmap-mdpi": 108,
+              "mipmap-hdpi": 162,
+              "mipmap-xhdpi": 216,
+              "mipmap-xxhdpi": 324,
+              "mipmap-xxxhdpi": 432,
+          }
+
+          for folder, px in legacy_sizes.items():
+              out_dir = os.path.join(res_dir, folder)
+              os.makedirs(out_dir, exist_ok=True)
+              resized = img.resize((px, px), Image.Resampling.LANCZOS)
+              resized.save(os.path.join(out_dir, "ic_launcher.png"), "PNG")
+              resized.save(os.path.join(out_dir, "ic_launcher_round.png"), "PNG")
+
+          for folder, px in fg_sizes.items():
+              out_dir = os.path.join(res_dir, folder)
+              os.makedirs(out_dir, exist_ok=True)
+              canvas = Image.new("RGBA", (px, px), (0, 0, 0, 0))
+              inner = int(px * 0.72)
+              pad = (px - inner) // 2
+              fg = img.resize((inner, inner), Image.Resampling.LANCZOS)
+              canvas.paste(fg, (pad, pad), fg)
+              canvas.save(os.path.join(out_dir, "ic_launcher_foreground.png"), "PNG")
+
+          bg_xml_dir = os.path.join(res_dir, "values")
+          os.makedirs(bg_xml_dir, exist_ok=True)
+          with open(os.path.join(bg_xml_dir, "ic_launcher_background.xml"), "w", encoding="utf-8") as f:
+              f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#FAF6F0</color>\n</resources>\n')
+
+          print("Stamped custom Android launcher icons from", src_path)
+          EOF
+
+      - name: Sync Capacitor plugins to Android
         run: npx cap sync android
 
       - name: Accept Android SDK licenses
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+        run: |
+          if [ -n "$ANDROID_HOME" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          fi
 
-      - name: Build Android APK
+      - name: Build sideloadable Android APK
         working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleDebug
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
 
-      - name: Stage APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk The-Splitter-Android.apk && ls -lh The-Splitter-Android.apk
+      - name: Stage APK with friendly filename
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk The-Splitter-Android.apk
+          ls -lh The-Splitter-Android.apk
 
-      - name: Upload APK
+      - name: Upload The-Splitter-Android.apk
         uses: actions/upload-artifact@v4
         with:
           name: The-Splitter-Android-APK
