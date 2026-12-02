@@ -1,4 +1,5 @@
-const APP_CACHE = 'splitter-app-v14';
+// The Splitter Service Worker (v15 - offline intro video + app shell)
+const APP_CACHE = 'splitter-app-v15';
 const OCR_CACHE = 'splitter-ocr-assets-v1';
 const SHARED_CACHE = 'shared-media';
 
@@ -7,7 +8,8 @@ const APP_SHELL = [
   './index.html',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './intro.mp4'
 ];
 
 self.addEventListener('install', (event) => {

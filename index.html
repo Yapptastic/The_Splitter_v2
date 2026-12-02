@@ -1867,6 +1867,232 @@
       text-align: center;
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* =========================================================================
+       INTRO VIDEO LOAD SCREEN (WITH TOP-RIGHT SKIP BUTTON)
+       ========================================================================= */
+    @keyframes splashFadeOut {
+      0%   { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.03); }
+    }
+    @keyframes splashPulseLogo {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 14px rgba(var(--highlight-rgb), 0.45)); }
+      50%      { transform: scale(1.05); filter: drop-shadow(0 0 26px rgba(var(--highlight-rgb), 0.8)); }
+    }
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 280;
+      background: radial-gradient(circle at 50% 42%, rgba(var(--primary-rgb), 0.34) 0%, #100916 58%, #07040B 100%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .splash-screen.open { display: flex; }
+    .splash-screen.exiting {
+      display: flex;
+      pointer-events: none;
+      animation: splashFadeOut 0.42s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+    .splash-video-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(64px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 12px calc(72px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+    }
+    .splash-video {
+      width: 100%;
+      height: 100%;
+      max-width: 900px;
+      max-height: 78vh;
+      object-fit: contain;
+      border-radius: 18px;
+      box-shadow: 0 20px 56px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 253, 249, 0.14);
+      background: #08050C;
+    }
+    .splash-fallback {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px 20px;
+      max-width: 340px;
+    }
+    .splash-fallback.visible { display: flex; }
+    .splash-fallback-logo {
+      width: 92px;
+      height: 92px;
+      border-radius: 24px;
+      background: #FAF6F0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      animation: splashPulseLogo 1.8s ease-in-out infinite;
+    }
+    .splash-fallback h2 {
+      margin: 0;
+      color: #FFFDF9;
+      font-size: 1.7rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+    .splash-fallback p {
+      margin: 6px 0 0;
+      color: rgba(255, 253, 249, 0.78);
+      font-size: 0.86rem;
+    }
+    .splash-skip-btn {
+      position: fixed;
+      top: calc(14px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)));
+      right: 14px;
+      z-index: 290;
+      background: rgba(18, 12, 26, 0.78);
+      color: #FFFDF9;
+      border: 1.5px solid rgba(253, 224, 71, 0.55);
+      backdrop-filter: blur(10px);
+      border-radius: 99px;
+      padding: 9px 16px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+    .splash-skip-btn:active { background: rgba(var(--primary-rgb), 0.9); }
+    .splash-bottom-hud {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: calc(18px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+      z-index: 290;
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .splash-hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .splash-brand-tag {
+      color: rgba(255, 253, 249, 0.9);
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .splash-mute-btn {
+      background: rgba(255, 253, 249, 0.14);
+      color: #FFFDF9;
+      border: 1px solid rgba(255, 253, 249, 0.28);
+      border-radius: 99px;
+      padding: 5px 11px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .splash-progress-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 253, 249, 0.18);
+      overflow: hidden;
+    }
+    .splash-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--primary), var(--highlight-spark), #4ADE80);
+      transition: width 0.15s linear;
+    }
+
+    /* =========================================================================
+       SAVED EVENTS (LAST 2 WEEKS) HISTORY MODAL
+       ========================================================================= */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 10px;
+    }
+    .history-card {
+      background: var(--ivory-inset);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--secondary);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+    .history-card.is-current {
+      border-left-color: var(--emerald);
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+    }
+    .history-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .history-title {
+      font-weight: 800;
+      font-size: 0.94rem;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .history-sub {
+      font-size: 0.75rem;
+      color: var(--ink-soft);
+      margin-bottom: 7px;
+      line-height: 1.35;
+    }
+    .history-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .history-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .history-pill.cash {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #FFFFFF;
+    }
+    .history-card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .history-age {
+      font-size: 0.71rem;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+    .history-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
   </style>
 </head>
 <body>
@@ -1877,6 +2103,44 @@
     <div class="whoosh-badge" id="whooshBadge">🦆 Scan Accepted!</div>
   </div>
   <div id="toast" class="toast"></div>
+
+  <!-- =========================================================================
+       INTRO VIDEO LOAD SCREEN (10s ANIMATION + TOP-RIGHT SKIP BUTTON)
+       ========================================================================= -->
+  <div class="splash-screen" id="splashScreen" role="dialog" aria-modal="true" aria-label="The Splitter Intro">
+    <button type="button" class="splash-skip-btn" id="skipSplashBtn">Skip ▸</button>
+
+    <div class="splash-video-stage">
+      <video id="splashVideo" class="splash-video" src="./intro.mp4" autoplay muted playsinline preload="auto"></video>
+      <div id="splashFallback" class="splash-fallback">
+        <div class="splash-fallback-logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="76" height="76" xmlns="http://www.w3.org/2000/svg">
+            <rect class="svg-logo-frame" x="2" y="2" width="60" height="60" rx="14" fill="#9B1B30" stroke="#E5A024" stroke-width="2.5"/>
+            <circle class="svg-logo-inner" cx="32" cy="32" r="22" fill="#781324"/>
+            <rect x="13" y="36" width="38" height="14" rx="6" fill="#2E7D4F" stroke="#FAF6F0" stroke-width="1.6"/>
+            <ellipse cx="17" cy="43" rx="4.2" ry="6.8" fill="#E6F4EA" stroke="#2E7D4F" stroke-width="1.5"/>
+            <rect class="svg-logo-band" x="28" y="36.8" width="8" height="12.4" fill="#F0B230"/>
+            <polygon class="svg-logo-notch" points="30,35.5 35,35.5 32,42" fill="#781324"/>
+            <polygon points="43,13 48,17 22,49 17,45" fill="#F6E0B5" stroke="#2A1B2E" stroke-width="1.3"/>
+            <polygon class="svg-logo-blade" points="35,15 43,22 37,37 28,39 25,28" fill="#F5B937" stroke="#2A1B2E" stroke-width="1.3"/>
+            <polygon points="25,28 28,39 30.8,37 28,27.5" fill="#FFFBF0"/>
+          </svg>
+        </div>
+        <h2>The Splitter</h2>
+        <p>Fast, headache-free event tip splits</p>
+      </div>
+    </div>
+
+    <div class="splash-bottom-hud">
+      <div class="splash-hud-row">
+        <span class="splash-brand-tag">The Splitter</span>
+        <button type="button" class="splash-mute-btn" id="splashMuteBtn">🔇 Unmute</button>
+      </div>
+      <div class="splash-progress-track">
+        <div class="splash-progress-fill" id="splashProgressFill"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- =========================================================================
        OPENING LAUNCH / OPTION SCREEN
@@ -1916,6 +2180,7 @@
         <div class="launch-actions">
           <button type="button" class="btn-secondary" id="launchResumeBtn">▶ Resume Last Event</button>
           <button type="button" class="btn-primary" id="launchNewBtn">✨ Start New Event</button>
+          <button type="button" class="btn-soft" id="launchHistoryBtn">📂 Saved Events — Last 2 Weeks (0)</button>
         </div>
         <p class="launch-clock-note" id="launchClockNote">
           Starting a new event automatically clocks in your active profile.
@@ -1927,7 +2192,10 @@
             <button type="button" data-appearance="light">Light</button>
             <button type="button" data-appearance="dark">Dark</button>
           </div>
-          <button type="button" class="btn-soft btn-sm" data-sound-toggle style="padding:5px 10px; font-size:0.75rem;">🔊 Sound On</button>
+          <div class="row-actions" style="gap:6px;">
+            <button type="button" class="btn-soft btn-sm" id="replayIntroBtn" style="padding:5px 9px; font-size:0.75rem;" title="Replay intro animation">🎬 Intro</button>
+            <button type="button" class="btn-soft btn-sm" data-sound-toggle style="padding:5px 10px; font-size:0.75rem;">🔊 Sound On</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1974,6 +2242,8 @@
       <button type="button" class="btn-highlight-soft btn-sm" id="jumpBreakdownBtn">↓ Breakdown</button>
     </div>
     <div class="quick-nav-group">
+      <button type="button" class="btn-in btn-sm" id="saveEventBtn" title="Save current event (kept for 2 weeks)">💾 Save</button>
+      <button type="button" class="btn-soft btn-sm" id="openHistoryBtn" title="Browse saved events from the last 2 weeks">📂 Saved (0)</button>
       <button type="button" class="btn-soft btn-sm" id="newEventBtn">New Event</button>
       <button type="button" class="btn-danger-soft btn-sm" id="resetWholeFormBtn">Reset Form</button>
     </div>
@@ -2277,7 +2547,35 @@
     </div>
   </div>
 
-  <!-- SAVED USER PROFILES & 16-COLOR JEWEL THEME MODAL -->
+  <!-- SAVED EVENTS (LAST 2 WEEKS) MODAL -->
+  <div class="modal-backdrop" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <h3 id="historyModalTitle">Saved Events (Last 2 Weeks)</h3>
+          <span class="helper-text" id="historyModalSub">Events are kept automatically for 14 days.</span>
+        </div>
+        <button type="button" class="btn-ghost" id="closeHistoryBtn">Done</button>
+      </div>
+
+      <div class="row-actions" style="justify-content:space-between; margin-bottom:10px;">
+        <button type="button" class="btn-in btn-sm" id="historySaveNowBtn">💾 Save Current Event</button>
+        <button type="button" class="btn-soft btn-sm" id="historySaveCopyBtn">+ Save as New Copy</button>
+      </div>
+
+      <div class="staff-search-wrap" id="historySearchWrap" style="margin-bottom:8px; display:none;">
+        <span class="staff-search-icon" aria-hidden="true">🔍</span>
+        <input id="historySearchInput" class="staff-search-input" type="search" placeholder="Search saved events by name, #, date, or staff..." autocomplete="off" />
+      </div>
+
+      <div id="historyEmpty" class="helper-text" style="text-align:center; padding:22px 8px;">
+        No events saved in the last 2 weeks yet. Tap <strong>💾 Save</strong> anytime during or after an event to store it here.
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </div>
+  </div>
+
+  <!-- SAVED USER PROFILES & 32-COLOR JEWEL THEME MODAL -->
   <div class="modal-backdrop" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
     <div class="modal-sheet">
       <div class="modal-head">
@@ -2530,8 +2828,12 @@
       activeProfileId: null,
       phoneBook: {},
       appearanceMode: 'system',
-      soundEnabled: true
+      soundEnabled: true,
+      savedEvents: [],
+      currentSavedEventId: null
     };
+
+    const TWO_WEEKS_MS = 14 * 24 * 60 * 60 * 1000;
 
     let state = loadState();
     let workerPromise = null;
@@ -2567,7 +2869,9 @@
           activeProfileId: parsed.activeProfileId || null,
           phoneBook: (parsed.phoneBook && typeof parsed.phoneBook === 'object') ? { ...parsed.phoneBook } : {},
           appearanceMode: ['system', 'light', 'dark'].includes(parsed.appearanceMode) ? parsed.appearanceMode : 'system',
-          soundEnabled: parsed.soundEnabled !== false
+          soundEnabled: parsed.soundEnabled !== false,
+          savedEvents: Array.isArray(parsed.savedEvents) ? parsed.savedEvents : [],
+          currentSavedEventId: parsed.currentSavedEventId || null
         };
       } catch {
         return structuredClone(DEFAULT_STATE);
@@ -2600,7 +2904,9 @@
         activeProfileId: parsed.activeProfileId || null,
         phoneBook: (parsed.phoneBook && typeof parsed.phoneBook === 'object') ? { ...parsed.phoneBook } : {},
         appearanceMode: ['system', 'light', 'dark'].includes(parsed.appearanceMode) ? parsed.appearanceMode : 'system',
-        soundEnabled: parsed.soundEnabled !== false
+        soundEnabled: parsed.soundEnabled !== false,
+        savedEvents: Array.isArray(parsed.savedEvents) ? parsed.savedEvents : [],
+        currentSavedEventId: parsed.currentSavedEventId || null
       };
     }
 
@@ -3464,10 +3770,16 @@
       const activeProfile = getActiveProfile();
       if (requireConfirm) {
         const promptMsg = activeProfile
-          ? `Start a new event? This clears the current event and automatically clocks in ${activeProfile.name} right now.`
-          : 'Start a new event? This clears event details, tips, staff, and punch log.';
+          ? `Start a new event? Your current event will be auto-saved to your 2-week history and ${activeProfile.name} will clock in now.`
+          : 'Start a new event? Your current event will be auto-saved to your 2-week history.';
         if (!confirm(promptMsg)) return false;
       }
+
+      // Auto-save outgoing event to 2-week history so no shift is ever lost
+      if (hasSavedEventData()) {
+        saveCurrentEvent({ silent: true, asNew: false });
+      }
+      pruneOldSavedEvents();
 
       const keepRoles = state.roles;
       const keepWhole = state.wholeDollars;
@@ -3476,6 +3788,7 @@
       const keepPhones = state.phoneBook;
       const keepAppearance = state.appearanceMode;
       const keepSound = state.soundEnabled;
+      const keepSavedEvents = state.savedEvents;
 
       state = structuredClone(DEFAULT_STATE);
       state.roles = keepRoles;
@@ -3485,6 +3798,8 @@
       state.phoneBook = keepPhones;
       state.appearanceMode = keepAppearance;
       state.soundEnabled = keepSound;
+      state.savedEvents = keepSavedEvents;
+      state.currentSavedEventId = null;
 
       state.event.date = new Date().toLocaleDateString('en-US', {
         month: 'long', day: 'numeric', year: 'numeric'
@@ -3519,7 +3834,8 @@
 
     function resetWholeFormFlow() {
       triggerHaptic('warning');
-      if (!confirm('Reset the whole form? This wipes event details, tips, bill counts, staff, and punch log (profiles & themes stay saved).')) return;
+      if (!confirm('Reset the whole form? This wipes the current event form (profiles, themes, & your 2-week saved history stay safe).')) return;
+      pruneOldSavedEvents();
       const keepRoles = state.roles;
       const keepWhole = state.wholeDollars;
       const keepProfiles = state.profiles;
@@ -3527,6 +3843,7 @@
       const keepPhones = state.phoneBook;
       const keepAppearance = state.appearanceMode;
       const keepSound = state.soundEnabled;
+      const keepSavedEvents = state.savedEvents;
 
       state = structuredClone(DEFAULT_STATE);
       state.roles = keepRoles;
@@ -3536,6 +3853,8 @@
       state.phoneBook = keepPhones;
       state.appearanceMode = keepAppearance;
       state.soundEnabled = keepSound;
+      state.savedEvents = keepSavedEvents;
+      state.currentSavedEventId = null;
 
       saveState();
       renderAll();
@@ -3597,6 +3916,394 @@
     });
     document.getElementById('newEventBtn').addEventListener('click', () => startNewEventFlow(true));
     document.getElementById('resetWholeFormBtn').addEventListener('click', resetWholeFormFlow);
+
+    // =========================================================================
+    // INTRO VIDEO LOAD SCREEN CONTROLLER (WITH TOP-RIGHT SKIP BUTTON)
+    // =========================================================================
+    const splashScreenEl = document.getElementById('splashScreen');
+    const splashVideoEl = document.getElementById('splashVideo');
+    const splashFallbackEl = document.getElementById('splashFallback');
+    const splashProgressFillEl = document.getElementById('splashProgressFill');
+    const skipSplashBtnEl = document.getElementById('skipSplashBtn');
+    const splashMuteBtnEl = document.getElementById('splashMuteBtn');
+
+    let splashSafetyTimer = null;
+    let splashFallbackTick = null;
+    let splashCloseCallback = null;
+    let splashDismissed = false;
+
+    function finishSplashScreen() {
+      if (splashDismissed) return;
+      splashDismissed = true;
+      clearTimeout(splashSafetyTimer);
+      clearInterval(splashFallbackTick);
+      try { splashVideoEl.pause(); } catch {}
+
+      splashScreenEl.classList.add('exiting');
+      setTimeout(() => {
+        splashScreenEl.classList.remove('open', 'exiting');
+        const cb = splashCloseCallback;
+        splashCloseCallback = null;
+        if (typeof cb === 'function') cb();
+      }, 400);
+    }
+
+    function showSplashFallback(durationMs = 2000) {
+      splashVideoEl.style.display = 'none';
+      splashMuteBtnEl.style.display = 'none';
+      splashFallbackEl.classList.add('visible');
+      const start = performance.now();
+      clearInterval(splashFallbackTick);
+      splashFallbackTick = setInterval(() => {
+        const pct = Math.min(100, ((performance.now() - start) / durationMs) * 100);
+        splashProgressFillEl.style.width = `${pct.toFixed(1)}%`;
+        if (pct >= 100) {
+          clearInterval(splashFallbackTick);
+          finishSplashScreen();
+        }
+      }, 50);
+    }
+
+    function playIntroSplash(onComplete) {
+      splashDismissed = false;
+      splashCloseCallback = onComplete || null;
+      clearTimeout(splashSafetyTimer);
+      clearInterval(splashFallbackTick);
+
+      splashProgressFillEl.style.width = '0%';
+      splashFallbackEl.classList.remove('visible');
+      splashVideoEl.style.display = 'block';
+      splashMuteBtnEl.style.display = 'inline-flex';
+      splashVideoEl.muted = true;
+      splashMuteBtnEl.textContent = '🔇 Unmute';
+      try { splashVideoEl.currentTime = 0; } catch {}
+
+      splashScreenEl.classList.remove('exiting');
+      splashScreenEl.classList.add('open');
+
+      // 11-second hard safety cap so users are never stuck on the load screen
+      splashSafetyTimer = setTimeout(() => finishSplashScreen(), 11000);
+
+      const attemptPlay = splashVideoEl.play();
+      if (attemptPlay && typeof attemptPlay.catch === 'function') {
+        attemptPlay.catch(() => {
+          // If autoplay is blocked or intro.mp4 is missing, fall back cleanly
+          if (splashVideoEl.readyState === 0) {
+            showSplashFallback(2000);
+          }
+        });
+      }
+    }
+
+    splashVideoEl.addEventListener('timeupdate', () => {
+      if (splashVideoEl.duration && Number.isFinite(splashVideoEl.duration) && splashVideoEl.duration > 0) {
+        const pct = Math.min(100, (splashVideoEl.currentTime / splashVideoEl.duration) * 100);
+        splashProgressFillEl.style.width = `${pct.toFixed(1)}%`;
+      }
+    });
+
+    splashVideoEl.addEventListener('ended', () => {
+      splashProgressFillEl.style.width = '100%';
+      finishSplashScreen();
+    });
+
+    splashVideoEl.addEventListener('error', () => {
+      if (splashScreenEl.classList.contains('open') && !splashDismissed) {
+        showSplashFallback(1800);
+      }
+    });
+
+    skipSplashBtnEl.addEventListener('click', () => {
+      triggerHaptic('light');
+      finishSplashScreen();
+    });
+
+    splashMuteBtnEl.addEventListener('click', () => {
+      splashVideoEl.muted = !splashVideoEl.muted;
+      splashMuteBtnEl.textContent = splashVideoEl.muted ? '🔇 Unmute' : '🔊 Sound';
+      triggerHaptic('light');
+    });
+
+    document.getElementById('replayIntroBtn').addEventListener('click', () => {
+      playIntroSplash(() => {
+        if (!launchScreenEl.classList.contains('open')) openLaunchScreen();
+      });
+    });
+
+    // =========================================================================
+    // SAVE FUNCTION & 2-WEEK (14-DAY) SAVED EVENTS HISTORY
+    // =========================================================================
+    const historyModalEl = document.getElementById('historyModal');
+    const historyListEl = document.getElementById('historyList');
+    const historyEmptyEl = document.getElementById('historyEmpty');
+    const historySearchWrapEl = document.getElementById('historySearchWrap');
+    const historySearchInputEl = document.getElementById('historySearchInput');
+    const openHistoryBtnEl = document.getElementById('openHistoryBtn');
+    const launchHistoryBtnEl = document.getElementById('launchHistoryBtn');
+
+    function pruneOldSavedEvents() {
+      if (!Array.isArray(state.savedEvents)) state.savedEvents = [];
+      const cutoff = Date.now() - TWO_WEEKS_MS;
+      const before = state.savedEvents.length;
+      state.savedEvents = state.savedEvents
+        .filter(ev => ev && typeof ev === 'object' && Number(ev.savedAt || 0) >= cutoff)
+        .sort((a, b) => Number(b.savedAt || 0) - Number(a.savedAt || 0));
+      if (state.currentSavedEventId && !state.savedEvents.some(e => e.id === state.currentSavedEventId)) {
+        state.currentSavedEventId = null;
+      }
+      return before !== state.savedEvents.length;
+    }
+
+    function updateHistoryCountBadges() {
+      pruneOldSavedEvents();
+      const n = state.savedEvents.length;
+      if (openHistoryBtnEl) openHistoryBtnEl.textContent = `📂 Saved (${n})`;
+      if (launchHistoryBtnEl) launchHistoryBtnEl.textContent = `📂 Saved Events — Last 2 Weeks (${n})`;
+    }
+
+    function saveCurrentEvent({ silent = false, asNew = false } = {}) {
+      pruneOldSavedEvents();
+      if (!hasSavedEventData()) {
+        if (!silent) showToast('Add event details, tips, or staff before saving.');
+        return null;
+      }
+
+      const { cashCents, cardCents, totalCents } = getPoolCents();
+      const totalSec = state.staff.reduce((sum, s) => sum + (s.seconds || 0), 0);
+      const now = Date.now();
+
+      const existingIdx = (!asNew && state.currentSavedEventId)
+        ? state.savedEvents.findIndex(e => e.id === state.currentSavedEventId)
+        : -1;
+
+      const recordId = existingIdx >= 0 ? state.savedEvents[existingIdx].id : uid();
+      const title = [state.event.number, state.event.name].filter(Boolean).join(' - ') || 'Untitled Event';
+
+      const snapshot = {
+        id: recordId,
+        savedAt: now,
+        title,
+        summary: {
+          staffCount: state.staff.length,
+          cashCents,
+          cardCents,
+          totalCents,
+          totalSec
+        },
+        payload: {
+          event: structuredClone(state.event),
+          cashTips: state.cashTips,
+          cardTips: state.cardTips,
+          cashBills: structuredClone(state.cashBills),
+          wholeDollars: Boolean(state.wholeDollars),
+          tipStyle: state.tipStyle,
+          roles: structuredClone(state.roles),
+          staff: structuredClone(state.staff),
+          expectedTotal: state.expectedTotal,
+          punches: structuredClone(state.punches)
+        }
+      };
+
+      if (existingIdx >= 0) {
+        state.savedEvents.splice(existingIdx, 1);
+      }
+      state.savedEvents.unshift(snapshot);
+      state.currentSavedEventId = recordId;
+      pruneOldSavedEvents();
+      saveState();
+      updateHistoryCountBadges();
+
+      if (historyModalEl.classList.contains('open')) renderHistoryModal();
+      if (launchScreenEl.classList.contains('open')) renderLaunchScreen();
+
+      if (!silent) {
+        triggerHaptic('success');
+        showToast(existingIdx >= 0 ? `Updated "${title}" in 2-week history!` : `Saved "${title}" (kept for 14 days)!`);
+      }
+      return snapshot;
+    }
+
+    function loadSavedEventById(id) {
+      pruneOldSavedEvents();
+      const found = state.savedEvents.find(e => e.id === id);
+      if (!found || !found.payload) return;
+
+      const p = found.payload;
+      state.event = { ...DEFAULT_STATE.event, ...(structuredClone(p.event) || {}) };
+      state.cashTips = p.cashTips ?? '';
+      state.cardTips = p.cardTips ?? '';
+      state.cashBills = { ...structuredClone(DEFAULT_BILLS), ...(structuredClone(p.cashBills) || {}) };
+      state.wholeDollars = Boolean(p.wholeDollars);
+      state.tipStyle = p.tipStyle || 'hours';
+      state.roles = Array.isArray(p.roles) && p.roles.length ? structuredClone(p.roles) : structuredClone(DEFAULT_ROLES);
+      state.staff = Array.isArray(p.staff) ? structuredClone(p.staff) : [];
+      state.expectedTotal = p.expectedTotal ?? null;
+      state.punches = Array.isArray(p.punches) ? structuredClone(p.punches) : [];
+      state.currentSavedEventId = found.id;
+
+      staffSearchQuery = '';
+      if (staffSearchInputEl) staffSearchInputEl.value = '';
+      expandedStaffIds.clear();
+      staffExpandInitialized = true;
+      if (state.staff.length <= 5) state.staff.forEach(s => expandedStaffIds.add(s.id));
+
+      saveState();
+      renderAll();
+      closeHistoryModal();
+      if (launchScreenEl.classList.contains('open')) closeLaunchScreen();
+      triggerHaptic('medium');
+      showToast(`Loaded "${found.title}"`);
+    }
+
+    function buildSummaryTextForRecord(rec) {
+      if (!rec || !rec.payload) return '';
+      const snap = rec.payload;
+      const savedStateBackup = {
+        event: state.event,
+        cashTips: state.cashTips,
+        cardTips: state.cardTips,
+        wholeDollars: state.wholeDollars,
+        tipStyle: state.tipStyle,
+        roles: state.roles,
+        staff: state.staff
+      };
+      // Temporarily compute summary using existing engine without mutating persistence
+      state.event = snap.event || DEFAULT_STATE.event;
+      state.cashTips = snap.cashTips ?? '';
+      state.cardTips = snap.cardTips ?? '';
+      state.wholeDollars = Boolean(snap.wholeDollars);
+      state.tipStyle = snap.tipStyle || 'hours';
+      state.roles = Array.isArray(snap.roles) && snap.roles.length ? snap.roles : DEFAULT_ROLES;
+      state.staff = Array.isArray(snap.staff) ? snap.staff : [];
+      const text = buildSummaryText();
+      Object.assign(state, savedStateBackup);
+      return text;
+    }
+
+    function formatSavedAgeLabel(savedAtMs) {
+      const elapsedMs = Math.max(0, Date.now() - Number(savedAtMs || 0));
+      const daysLeft = Math.max(1, Math.ceil((TWO_WEEKS_MS - elapsedMs) / (24 * 60 * 60 * 1000)));
+      const d = new Date(savedAtMs);
+      const stamp = d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+      return `Saved ${stamp} • ${daysLeft}d left`;
+    }
+
+    function renderHistoryModal() {
+      const pruned = pruneOldSavedEvents();
+      if (pruned) saveState();
+      updateHistoryCountBadges();
+
+      const totalCount = state.savedEvents.length;
+      historySearchWrapEl.style.display = totalCount >= 3 ? 'block' : 'none';
+      const q = (historySearchInputEl.value || '').trim().toLowerCase();
+
+      const filtered = q
+        ? state.savedEvents.filter(rec => {
+            const staffNames = (rec.payload?.staff || []).map(s => s.name || '').join(' ');
+            const hay = `${rec.title || ''} ${rec.payload?.event?.date || ''} ${rec.payload?.event?.location || ''} ${staffNames}`.toLowerCase();
+            return q.split(/\s+/).filter(Boolean).every(tok => hay.includes(tok));
+          })
+        : state.savedEvents;
+
+      if (!totalCount) {
+        historyEmptyEl.style.display = 'block';
+        historyEmptyEl.innerHTML = 'No events saved in the last 2 weeks yet. Tap <strong>💾 Save</strong> anytime during or after an event to store it here.';
+      } else if (!filtered.length) {
+        historyEmptyEl.style.display = 'block';
+        historyEmptyEl.innerHTML = `No saved events matched "<strong>${escapeHtml(q)}</strong>".`;
+      } else {
+        historyEmptyEl.style.display = 'none';
+      }
+
+      historyListEl.innerHTML = '';
+      filtered.forEach(rec => {
+        const s = rec.summary || {};
+        const ev = rec.payload?.event || {};
+        const isCurrent = rec.id === state.currentSavedEventId;
+        const subParts = [ev.date, ev.location].filter(Boolean).join(' • ');
+
+        const card = document.createElement('div');
+        card.className = `history-card${isCurrent ? ' is-current' : ''}`;
+        card.innerHTML = `
+          <div class="history-card-top">
+            <div class="history-title">${escapeHtml(rec.title || 'Untitled Event')}${isCurrent ? ' <span class="pill pill-ok" style="margin-left:4px;">Current</span>' : ''}</div>
+            <button type="button" class="btn-ghost" data-del-history="${rec.id}" title="Delete saved event" style="padding:3px 7px;">✕</button>
+          </div>
+          ${subParts ? `<div class="history-sub">${escapeHtml(subParts)}</div>` : ''}
+          <div class="history-pills">
+            <span class="history-pill cash">Cash ${formatMoney(s.cashCents || 0)}</span>
+            ${(s.cardCents || 0) > 0 ? `<span class="history-pill">Credit ${formatMoney(s.cardCents)}</span>` : ''}
+            <span class="history-pill">Tot ${formatMoney(s.totalCents || 0)}</span>
+            <span class="history-pill">${s.staffCount || 0} staff • ${secondsToHms(s.totalSec || 0)}</span>
+          </div>
+          <div class="history-card-foot">
+            <span class="history-age">${escapeHtml(formatSavedAgeLabel(rec.savedAt))}</span>
+            <div class="history-actions">
+              <button type="button" class="btn-secondary-soft btn-sm" data-copy-history="${rec.id}" style="padding:5px 9px;">📋 Copy</button>
+              <button type="button" class="btn-primary btn-sm" data-load-history="${rec.id}" style="padding:5px 11px;">▶ Load</button>
+            </div>
+          </div>
+        `;
+        historyListEl.appendChild(card);
+      });
+
+      historyListEl.querySelectorAll('[data-load-history]').forEach(btn => {
+        btn.addEventListener('click', () => loadSavedEventById(btn.dataset.loadHistory));
+      });
+
+      historyListEl.querySelectorAll('[data-copy-history]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const rec = state.savedEvents.find(e => e.id === btn.dataset.copyHistory);
+          if (!rec) return;
+          const text = buildSummaryTextForRecord(rec);
+          try {
+            await navigator.clipboard.writeText(text);
+          } catch {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          triggerHaptic('light');
+          showToast(`Copied summary for "${rec.title}"!`);
+        });
+      });
+
+      historyListEl.querySelectorAll('[data-del-history]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rec = state.savedEvents.find(e => e.id === btn.dataset.delHistory);
+          if (!rec || !confirm(`Delete saved event "${rec.title}" from history?`)) return;
+          state.savedEvents = state.savedEvents.filter(e => e.id !== rec.id);
+          if (state.currentSavedEventId === rec.id) state.currentSavedEventId = null;
+          saveState();
+          renderHistoryModal();
+          showToast('Deleted from history.');
+        });
+      });
+    }
+
+    function openHistoryModal() {
+      historySearchInputEl.value = '';
+      renderHistoryModal();
+      historyModalEl.classList.add('open');
+    }
+
+    function closeHistoryModal() {
+      historyModalEl.classList.remove('open');
+    }
+
+    document.getElementById('saveEventBtn').addEventListener('click', () => saveCurrentEvent({ silent: false, asNew: false }));
+    document.getElementById('openHistoryBtn').addEventListener('click', openHistoryModal);
+    document.getElementById('launchHistoryBtn').addEventListener('click', openHistoryModal);
+    document.getElementById('closeHistoryBtn').addEventListener('click', closeHistoryModal);
+    historyModalEl.addEventListener('click', (e) => {
+      if (e.target === historyModalEl) closeHistoryModal();
+    });
+    historySearchInputEl.addEventListener('input', renderHistoryModal);
+    document.getElementById('historySaveNowBtn').addEventListener('click', () => saveCurrentEvent({ silent: false, asNew: false }));
+    document.getElementById('historySaveCopyBtn').addEventListener('click', () => saveCurrentEvent({ silent: false, asNew: true }));
 
     // =========================================================================
     // CASH BILL CALCULATOR LOGIC
@@ -4679,6 +5386,7 @@
       renderStaff();
       renderPunches();
       updateShiftBanner();
+      updateHistoryCountBadges();
     }
 
     // =========================================================================
@@ -6360,6 +7068,7 @@
 
     (async function handleStartup() {
       await hydrateNativeStorage();
+      if (pruneOldSavedEvents()) saveState();
       renderAll();
       const nat = getNative();
       if (nat && typeof nat.initSystemBars === 'function') nat.initSystemBars();
@@ -6381,7 +7090,7 @@
           showToast('Could not read shared screenshot.');
         }
       }
-      openLaunchScreen();
+      playIntroSplash(() => openLaunchScreen());
     })();
   </script>
 </body>
